@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Что такое KV-кэш</title>
+<link rel="stylesheet" href="assets/figures.css">
+</head>
+<body>
+<div class="tabs" id="tabs-kv"><span class="label">проход</span></div>
+<svg class="chart" id="kv" role="img" aria-label="Внимание нового латента и ключи и значения всех латентов: без кэша и с KV-кэшем"></svg>
+<div id="tip"></div>
+<script src="assets/rough.js"></script>
+<script src="assets/figures.js"></script>
+<script>
+tabs("tabs-kv", KV_MODES, kvState, "mode", drawKvCache);
+drawKvCache();
+document.fonts.ready.then(drawKvCache);
+</script>
+</body>
+</html>

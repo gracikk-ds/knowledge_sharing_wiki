@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Маска внимания решает, можно ли кэшировать</title>
+<link rel="stylesheet" href="assets/figures.css">
+</head>
+<body>
+<div class="tabs" id="tabs-mask"><span class="label">схема</span></div>
+<svg class="chart" id="mask" role="img" aria-label="Маска внимания CausVid и FloodDiffusion: на какие латенты смотрит выбранный латент и чьи ключи и значения берутся из кэша"></svg>
+<div id="tip"></div>
+<script src="assets/rough.js"></script>
+<script src="assets/figures.js"></script>
+<script>
+tabs("tabs-mask", MASK_SCHEMES, maskState, "scheme", drawMask);
+drawMask();
+document.fonts.ready.then(drawMask);
+</script>
+</body>
+</html>

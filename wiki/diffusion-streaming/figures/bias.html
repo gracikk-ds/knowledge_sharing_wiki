@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Одно и то же окно при обучении и при генерации</title>
+<link rel="stylesheet" href="assets/figures.css">
+</head>
+<body>
+<svg class="chart" id="bias" role="img" aria-label="Окно из 48 латентов при обучении и при генерации: история из данных против своей истории с ошибками"></svg>
+<div id="tip"></div>
+<script src="assets/rough.js"></script>
+<script src="assets/figures.js"></script>
+<script>
+
+drawBias();
+document.fonts.ready.then(drawBias);
+</script>
+</body>
+</html>
