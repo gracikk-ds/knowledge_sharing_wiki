@@ -1,0 +1,4 @@
+interface:
+  display_name: "Квиз по Wiki"
+  short_description: "Создать и проверить квиз по заметкам"
+  default_prompt: "Используй $wiki-quiz, чтобы проверить моё понимание темы из wiki."
