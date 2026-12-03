@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Что лежит в окне истории при обучении</title>
+<link rel="stylesheet" href="assets/figures.css">
+</head>
+<body>
+<div class="controls"><button class="play" id="history-next" type="button">↻ следующий пример</button></div>
+<svg class="chart" id="history-rungs" role="img" aria-label="Один обучающий пример при пяти схемах: что лежит в истории, на чём считается лосс и сколько это стоит"></svg>
+<div id="tip"></div>
+<script src="assets/rough.js"></script>
+<script src="assets/figures.js"></script>
+<script src="assets/history.js"></script>
+<script>
+setupHistoryRungs();
+drawHistoryRungs();
+document.fonts.ready.then(drawHistoryRungs);
+</script>
+</body>
+</html>

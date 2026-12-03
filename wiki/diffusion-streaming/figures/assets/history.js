@@ -1,0 +1,385 @@
+// Figures of the note history-in-training.md. Every global name carries a hist/HIST prefix:
+// figures.js and the other notes' scripts share one global scope.
+
+// ---- Shared: a 5-second training window of Wan2.1 latents, 7 chunks of 3 ----
+const HIST_CHUNK = 3, HIST_CHUNKS = 7, HIST_N = HIST_CHUNK * HIST_CHUNKS;
+const HIST_SEC = 0.25;  // one Wan2.1 latent: 4 frames at 16 fps
+const HIST_COMMIT_SEC = HIST_CHUNK * HIST_SEC;  // Self Forcing commits a whole chunk of 3 latents
+
+const histClamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const histChunkOf = i => Math.floor(i / HIST_CHUNK);
+
+// Runs [from, to) of consecutive indices whose value passes the test.
+function histRuns(values, test) {
+  const runs = [];
+  values.forEach((v, i) => {
+    if (!test(v)) return;
+    const last = runs[runs.length - 1];
+    if (last && last[1] === i) last[1] = i + 1;
+    else runs.push([i, i + 1]);
+  });
+  return runs;
+}
+
+// A standard normal draw from two uniform draws (Box–Muller).
+function histNormal(rand) {
+  const u = 1 - rand(), v = rand();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+
+// Resampling Forcing draws t_s from LogitNormal(0, 1) and shifts it with s = 0.6 toward low noise (Eqs. 6–7).
+const HIST_RF_SHIFT = 0.6;
+function histResampleLevel(rand) {
+  const t = 1 / (1 + Math.exp(-histNormal(rand)));
+  return HIST_RF_SHIFT * t / (1 + (HIST_RF_SHIFT - 1) * t);
+}
+
+// ---- Figure 1: what lies in the history window of one training sample, rung by rung ----
+const HIST_RUNG = {W: 1040, L: 20, plotRight: 690, gap: 6, H: 56, top: 74, rowGap: 132, side: 714};
+const HIST_RUNG_SEED = 21;
+const histRungState = {sample: 0};
+
+// x of latent i: latents of one chunk stand together, chunks are split by a small gap.
+function histRungX(i) {
+  const {L, plotRight, gap} = HIST_RUNG, cw = (plotRight - L - gap * (HIST_CHUNKS - 1)) / HIST_N;
+  return L + i * cw + Math.min(histChunkOf(i), HIST_CHUNKS - 1) * gap;
+}
+const histRungWidth = () => histRungX(1) - histRungX(0);
+
+const histPlace = i => `латент ${i + 1} из ${HIST_N} · чанк ${histChunkOf(i) + 1}`;
+
+// One latent of a sample: σ is its noise share, err its error share (illustration), tone says whose it is.
+const histGt = (i, sigma, tip) => ({sigma, err: 0, tone: "s3", tip: `${histPlace(i)} · ${tip}`});
+const histOwn = (i, sigma, err, tip) => ({sigma, err, tone: "s1", tip: `${histPlace(i)} · ${tip} · ошибка ${fmt(err, 2)}, иллюстрация`});
+
+// Teacher forcing, Diffusion Forcing and Resampling Forcing share the history length and the target chunk,
+// so a row differs from the one above only in what the history holds.
+function histParallelRows(rand) {
+  const history = 2 + Math.floor(rand() * (HIST_CHUNKS - 2));  // 2..6 history chunks, the next one is the target
+  const targetSigma = 0.15 + 0.8 * rand();
+  const dfSigma = Array.from({length: HIST_CHUNKS}, () => 0.1 + 0.8 * rand());
+  const ts = histResampleLevel(rand);
+  const rfErr = Array.from({length: HIST_CHUNKS}, (_, c) => histClamp(ts * (0.35 + 0.1 * c) * (0.85 + 0.3 * rand()), 0.03, 0.9));
+  const target = i => histGt(i, targetSigma, `GT с шумом σ = ${fmt(targetSigma, 2)} · на нём лосс`);
+  const row = make => Array.from({length: HIST_N}, (_, i) => {
+    const c = histChunkOf(i);
+    return c < history ? make(i, c) : c === history ? target(i) : null;
+  });
+  const end = history * HIST_CHUNK, lossSpan = [end, end + HIST_CHUNK, "лосс"];
+  return {
+    tf: {levels: row(i => histGt(i, 0, "история из GT · σ = 0")), spans: [[0, end, "история из GT"], lossSpan]},
+    df: {levels: row((i, c) => histGt(i, dfSigma[c], `история: GT с шумом σ = ${fmt(dfSigma[c], 2)}`)), spans: [[0, end, "GT с шумом"], lossSpan]},
+    rf: {
+      levels: row((i, c) => histOwn(i, 0, rfErr[c], `GT зашумлена до tₛ = ${fmt(ts, 2)} и очищена моделью без градиента`)),
+      spans: [[0, end, `история, tₛ = ${fmt(ts, 2)}`], lossSpan],
+    },
+  };
+}
+
+// BAgger: chunk 1 is GT, chunks 2–7 are the model's own rollout; the clip is reversed in time,
+// the first 4 chunks of the reversed clip are a clean prefix without loss, the last 3 get the DF loss.
+const HIST_BAGGER_PREFIX = 4;
+function histBaggerRow(rand) {
+  const rollErr = Array.from({length: HIST_CHUNKS}, (_, j) => j === 0 ? 0 : histClamp((0.08 + 0.12 * (j - 1)) * (0.85 + 0.3 * rand()), 0.03, 0.85));
+  const sigma = Array.from({length: HIST_CHUNKS}, () => 0.1 + 0.8 * rand());
+  const levels = Array.from({length: HIST_N}, (_, i) => {
+    const p = histChunkOf(i), source = HIST_CHUNKS - 1 - p, from = `чанк ${source + 1} прогона, взят задом наперёд`;
+    if (p < HIST_BAGGER_PREFIX) return histOwn(i, 0, rollErr[source], `${from} · префикс без лосса`);
+    if (source === 0) return histGt(i, sigma[p], `чанк 1 из GT, с него начинался прогон · σ = ${fmt(sigma[p], 2)} · на нём лосс`);
+    return histOwn(i, sigma[p], rollErr[source], `${from} · σ = ${fmt(sigma[p], 2)} · на нём лосс`);
+  });
+  const prefixEnd = HIST_BAGGER_PREFIX * HIST_CHUNK;
+  return {levels, spans: [[0, prefixEnd, "префикс: дрейф убывает слева направо"], [prefixEnd, HIST_N, "лосс DF"]]};
+}
+
+// Self Forcing: the whole window is the model's own rollout, the last chunk is still being denoised.
+function histSelfRow(rand) {
+  const sigma = 0.15 + 0.8 * rand();
+  const levels = Array.from({length: HIST_N}, (_, i) => {
+    const c = histChunkOf(i), err = histClamp((0.05 + 0.1 * c) * (0.85 + 0.3 * rand()), 0.03, 0.85);
+    return c < HIST_CHUNKS - 1 ? histOwn(i, 0, err, "свой закоммиченный латент") : histOwn(i, sigma, err, `свой латент, ещё очищается · σ = ${fmt(sigma, 2)}`);
+  });
+  // The DMD loss scores the whole rollout, so one bracket spans all latents.
+  return {levels, spans: [[0, HIST_N, "свой прогон · лосс DMD на весь ролик"]]};
+}
+
+const HIST_RUNGS = [
+  {key: "tf", title: "Teacher forcing", note: "история из данных без шума",
+    target: "цель: следующий чанк GT", cost: "цена: один проход, все чанки параллельно"},
+  {key: "df", title: "Diffusion Forcing", note: "история из данных под гауссовым шумом",
+    target: "цель: следующий чанк GT", cost: "цена: как у teacher forcing"},
+  {key: "rf", title: "Resampling Forcing", note: "GT зашумлена до tₛ и очищена текущей моделью",
+    target: "цель: следующий чанк GT", cost: "цена: + очистка истории без градиента"},
+  {key: "bagger", title: "BAgger", note: "свой прогон от чанка GT, развёрнутый во времени",
+    target: "цель: менее испорченные чанки и GT", cost: "цена: 27 тыс. прогонов на раунд"},
+  {key: "sf", title: "Self Forcing", note: "весь ролик свой, разбор в заметке 3",
+    target: "цели из GT нет: лосс DMD", cost: "цена: прогон при каждом шаге обучения"},
+];
+
+function histRungSample(index) {
+  const rand = mulberry32(HIST_RUNG_SEED + index);
+  return {...histParallelRows(rand), bagger: histBaggerRow(rand), sf: histSelfRow(rand)};
+}
+
+// One latent with its error drawn as an orange band at the bottom of its clean part.
+function histDrawCell(svg, g, cell, [x, y, w, h], key) {
+  drawLatent(svg, g, [x, y, w, h], {sigma: cell.sigma, tone: cell.tone, key});
+  const band = cell.err * (1 - cell.sigma) * h;
+  if (band > 0.5) sketchRect(svg, g, [x, y + h - band, w, band], {key: `${key}-err`, cls: "shape s2"});
+}
+
+function histDrawAbsent(svg, g, levels, y, key) {
+  for (const [from, to] of histRuns(levels, v => v === null)) {
+    const x1 = histRungX(from) + 1, w = histRungX(to - 1) + histRungWidth() - x1 - 1;
+    sketch(svg, g, roundedRect(x1, y, w, HIST_RUNG.H, 4), {key: `${key}-absent-${from}`, tone: "s4", dash: [5, 5], width: 1.1});
+    if (w > 130) text(g, x1 + w / 2, y + HIST_RUNG.H / 2 + 5, "не на входе сети", {class: "tick", "text-anchor": "middle"});
+  }
+}
+
+function histHoverCells(g, levels, y) {
+  const w = histRungWidth();
+  levels.forEach((cell, i) => {
+    const hit = el("rect", {x: histRungX(i), y, width: w, height: HIST_RUNG.H, class: "hit"}, g);
+    const tip = cell ? cell.tip : `${histPlace(i)} · не на входе сети`;
+    hit.addEventListener("mousemove", ev => showTip(ev, tip));
+    hit.addEventListener("mouseleave", hideTip);
+  });
+}
+
+function histDrawRungRow(svg, g, rung, {levels, spans}, y) {
+  const title = text(g, HIST_RUNG.L, y - 14, rung.title, {class: "row-title"});
+  text(g, HIST_RUNG.L + title.getComputedTextLength() + 14, y - 14, rung.note, {});
+  const w = histRungWidth();
+  levels.forEach((cell, i) => {
+    if (cell) histDrawCell(svg, g, cell, [histRungX(i) + 1, y, w - 2, HIST_RUNG.H], `rung-${rung.key}-${i}`);
+  });
+  histDrawAbsent(svg, g, levels, y, `rung-${rung.key}`);
+  for (const [from, to, label] of spans) {
+    bracket(svg, g, histRungX(from) + 2, histRungX(to - 1) + w - 2, y + HIST_RUNG.H + 10, label, {key: `rung-${rung.key}-${from}`});
+  }
+  text(g, HIST_RUNG.side, y + 20, rung.target, {class: "note"});
+  text(g, HIST_RUNG.side, y + 42, rung.cost, {});
+  histHoverCells(g, levels, y);
+}
+
+// A small legend: what green, blue, orange and hatching mean.
+function histDrawLegend(svg, g) {
+  const items = [
+    [{sigma: 0, err: 0, tone: "s3"}, "данные (GT)"],
+    [{sigma: 0, err: 0, tone: "s1"}, "выход модели"],
+    [{sigma: 0, err: 0.5, tone: "s1"}, "ошибка (иллюстрация)"],
+    [{sigma: 1, err: 0, tone: "s3"}, "шум"],
+  ];
+  let x = HIST_RUNG.L;
+  items.forEach(([cell, label], k) => {
+    histDrawCell(svg, g, cell, [x, 6, 14, 18], `legend-${k}`);
+    const node = text(g, x + 22, 21, label, {class: "tick"});
+    x += 22 + node.getComputedTextLength() + 26;
+  });
+  text(g, HIST_RUNG.W - 20, 21, `окно: ${HIST_CHUNKS} чанков по ${HIST_CHUNK} латента, ${fmt(HIST_N * HIST_SEC, 2)} с`, {class: "tick", "text-anchor": "end"});
+}
+
+function drawHistoryRungs() {
+  const svg = document.getElementById("history-rungs");
+  svg.innerHTML = "";
+  const {W, top, rowGap} = HIST_RUNG;
+  svg.setAttribute("viewBox", `0 0 ${W} ${top + rowGap * HIST_RUNGS.length - 34}`);
+  const g = el("g", {}, svg), sample = histRungSample(histRungState.sample);
+  histDrawLegend(svg, g);
+  HIST_RUNGS.forEach((rung, r) => histDrawRungRow(svg, g, rung, sample[rung.key], top + r * rowGap));
+}
+
+function setupHistoryRungs() {
+  document.getElementById("history-next").addEventListener("click", () => {
+    histRungState.sample += 1;
+    drawHistoryRungs();
+  });
+}
+
+// ---- Figure 2: Resampling Forcing, Table 2 — three ways to corrupt the history, VBench on 0–15 s ----
+const HIST_ABLATION = [
+  {name: "шум в истории", cls: "s4", temp: 87.15, visual: 61.90, text: 21.44},
+  {name: "параллельное пересэмплирование", cls: "s1", temp: 88.01, visual: 62.51, text: 24.51},
+  {name: "авторегрессионное пересэмплирование", cls: "s2", temp: 90.46, visual: 64.25, text: 25.26},
+];
+const HIST_METRICS = {temp: "временное качество", visual: "визуальное качество", text: "соответствие тексту"};
+const histAblationState = {metric: "temp"};
+const HIST_ABL = {W: 1040, labelRight: 320, x0: 350, x1: 980, top: 54, rowGap: 56};
+
+function drawHistoryAblation() {
+  const svg = document.getElementById("history-ablation");
+  svg.innerHTML = "";
+  const {W, labelRight, x0, x1, top, rowGap} = HIST_ABL, metric = histAblationState.metric;
+  const values = HIST_ABLATION.map(row => row[metric]);
+  const lo = Math.floor(Math.min(...values)) - 1, hi = Math.ceil(Math.max(...values)) + 1;
+  const sx = v => x0 + (v - lo) / (hi - lo) * (x1 - x0), bottom = top + rowGap * (HIST_ABLATION.length - 1) + 26;
+  svg.setAttribute("viewBox", `0 0 ${W} ${bottom + 48}`);
+  const g = el("g", {}, svg);
+
+  for (const t of ticks(hi - lo)) {
+    const v = lo + t;
+    el("line", {x1: sx(v), x2: sx(v), y1: top - 24, y2: bottom, class: "gridline"}, g);
+    text(g, sx(v), bottom + 18, tickLabel(v), {class: "tick", "text-anchor": "middle"});
+  }
+  el("line", {x1: x0, x2: x1, y1: bottom, y2: bottom, class: "axisline"}, g);
+  text(g, x1, bottom + 40, `VBench, ${HIST_METRICS[metric]}, ролики 0–15 с · ось не от нуля`, {class: "tick", "text-anchor": "end"});
+
+  HIST_ABLATION.forEach((row, r) => {
+    const y = top + r * rowGap, v = row[metric];
+    text(g, labelRight, y + 5, row.name, {class: "note", "text-anchor": "end"});
+    sketch(svg, g, `M${x0},${y} H${sx(v)}`, {key: `abl-guide-${r}`, tone: "s4", dash: [3, 4], width: 1, roughness: 0.3});
+    sketchDot(svg, g, [sx(v), y], {key: `abl-dot-${metric}-${r}`, cls: `dot ${row.cls}`, size: 14});
+    text(g, sx(v) + 14, y + 5, fmt(v, 2), {class: "note"});
+    const hit = el("rect", {x: 0, y: y - rowGap / 2, width: W, height: rowGap, class: "hit"}, g);
+    hit.addEventListener("mousemove", ev => showTip(ev, `${row.name}<br>временное ${fmt(row.temp, 2)} · визуальное ${fmt(row.visual, 2)} · текст ${fmt(row.text, 2)}`));
+    hit.addEventListener("mouseleave", hideTip);
+  });
+
+  const [noise, , ar] = HIST_ABLATION, gain = ar[metric] - noise[metric];
+  text(g, x1, top - 30, `авторегрессионное пересэмплирование лучше шума на ${fmt(gain, 2)}`, {class: "note", "text-anchor": "end"});
+}
+
+function setupHistoryAblation() {
+  tabs("history-metric", HIST_METRICS, histAblationState, "metric", drawHistoryAblation);
+}
+
+// ---- Figure 3: which history errors e the training covers, and what slope a a toy fit gets from them ----
+// Illustration, not a measurement: the model learns the slope by a ridge fit to the desired response
+// a*·e + b at the e its training histories show, pulled toward the slope a0 it had after teacher forcing.
+const HIST_SLOPE = {a0: 1.01, aStar: 0.9, ridge: 4, span: 16, points: 9, minute: Math.round(60 / HIST_COMMIT_SEC)};
+const histErrorAt = (a, k) => Math.abs(1 - a) < 1e-9 ? k : (1 - a ** k) / (1 - a);
+// Rollout rungs cover the error the slope a0 accumulates over their commits: BAgger 6 chunks (4.5 s), Self Forcing 7 (5 s).
+// Noise covers a wide range of e but transfers weakly to the model's own error, so its slope stays above 1.
+const HIST_SLOPE_RUNGS = {
+  tf: {name: "GT", reach: 0, transfer: 1, note: "обучение видит только e = 0"},
+  df: {name: "GT + шум", reach: 12, transfer: 0.07, note: "ошибка не того типа: переносится слабо"},
+  rf: {name: "пересэмплирование", reach: 3, transfer: 1, note: "своя ошибка, но небольшая"},
+  bagger: {name: "BAgger", reach: histErrorAt(HIST_SLOPE.a0, 6), transfer: 1, note: "ошибки прогона на 6 коммитов, 4,5 с"},
+  sf: {name: "свой прогон", reach: histErrorAt(HIST_SLOPE.a0, 7), transfer: 1, note: "весь свой ролик: 7 коммитов, 5 с"},
+};
+const histSlopeState = {rung: "rf"};
+
+// The slope a toy fit lands on: S is the weight of the covered errors, mean e² over [0, reach] scaled by the transfer.
+function histFittedSlope({reach, transfer}) {
+  const {a0, aStar, ridge} = HIST_SLOPE, weight = transfer ** 2 * reach ** 2 / 3;
+  return (weight * aStar + ridge * a0) / (weight + ridge);
+}
+const histTex = v => fmt(v, 3).replace(",", "{,}");
+const histBig = v => v >= 100 ? Math.round(v).toLocaleString("ru-RU") : fmt(v, 1);
+
+function histSlopeGrid(g, px, py, {x0, y0, size}) {
+  const {span} = HIST_SLOPE;
+  for (const v of ticks(span)) {
+    el("line", {x1: px(v), x2: px(v), y1: y0, y2: y0 + size, class: "gridline"}, g);
+    el("line", {x1: x0, x2: x0 + size, y1: py(v), y2: py(v), class: "gridline"}, g);
+    text(g, px(v), y0 + size + 17, tickLabel(v), {class: "tick", "text-anchor": "middle"});
+    text(g, x0 - 8, py(v) + 4, tickLabel(v), {class: "tick", "text-anchor": "end"});
+  }
+  el("line", {x1: x0, x2: x0 + size, y1: y0 + size, y2: y0 + size, class: "axisline"}, g);
+  el("line", {x1: x0, x2: x0, y1: y0, y2: y0 + size, class: "axisline"}, g);
+}
+
+// A line e_{k+1} = a·e + 1 from e = 0 until it leaves the square.
+function histStepLine(svg, g, a, px, py, opts) {
+  const end = Math.min(HIST_SLOPE.span, (HIST_SLOPE.span - 1) / a);
+  return sketchLine(svg, g, [[px(0), py(1)], [px(end), py(a * end + 1)]], opts);
+}
+
+function histSlopeLegend(svg, g, a, rung, {x0, y0}) {
+  const rows = [
+    {cls: "s4", dash: [6, 5], parts: ["после teacher forcing:", {tex: `a_0 = ${histTex(HIST_SLOPE.a0)}`, plain: `a0 = ${fmt(HIST_SLOPE.a0, 3)}`}]},
+    {cls: "s3", dash: [3, 4], parts: ["желаемый наклон:", {tex: `a^{*} = ${histTex(HIST_SLOPE.aStar)}`, plain: `a* = ${fmt(HIST_SLOPE.aStar, 3)}`}]},
+    {cls: "s2", parts: ["после обучения:", {tex: `a = ${histTex(a)}`, plain: `a = ${fmt(a, 3)}`}]},
+  ];
+  rows.forEach((row, k) => {
+    const y = y0 + 20 + 24 * k;
+    sketch(svg, g, `M${x0 + 14},${y - 5} H${x0 + 40}`, {key: `slope-legend-${k}`, tone: row.cls, dash: row.dash, width: 2, roughness: 0.3});
+    richNote(el("g", {class: row.cls}, g), x0 + 48, y, row.parts, {cls: "tick"});
+  });
+}
+
+function histDrawSlopePlane(svg, g, rung, a, box) {
+  const {x0, y0, size} = box, {span, aStar, a0, points} = HIST_SLOPE;
+  const px = v => x0 + v / span * size, py = v => y0 + size - v / span * size;
+  histSlopeGrid(g, px, py, box);
+  richNote(g, x0 + size / 2, y0 + size + 42, ["ошибка в истории", {tex: "e_k", plain: "e_k"}, "в единицах", {tex: "b", plain: "b"}], {anchor: "middle"});
+  richNote(g, x0, y0 - 16, ["ошибка после шага", {tex: "e_{k+1}", plain: "e_k+1"}]);
+
+  sketch(svg, g, `M${px(0)},${py(0)} L${px(span)},${py(span)}`, {key: "slope-diagonal", tone: "s4", dash: [2, 5], width: 1});
+  if (rung.reach > 0) {
+    const covered = [px(0), y0 + size - 14, px(rung.reach) - px(0), 14];
+    sketchRect(svg, g, covered, {key: `slope-band-${rung.reach}`, cls: "shape s3", extra: {fillStyle: "hachure", hachureGap: 4, hachureAngle: -40, fillWeight: 0.8}});
+  }
+  histStepLine(svg, g, a0, px, py, {key: "slope-a0", cls: "s4", width: 1.6, dash: [6, 5]});
+  histStepLine(svg, g, aStar, px, py, {key: "slope-astar", cls: "s3", width: 1.6, dash: [3, 4]});
+  histStepLine(svg, g, a, px, py, {key: `slope-fit-${a}`, cls: "s2", width: 2.6});
+
+  // Training points: filled where the history error is the model's own kind, hollow where it is noise.
+  const count = rung.reach > 0 ? points : 1;
+  for (let j = 0; j < count; j++) {
+    const e = count === 1 ? 0 : rung.reach * j / (count - 1), at = [px(e), py(aStar * e + 1)];
+    if (rung.transfer < 1) sketchEllipse(svg, g, [...at, 11, 11], {key: `slope-pt-${j}`, tone: "s3", width: 1.5});
+    else sketchDot(svg, g, at, {key: `slope-pt-${j}`, cls: "dot s3", size: 9});
+  }
+  if (rung.reach === 0) sketchEllipse(svg, g, [px(0), py(1), 26, 26], {key: "slope-zero", tone: "s3", width: 1.8});
+  histSlopeLegend(svg, g, a, rung, box);
+  // Below the axis caption: inside the square the note would cross the lines.
+  text(g, x0 + size / 2, y0 + size + 68, rung.note, {class: "note", "text-anchor": "middle"});
+}
+
+function histDrawSlopeGrowth(svg, g, a, box) {
+  const {x0, y0, w, h} = box, {minute, a0} = HIST_SLOPE, top = 60;
+  const sx = k => x0 + k / minute * w, sy = v => y0 + h - Math.min(v, top) / top * h;
+  for (const v of ticks(top)) {
+    el("line", {x1: x0, x2: x0 + w, y1: sy(v), y2: sy(v), class: "gridline"}, g);
+    text(g, x0 - 8, sy(v) + 4, tickLabel(v), {class: "tick", "text-anchor": "end"});
+  }
+  el("line", {x1: x0, x2: x0 + w, y1: y0 + h, y2: y0 + h, class: "axisline"}, g);
+  for (let s = 0; s <= 60; s += 10) {
+    el("line", {x1: sx(s / HIST_COMMIT_SEC), x2: sx(s / HIST_COMMIT_SEC), y1: y0 + h, y2: y0 + h + 5, class: "axisline"}, g);
+    text(g, sx(s / HIST_COMMIT_SEC), y0 + h + 18, `${s} с`, {class: "tick", "text-anchor": "middle"});
+  }
+  text(g, x0 + w, y0 + h + 40, `время потока · 1 коммит = 1 чанк = ${fmt(HIST_COMMIT_SEC, 2)} с`, {class: "tick", "text-anchor": "end"});
+  richNote(g, x0, y0 - 16, ["ошибка", {tex: "e_k", plain: "e_k"}, "за минуту, в единицах", {tex: "b", plain: "b"}]);
+
+  const curve = (slope, key, cls, width, dash) => {
+    const points = [];
+    for (let k = 0; k <= minute; k += 1) {
+      const v = histErrorAt(slope, k);
+      points.push([sx(k), sy(v)]);
+      if (v >= top) break;
+    }
+    sketchLine(svg, g, points, {key, cls, width, dash});
+  };
+  curve(a0, "growth-a0", "s4", 1.6, [6, 5]);
+  curve(a, `growth-fit-${a}`, "s2", 2.6);
+  const label = slope => slope < 1
+    ? ["потолок", {tex: `${fmt(1 / (1 - slope), 1).replace(",", "{,}")}\\,b`, plain: `${fmt(1 / (1 - slope), 1)} b`}]
+    : ["за минуту", {tex: `${histBig(histErrorAt(slope, minute)).replace(/\s/g, "\\,").replace(",", "{,}")}\\,b`, plain: `${histBig(histErrorAt(slope, minute))} b`}];
+  richNote(el("g", {class: "s4"}, g), x0 + w - 10, y0 + 22, ["после teacher forcing:", ...label(a0)], {anchor: "end", cls: "tick"});
+  richNote(el("g", {class: "s2"}, g), x0 + w - 10, y0 + 48, ["после обучения:", ...label(a)], {anchor: "end"});
+
+  const guide = el("line", {x1: -99, x2: -99, y1: y0, y2: y0 + h, class: "guide"}, g);
+  const hit = el("rect", {x: x0, y: y0, width: w, height: h, class: "hit"}, g);
+  hit.addEventListener("mousemove", ev => {
+    const k = Math.round(histClamp((svgPoint(svg, ev).x - x0) / w, 0, 1) * minute);
+    guide.setAttribute("x1", sx(k));
+    guide.setAttribute("x2", sx(k));
+    showTip(ev, `${fmt(k * HIST_COMMIT_SEC, 2)} с · ${plural(k, "коммит", "коммита", "коммитов")}<br>после обучения: ${histBig(histErrorAt(a, k))} · <i>b</i><br>после teacher forcing: ${histBig(histErrorAt(a0, k))} · <i>b</i>`);
+  });
+  hit.addEventListener("mouseleave", () => { guide.setAttribute("x1", -99); guide.setAttribute("x2", -99); hideTip(); });
+}
+
+function drawHistorySlope() {
+  const svg = document.getElementById("history-slope");
+  svg.innerHTML = "";
+  svg.setAttribute("viewBox", "0 0 1040 486");
+  const g = el("g", {}, svg), rung = HIST_SLOPE_RUNGS[histSlopeState.rung], a = histFittedSlope(rung);
+  histDrawSlopePlane(svg, g, rung, a, {x0: 64, y0: 44, size: 350});
+  histDrawSlopeGrowth(svg, g, a, {x0: 570, y0: 44, w: 440, h: 350});
+}
+
+function setupHistorySlope() {
+  const names = Object.fromEntries(Object.entries(HIST_SLOPE_RUNGS).map(([key, rung]) => [key, rung.name]));
+  tabs("history-rung-tabs", names, histSlopeState, "rung", drawHistorySlope);
+}

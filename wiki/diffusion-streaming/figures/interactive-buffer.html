@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Генерация против показа: когда пустеет буфер</title>
+<link rel="stylesheet" href="assets/figures.css">
+</head>
+<body>
+<div class="controls"><div class="tabs" id="ia-presets"><span class="label">из статей</span></div></div>
+<div class="controls">
+  <label>время на блок <input type="range" id="ia-g" min="0.05" max="1" step="0.01"><output id="ia-g-value"></output></label>
+  <label>кадров в блоке <input type="range" id="ia-n" min="1" max="24" step="1"><output id="ia-n-value"></output></label>
+  <label>fps показа <input type="range" id="ia-f" min="8" max="30" step="1"><output id="ia-f-value"></output></label>
+</div>
+<div class="controls">
+  <label>разброс времени блока <input type="range" id="ia-jitter" min="0" max="0.5" step="0.05"><output id="ia-jitter-value"></output></label>
+  <label>запас перед стартом, блоков <input type="range" id="ia-pre" min="0" max="3" step="1"><output id="ia-pre-value"></output></label>
+</div>
+<p class="readout" id="ia-buf-readout"></p>
+<svg class="chart" id="ia-buffer" role="img" aria-label="Шкала времени потока: генерация блоков, их показ, паузы и число кадров в буфере"></svg>
+<p class="source" id="ia-buf-source"></p>
+<div id="tip"></div>
+<script src="assets/rough.js"></script>
+<script src="assets/figures.js"></script>
+<script src="assets/interactive.js"></script>
+<script>
+setupIaBuffer();
+drawIaBuffer();
+document.fonts.ready.then(drawIaBuffer);
+</script>
+</body>
+</html>

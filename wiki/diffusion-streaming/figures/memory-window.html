@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Что держит KV-кэш на минутном прогоне</title>
+<link rel="stylesheet" href="assets/figures.css">
+</head>
+<body>
+<div class="controls">
+      <div class="tabs" id="memory-window-policy"><span class="label">политика кэша</span></div>
+    </div>
+<div class="controls">
+      <button class="play" id="memory-window-play" type="button">▶ прогнать</button>
+      <label>чанк <input type="range" id="memory-window-chunk" min="1" max="80" step="1" value="55"></label>
+      <span class="readout" id="memory-window-readout"></span>
+    </div>
+<svg class="chart" id="memory-window" role="img" aria-label="Минутный прогон по чанкам: какие латенты лежат в окне KV-кэша, в sink, в сжатой памяти и какие вытеснены; дом уходит из кадра и возвращается"></svg>
+<div id="tip"></div>
+<script src="assets/rough.js"></script>
+<script src="assets/figures.js"></script>
+<script src="assets/memory.js"></script>
+<script>
+setupMemoryWindow();
+drawMemoryWindow();
+document.fonts.ready.then(drawMemoryWindow);
+</script>
+</body>
+</html>

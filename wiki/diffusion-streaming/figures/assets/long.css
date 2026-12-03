@@ -1,0 +1,3 @@
+/* Figures of the long-horizon note: shaded zones on top of the shared figure styles. */
+.long-band { fill: var(--fill); opacity: .55; stroke: none; }
+.long-absent { color: var(--s4-stroke); }
