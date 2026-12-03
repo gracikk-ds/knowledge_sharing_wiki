@@ -17,15 +17,15 @@ Keywords: [exposure bias, teacher forcing, Diffusion Forcing, Resampling Forcing
 
 Зелёным показаны данные, синим — выходы модели, оранжевая полоса — ошибка (её высота условна), штриховка — шум.
 
-### История из данных: teacher forcing
+### История из данных: Teacher Forcing
 
-Нулевая ступень. Модель учится через flow matching ([[wiki/gen-ai/6_flow-matching|заметка про flow matching]]): берём чистый латент $\mathbf{x}$ из GT, зашумляем его до уровня $t$ по правилу $\mathbf{x}_t = (1 - t)\, \mathbf{x} + t\, \boldsymbol{\epsilon}$ и учим сеть предсказывать скорость при истории $\mathbf{h}$:
+Модель обучается через flow matching ([[wiki/gen-ai/6_flow-matching|заметка про flow matching]]): берём чистый латент $\mathbf{x}$ из GT, зашумляем до уровня $t$ по правилу $\mathbf{x}_t = (1 - t)\, \mathbf{x} + t\, \boldsymbol{\epsilon}$ и учим сеть предсказывать скорость, используя чистую историю $\mathbf{h}_{\text{GT}}$:
 
 $$
-\mathcal{L}(\theta) = \mathbb{E}_{\mathbf{h},\ t,\ \boldsymbol{\epsilon}} \big\| \mathbf{v}_\theta(\mathbf{x}_t, \mathbf{h}, t) - (\boldsymbol{\epsilon} - \mathbf{x}) \big\|^2 .
+\mathcal{L}(\theta) = \mathbb{E}_{\mathbf{h}_{\text{GT}},\ t,\ \boldsymbol{\epsilon}} \big\| \mathbf{v}_\theta(\mathbf{x}_t, \mathbf{h}_{\text{GT}}, t) - (\boldsymbol{\epsilon} - \mathbf{x}) \big\|^2 .
 $$
 
-У teacher forcing история — чистые латенты того же ролика из GT, $\mathbf{h} = \mathbf{h}_{\text{GT}}$, а цель — скорость к следующему чанку. Дальше мы будем менять прежде всего то, что подаётся в качестве $\mathbf{h}$. Teacher forcing — самый дешёвый вариант: с причинной маской все чанки ролика учатся за один проход сети. Модель учится продолжать правильную историю и ничего не узнаёт о том, что делать с испорченной.
+Это самый дешёвый вариант: с причинной маской все чанки обучаются за один проход сети. Но, как мы уже показали, с дрейфом при генерации он не борется, так как входная ошибка всегда нулевая ($e_k = 0$) и обучение снижает только $b$, не трогая $a$. Поэтому дальше мы будем менять именно то, как собирается $\mathbf{h}$.
 
 ### Зашумлённая история: Diffusion Forcing
 
