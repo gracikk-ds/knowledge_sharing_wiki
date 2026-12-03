@@ -1,4 +1,4 @@
-// Figures of the note history-in-training.md. Every global name carries a hist/HIST prefix:
+// Figures of the note 3_history-in-training.md. Every global name carries a hist/HIST prefix:
 // figures.js and the other notes' scripts share one global scope.
 
 // ---- Shared: a 5-second training window of Wan2.1 latents, 7 chunks of 3 ----
@@ -112,7 +112,7 @@ const HIST_RUNGS = [
     target: "цель: следующий чанк GT", cost: "цена: + очистка истории без градиента"},
   {key: "bagger", title: "BAgger", note: "свой прогон от чанка GT, развёрнутый во времени",
     target: "цель: менее испорченные чанки и GT", cost: "цена: 27 тыс. прогонов на раунд"},
-  {key: "sf", title: "Self Forcing", note: "весь ролик свой, разбор в заметке 3",
+  {key: "sf", title: "Self Forcing", note: "весь ролик свой, разбор в заметке 4",
     target: "цели из GT нет: лосс DMD", cost: "цена: прогон при каждом шаге обучения"},
 ];
 
