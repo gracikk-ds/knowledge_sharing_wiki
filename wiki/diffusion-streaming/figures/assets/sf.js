@@ -63,7 +63,7 @@ function sfRollTip(row, i, cell, cur) {
   if (!cell) return `${at} · ${row.absent}`;
   const noise = cell.t ? `t = ${cell.t}, σ = ${fmt(cell.sigma, 2)}` : "σ = 0";
   if (k < cur) {
-    if (row.key === "sf") return `${at} · свой выход, ${noise} · ключи и значения лежат в KV-кэше без градиента`;
+    if (row.key === "sf") return `${at} · свой выход, ${noise} · ключи и значения лежат в KV-cache без градиента`;
     return `${at} · данные, ${noise}`;
   }
   if (row.parallel) return `${at} · вход: GT с шумом, ${noise} · сеть предсказывает чистый чанк за один проход с градиентом`;

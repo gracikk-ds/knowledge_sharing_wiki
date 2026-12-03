@@ -381,7 +381,7 @@ function drawGen() {
 const KV = {W: 1040, chunk: 3, chunks: 4, cell: 26, gap: 6, glyph: 34, tag: 16, mx: 170, my: 150, panel: 600};
 const KV_N = KV.chunk * KV.chunks;
 const KV_SIGMA_NOW = 0.55;   // the chunk being generated, halfway through its denoising
-const KV_MODES = {none: "без кэша", cache: "с KV-кэшем"};
+const KV_MODES = {none: "без кэша", cache: "с KV-cache"};
 const KV_CHUNKS = Object.fromEntries(Array.from({length: KV.chunks}, (_, c) => [String(c + 1), `чанк ${c + 1}`]));
 const kvState = {mode: "cache", chunk: "3"};
 const chunkOf = i => Math.floor(i / KV.chunk);

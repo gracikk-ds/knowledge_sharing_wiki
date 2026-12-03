@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KV-кэш при генерации чанк за чанком</title>
+<title>KV-cache при генерации чанк за чанком</title>
 <link rel="stylesheet" href="assets/figures.css">
 </head>
 <body>
 <div class="controls"><div class="tabs" id="tabs-kv-chunk"><span class="label">генерируем</span></div><div class="tabs" id="tabs-kv"><span class="label">режим</span></div></div>
-<svg class="chart" id="kv" role="img" aria-label="Матрица внимания при генерации чанк за чанком: какие строки сеть считает на проходе и чьи ключи и значения берёт из KV-кэша"></svg>
+<svg class="chart" id="kv" role="img" aria-label="Матрица внимания при генерации чанк за чанком: какие строки сеть считает на проходе и чьи ключи и значения берёт из KV-cache"></svg>
 <p class="source">Строка — латент, который смотрит, рядом его запрос Q; столбец — латент, на который смотрят, под ним его ключ K и значение V. Маска блочно-причинная, как у CausVid; чанк из 3 латентов, числа иллюстративные.</p>
 <div id="tip"></div>
 <script src="assets/rough.js"></script>

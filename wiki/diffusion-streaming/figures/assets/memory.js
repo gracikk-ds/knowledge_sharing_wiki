@@ -48,7 +48,7 @@ const MEM_POLICIES = {
 const memWindowState = {chunk: 55, policy: "sink", timer: null};
 const MEM_STATUS = {
   sink: {cls: "s3", name: "в sink: держится всю генерацию"},
-  window: {cls: "s1", name: "в окне KV-кэша"},
+  window: {cls: "s1", name: "в окне KV-cache"},
   memory: {cls: "s2", name: "в сжатой памяти"},
   current: {cls: "s1", name: "текущий чанк: сеть его очищает"},
   forgotten: {cls: "s4", name: "вытеснен из кэша: сеть его больше не видит"},

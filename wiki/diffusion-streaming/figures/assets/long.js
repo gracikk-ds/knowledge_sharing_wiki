@@ -225,7 +225,7 @@ const longSeconds = s => `${fmt(s, Number.isInteger(s) ? 0 : 2)} с`;
 
 const LONG_KIND = {
   loss: {cls: "shape s2", tip: "под лоссом: градиент идёт в генератор"},
-  context: {cls: "shape s4", tip: "отсоединённый контекст в окне внимания: сеть видит его через KV-кэш, градиента нет"},
+  context: {cls: "shape s4", tip: "отсоединённый контекст в окне внимания: сеть видит его через KV-cache, градиента нет"},
   far: {cls: "shape s4", extra: {fillStyle: "hachure", hachureGap: 5, hachureAngle: -45, fillWeight: 0.8},
     tip: "отсоединено и уже вне окна внимания: на отрезок под лоссом влияет только через кадры, сгенерированные после"},
   waste: {cls: null, tip: "сгенерировано, но в лосс не попало"},
@@ -239,7 +239,7 @@ function longLiveContext(clipStart) {
     return [{from: 0, to: clipStart, kind: "context", note: "кадры прошлых итераций в окне внимания, отсоединены"}];
   }
   return [
-    {from: 0, to: LONG_LIVE.sink, kind: "context", note: "первый чанк ролика — frame sink: всегда в KV-кэше, отсоединён"},
+    {from: 0, to: LONG_LIVE.sink, kind: "context", note: "первый чанк ролика — frame sink: всегда в KV-cache, отсоединён"},
     {from: LONG_LIVE.sink, to: windowStart, kind: "far", note: "кадры прошлых итераций, выпавшие из окна внимания"},
     {from: windowStart, to: clipStart, kind: "context", note: "последние 9 латентов прошлых итераций: в окне внимания, отсоединены"},
   ];
@@ -262,8 +262,8 @@ function longSegRows(step) {
       spans: aapt, cost: `генерируем ${aaptEnd} с, лосс на всех отрезках; кэш прошлого отрезка отсоединён`},
     {key: "sfpp", title: "Self-Forcing++", note: "случайное окно в длинном прогоне",
       spans: [
-        {from: 0, to: Math.max(0, sfppStart - LONG_SFPP.cache), kind: "far", note: "начало прогона, выпавшее из скользящего KV-кэша"},
-        {from: Math.max(0, sfppStart - LONG_SFPP.cache), to: sfppStart, kind: "context", note: "история окна в KV-кэше на 21 латент, без градиента"},
+        {from: 0, to: Math.max(0, sfppStart - LONG_SFPP.cache), kind: "far", note: "начало прогона, выпавшее из скользящего KV-cache"},
+        {from: Math.max(0, sfppStart - LONG_SFPP.cache), to: sfppStart, kind: "context", note: "история окна в KV-cache на 21 латент, без градиента"},
         {from: sfppStart, to: sfppStart + LONG_SFPP.window, kind: "loss", note: "окно 5 с: DMD учителя после повторного зашумления"},
         {from: sfppStart + LONG_SFPP.window, to: LONG_SFPP.rollout, kind: "waste", note: "хвост прогона"},
       ].filter(s => s.to > s.from),

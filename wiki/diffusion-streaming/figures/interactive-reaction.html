@@ -11,7 +11,7 @@
   <label>момент команды <input type="range" id="ia-command" min="0.3" max="2" step="0.01" value="1"><output id="ia-command-value"></output></label>
 </div>
 <svg class="chart" id="ia-reaction" role="img" aria-label="Четыре схемы выдачи на общей шкале времени: какая доля проходов каждого блока сделана уже по новой команде"></svg>
-<p class="source">Время прохода выведено из FPS в статьях (Self Forcing, табл. 1; Rolling Forcing, табл. 1; StreamDiT, разд. 5.4). У Self Forcing на блок приходится 4 прохода денойзинга и проход для записи в KV-кэш (алгоритм 2) — это зазор между блоками. Лестницы показаны после прогрева. Моменты реакции — оценка по этим параметрам, а не замер; буфер показа добавляет к ним своё время.</p>
+<p class="source">Время прохода выведено из FPS в статьях (Self Forcing, табл. 1; Rolling Forcing, табл. 1; StreamDiT, разд. 5.4). У Self Forcing на блок приходится 4 прохода денойзинга и проход для записи в KV-cache (алгоритм 2) — это зазор между блоками. Лестницы показаны после прогрева. Моменты реакции — оценка по этим параметрам, а не замер; буфер показа добавляет к ним своё время.</p>
 <div id="tip"></div>
 <script src="assets/rough.js"></script>
 <script src="assets/figures.js"></script>
