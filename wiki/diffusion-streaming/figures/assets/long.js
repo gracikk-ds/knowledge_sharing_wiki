@@ -1,4 +1,4 @@
-// Figures of the note "Обучение короче генерации" (long-horizon.md).
+// Figures of the note "Обучение короче генерации" (4_long-horizon.md).
 // Uses the toolkit from figures.js (el, text, sketch, sketchRect, sketchLine, sketchDot, roundedRect, bracket,
 // mathLabel, richNote, plural, fmt, svgPoint, showTip, hideTip, tabs, drawLatent); everything else is local and
 // prefixed with "long" so it cannot collide with other notes' globals.
