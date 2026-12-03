@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Как генерируют: латенты после каждого прохода сети</title>
+<title>Схемы инференса: латенты после каждого прохода сети</title>
 <link rel="stylesheet" href="assets/figures.css">
 </head>
 <body>
 <div class="controls">
       <button class="play" id="play-gen" type="button">▶ прогнать</button>
-      <label>проход сети <input type="range" id="gen-pass" min="0" max="30" step="1" value="14"></label>
+      <label>проход сети <input type="range" id="gen-pass" min="0" max="40" step="1" value="14"></label>
       <span class="readout" id="gen-readout"></span>
     </div>
-<svg class="chart" id="gen" role="img" aria-label="Три схемы генерации на общем счётчике проходов: уровень шума каждого латента после выбранного прохода"></svg>
+<svg class="chart" id="gen" role="img" aria-label="Три схемы инференса на общем счётчике проходов, у каждого латента 10 шагов денойзинга: уровень шума каждого латента после выбранного прохода"></svg>
+<p class="source">У каждого латента 10 шагов денойзинга во всех трёх схемах; один шаг — один проход сети. Числа иллюстративные.</p>
 <div id="tip"></div>
 <script src="assets/rough.js"></script>
 <script src="assets/figures.js"></script>

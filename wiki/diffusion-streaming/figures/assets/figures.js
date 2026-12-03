@@ -320,10 +320,12 @@ function drawTraining() {
   TRAIN_ROWS.forEach((row, r) => drawTrainingRow(svg, g, row, sample.levels[row.key], row.spans(sample), top + r * rowGap, x));
 }
 
-// ---- 1.2 How a stream is generated: every latent after a chosen network pass, three schemes on one pass counter ----
+// ---- 1.2 How a stream is generated: every latent after a chosen network pass, three inference schemes on one pass counter ----
 const GEN = {W: 1040, L: 20, R: 20, N: 40, H: 56, rowGap: 150, top: 30};
-const CLIP = {latents: 30, passes: 10};   // a whole clip in as many passes as a latent spends on FloodDiffusion's ramp
-const CAUSVID = {latents: 5, passes: 4};  // CausVid (2412.07772, sec. 5): chunks of 5 latent frames, 4 denoising steps each
+// Every scheme gives a latent the same STEPS denoising steps, so the rows differ only in how the steps are scheduled.
+const STEPS = CHUNK;
+const CLIP = {latents: 30, passes: STEPS};
+const CHUNKED = {latents: 5, passes: STEPS};
 const genState = {pass: 14, timer: null};
 const passesOf = n => plural(n, "проход", "прохода", "проходов");
 
@@ -331,17 +333,17 @@ const passesOf = n => plural(n, "проход", "прохода", "проход�
 const GEN_SIGMA = {
   plain: (i, p) => i < CLIP.latents ? 1 - Math.min(p, CLIP.passes) / CLIP.passes : null,
   chunks: (i, p) => {
-    const start = Math.floor(i / CAUSVID.latents) * CAUSVID.passes;
-    return p > start ? clamp01(1 - (p - start) / CAUSVID.passes) : null;
+    const start = Math.floor(i / CHUNKED.latents) * CHUNKED.passes;
+    return p > start ? clamp01(1 - (p - start) / CHUNKED.passes) : null;
   },
   // Latent i joins the noisy edge of the ramp on pass i + 1 and loses a CHUNK-th of its noise on every pass.
   flood: (i, p) => p > i ? clamp01(1 - (p - i) / CHUNK) : null,
 };
 
 const GEN_ROWS = [
-  {key: "plain", title: "Обычная диффузия", note: `ролик из ${CLIP.latents} латентов за ${passesOf(CLIP.passes)}`, absent: "за пределами ролика"},
-  {key: "chunks", title: "CausVid", note: `чанки по ${CAUSVID.latents} латентов, по ${passesOf(CAUSVID.passes)} на чанк (проход для кэша не показан)`, absent: "ещё не начаты"},
-  {key: "flood", title: "FloodDiffusion", note: `лестница из ${CHUNK} латентов, по латенту за проход · иллюстрация`, absent: "ещё не начаты"},
+  {key: "plain", title: "Весь ролик сразу", note: `обычная диффузия · ролик из ${CLIP.latents} латентов`, absent: "за пределами ролика"},
+  {key: "chunks", title: "Чанк за чанком", note: `teacher forcing · чанки по ${CHUNKED.latents} латентов`, absent: "ещё не начаты"},
+  {key: "flood", title: "Лестница", note: `FloodDiffusion · окно из ${CHUNK} латентов, латент выходит каждый проход`, absent: "ещё не начаты"},
 ];
 
 function genTip(i, sigma, absent) {
