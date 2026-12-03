@@ -377,140 +377,249 @@ function drawGen() {
   document.getElementById("gen-readout").textContent = p ? `после прохода ${p}` : "до первого прохода";
 }
 
-// ---- KV cache: keys and values of latents whose representation does not change are kept between passes ----
-const KV = {W: 1040, L: 116, R: 20, N: 15, H: 46, top: 150, tag: 18, height: 292};
-const KV_HISTORY = 10;   // two finished chunks of 5 latents, then a new chunk halfway through its denoising
-const KV_QUERY = 12;     // the new latent whose attention the first card draws
+// ---- KV cache: chunk-by-chunk generation as an attention matrix, rows ask (Q), columns are looked at (K, V) ----
+const KV = {W: 1040, chunk: 3, chunks: 4, cell: 26, gap: 6, glyph: 34, tag: 16, mx: 170, my: 150, panel: 600};
+const KV_N = KV.chunk * KV.chunks;
+const KV_SIGMA_NOW = 0.55;   // the chunk being generated, halfway through its denoising
 const KV_MODES = {none: "без кэша", cache: "с KV-кэшем"};
-const kvState = {mode: "cache"};
-const kvLevels = Array.from({length: KV.N}, (_, i) => i < KV_HISTORY ? 0 : 0.5);
-const kvTagY = row => KV.top + KV.H + 8 + row * (KV.tag + 4);
-const kvBracketY = kvTagY(2) + 8;
+const KV_CHUNKS = Object.fromEntries(Array.from({length: KV.chunks}, (_, c) => [String(c + 1), `чанк ${c + 1}`]));
+const kvState = {mode: "cache", chunk: "3"};
+const chunkOf = i => Math.floor(i / KV.chunk);
+const kvPos = i => i * KV.cell + chunkOf(i) * KV.gap;
 
-// Illustration only: the query's attention falls off with distance, with a fixed random spread.
-const kvWeights = (() => {
-  const rand = mulberry32(5);
-  const raw = Array.from({length: KV.N}, (_, i) => Math.exp(-Math.abs(i - KV_QUERY) / 5) * (0.4 + rand()));
-  const top = Math.max(...raw.filter((_, i) => i !== KV_QUERY));
-  return raw.map(w => w / top);
-})();
+// Block-causal mask: a latent looks at its own chunk and the chunks before it.
+const blockCausal = (q, k) => chunkOf(k) <= chunkOf(q);
 
-function drawKvLabels(g) {
-  text(g, 20, KV.top + KV.H / 2 + 5, "латенты", {class: "tick"});
-  text(g, 20, kvTagY(0) + KV.tag - 5, "ключи", {class: "tick"});
-  text(g, 20, kvTagY(1) + KV.tag - 5, "значения", {class: "tick"});
-}
-
-// Latents with a K and a V tag under each: grey when taken from the cache, orange when the network computes them.
-function drawKvLatents(svg, g, levels, cached, {x, cw}, key) {
-  levels.forEach((sigma, i) => {
-    drawLatent(svg, g, [x(i) + 1, KV.top, cw - 2, KV.H], {sigma, tone: "s1", key: `${key}-${i}`});
-    ["K", "V"].forEach((name, row) => {
-      const y = kvTagY(row);
-      sketchRect(svg, g, [x(i) + 5, y, cw - 10, KV.tag], {key: `${key}-${name}-${i}`, cls: `shape ${cached[i] ? "s4" : "s2"}`});
-      text(g, x(i) + cw / 2, y + KV.tag - 5, name, {class: "tick", "text-anchor": "middle"});
-    });
+function kvRoles(now, withCache) {
+  return Array.from({length: KV_N}, (_, i) => {
+    const c = chunkOf(i);
+    if (c > now) return {kind: "future", sigma: null};
+    if (c === now) return {kind: "now", sigma: KV_SIGMA_NOW, computed: true};
+    return {kind: "history", sigma: 0, computed: !withCache};
   });
 }
 
-// An arc from the latent that looks to a latent it looks at; the dot marks the end it lands on.
-function attentionArc(svg, g, x1, x2, width, key) {
-  const y = KV.top - 3, h = Math.min(KV.top - 34, 22 + Math.abs(x2 - x1) * 0.2);
-  sketch(svg, g, `M${x1},${y} Q${(x1 + x2) / 2},${y - 2 * h} ${x2},${y}`, {key, width, tone: "accent", roughness: 0.6});
-  el("circle", {cx: x2, cy: y, r: 2.6, class: "attn-end"}, g);
-}
+const KV_TIP = {
+  future: "ещё не сгенерирован",
+  now: "текущий чанк: сеть считает Q, K и V на каждом проходе",
+  history: "история",
+};
 
-function markLatent(svg, g, {x, cw}, i, key) {
-  sketch(svg, g, roundedRect(x(i) - 3, KV.top - 4, cw + 4, KV.H + 8, 4), {key, tone: "accent", width: 1.8});
-}
-
-function kvHover(g, {x, cw}, tipOf, onPick) {
-  for (let i = 0; i < KV.N; i++) {
-    const hit = el("rect", {x: x(i), y: KV.top, width: cw, height: kvTagY(2) - KV.top, class: onPick ? "hit pick" : "hit"}, g);
-    hit.addEventListener("mousemove", ev => showTip(ev, tipOf(i)));
-    hit.addEventListener("mouseleave", hideTip);
-    if (onPick) hit.addEventListener("click", () => onPick(i));
+// A small Q, K or V square: orange when the network computes it on this pass, green when it comes from the cache,
+// an empty outline when the network does not compute it at all.
+function kvTag(svg, g, [x, y, w, h], name, state, key) {
+  if (state === "skip") {
+    el("rect", {x, y, width: w, height: h, rx: 3, class: "gridline", fill: "none"}, g);
+  } else {
+    sketchRect(svg, g, [x, y, w, h], {key, cls: `shape ${state === "cache" ? "s3" : "s2"}`});
   }
+  text(g, x + w / 2, y + h - 4, name, {class: "tick", "text-anchor": "middle"});
+}
+
+// Columns: the latent, then its K and V. Rows: the latent, then its Q.
+function drawKvHeaders(svg, g, roles, withCache) {
+  const {mx, my, cell, glyph, tag} = KV, ky = my - 6 - 2 * tag - 4, gy = ky - 6 - glyph, qx = mx - 6 - tag - 4, gx = qx - 6 - glyph;
+  roles.forEach((role, i) => {
+    if (role.kind === "future") return;
+    const kv = role.kind === "history" && withCache ? "cache" : "fresh";
+    drawLatent(svg, g, [mx + kvPos(i) + 2, gy, cell - 4, glyph], {sigma: role.sigma, tone: "s1", key: `kv-col-${i}`});
+    kvTag(svg, g, [mx + kvPos(i) + 2, ky, cell - 4, tag], "K", kv, `kv-k-${i}`);
+    kvTag(svg, g, [mx + kvPos(i) + 2, ky + tag + 4, cell - 4, tag], "V", kv, `kv-v-${i}`);
+    drawLatent(svg, g, [gx, my + kvPos(i) + 2, glyph, cell - 4], {sigma: role.sigma, tone: "s1", key: `kv-row-${i}`});
+    kvTag(svg, g, [qx, my + kvPos(i) + 2, tag + 4, cell - 4], "Q", role.computed ? "fresh" : "skip", `kv-q-${i}`);
+  });
+  text(g, mx, 20, "на кого смотрят: ключи K и значения V →", {class: "tick"});
+  text(g, 20, my - 40, "кто смотрит:", {class: "tick"});
+  text(g, 20, my - 24, "запросы Q ↓", {class: "tick"});
+  drawKvBrackets(svg, g, roles, withCache, gy - 10);
+}
+
+function drawKvBrackets(svg, g, roles, withCache, y) {
+  const now = roles.findIndex(r => r.kind === "now"), end = now + KV.chunk, x = i => KV.mx + kvPos(i), cell = KV.cell;
+  if (withCache && now > 0) {
+    bracket(svg, g, x(0) + 2, x(now - 1) + cell - 2, y, "K, V из кэша", {below: false, key: "kv-b-cache"});
+    bracket(svg, g, x(now) + 2, x(end - 1) + cell - 2, y, "считаем", {below: false, key: "kv-b-now"});
+  } else {
+    bracket(svg, g, x(0) + 2, x(end - 1) + cell - 2, y, "считаем все", {below: false, key: "kv-b-all", anchor: now > 0 ? "middle" : "start"});
+  }
+}
+
+function kvCellTip(q, k, roles, withCache) {
+  const from = roles[k].kind === "history" && withCache ? "K и V латента " + k + " из кэша" : "K и V латента " + k + " считаем";
+  if (!roles[q].computed) return `строку латента ${q} не считаем: его K и V уже в кэше`;
+  return `латент ${q} смотрит на латент ${k} · ${from}`;
+}
+
+function drawKvMatrix(svg, g, roles, withCache) {
+  const {mx, my, cell} = KV;
+  for (let q = 0; q < KV_N; q++) {
+    for (let k = 0; k < KV_N; k++) {
+      const x = mx + kvPos(k), y = my + kvPos(q);
+      const live = roles[q].kind !== "future" && blockCausal(q, k);
+      if (live) {
+        sketchRect(svg, g, [x + 2, y + 2, cell - 4, cell - 4], {key: `kv-cell-${q}-${k}`, cls: `shape ${roles[q].computed ? "s2" : "s4"}`});
+        const hit = el("rect", {x, y, width: cell, height: cell, class: "hit"}, g);
+        hit.addEventListener("mousemove", ev => showTip(ev, kvCellTip(q, k, roles, withCache)));
+        hit.addEventListener("mouseleave", hideTip);
+      } else {
+        el("rect", {x: x + 2, y: y + 2, width: cell - 4, height: cell - 4, rx: 3, class: "gridline", fill: "none"}, g);
+      }
+    }
+  }
+}
+
+function legendRow(svg, g, x, y, cls, label, key) {
+  sketchRect(svg, g, [x, y - 13, 18, 18], {key, cls: `shape ${cls}`});
+  text(g, x + 28, y + 1, label, {class: "note"});
+}
+
+function drawKvPanel(svg, g, roles, withCache) {
+  const x = KV.panel, now = roles.findIndex(r => r.kind === "now");
+  const seen = now + KV.chunk, computed = roles.filter(r => r.computed).length;
+  text(g, x, KV.my + 6, `генерируем чанк ${chunkOf(now) + 1}`, {class: "row-title"});
+  text(g, x, KV.my + 36, `за проход сеть считает ${latents(computed)} из ${seen}`, {class: "note"});
+  const cells = roles.reduce((sum, r, q) => sum + (r.computed ? roles.filter((_, k) => blockCausal(q, k)).length : 0), 0);
+  text(g, x, KV.my + 60, `клеток внимания: ${cells}`, {class: "note"});
+  const ly = KV.my + 112;
+  legendRow(svg, g, x, ly, "s2", "считаем на этом проходе", "kv-lg-now");
+  if (withCache) {
+    legendRow(svg, g, x, ly + 30, "s4", "строки истории: Q не считаем", "kv-lg-hist");
+    legendRow(svg, g, x, ly + 60, "s3", "K и V истории берём из кэша", "kv-lg-cache");
+  }
+  el("rect", {x, y: ly + (withCache ? 77 : 17), width: 18, height: 18, rx: 3, class: "gridline", fill: "none"}, g);
+  text(g, x + 28, ly + (withCache ? 91 : 31), "маска запрещает: прошлое не смотрит в будущее", {class: "note"});
+  const tail = withCache
+    ? "с кэшем работа за проход не растёт с длиной ролика"
+    : "без кэша работа за проход растёт с каждым чанком";
+  text(g, x, ly + (withCache ? 140 : 80), tail, {class: "note"});
 }
 
 function drawKvCache() {
   const svg = document.getElementById("kv");
   svg.innerHTML = "";
-  svg.setAttribute("viewBox", `0 0 ${KV.W} ${KV.height}`);
-  const cw = (KV.W - KV.L - KV.R) / KV.N, layout = {x: i => KV.L + i * cw, cw}, {x} = layout;
-  const g = el("g", {}, svg), withCache = kvState.mode === "cache";
-  const cached = kvLevels.map((_, i) => withCache && i < KV_HISTORY);
-  drawKvLabels(g);
-  kvWeights.forEach((w, i) => {
-    if (i !== KV_QUERY) attentionArc(svg, g, x(KV_QUERY) + cw / 2, x(i) + cw / 2, 0.6 + 3.4 * w, `kv-arc-${i}`);
-  });
-  drawKvLatents(svg, g, kvLevels, cached, layout, "kv");
-  markLatent(svg, g, layout, KV_QUERY, "kv-query");
-  if (withCache) {
-    bracket(svg, g, x(0) + 2, x(KV_HISTORY) - 2, kvBracketY, "история: K и V из кэша", {key: "kv-history"});
-    bracket(svg, g, x(KV_HISTORY) + 2, x(KV.N) - 2, kvBracketY, "новый чанк: K и V считаем", {key: "kv-new"});
-  } else {
-    bracket(svg, g, x(0) + 2, x(KV.N) - 2, kvBracketY, "K и V считаем для всех латентов на каждом проходе", {key: "kv-all"});
-  }
-  const fresh = cached.filter(c => !c).length;
-  text(g, KV.W - KV.R, 18, `сеть считает K и V для ${fresh} латентов из ${KV.N}`, {class: "note", "text-anchor": "end"});
-  kvHover(g, layout, i => {
-    const role = i < KV_HISTORY ? "история" : i === KV_QUERY ? "новый латент, смотрит на остальные" : "новый чанк";
-    return `латент ${i} · ${role} · ${cached[i] ? "K и V из кэша" : "K и V считаем"}`;
-  });
+  const withCache = kvState.mode === "cache", roles = kvRoles(Number(kvState.chunk) - 1, withCache);
+  const g = el("g", {}, svg);
+  drawKvHeaders(svg, g, roles, withCache);
+  drawKvMatrix(svg, g, roles, withCache);
+  const height = KV.my + kvPos(KV_N - 1) + KV.cell + 16;
+  drawKvPanel(svg, g, roles, withCache);
+  svg.setAttribute("viewBox", `0 0 ${KV.W} ${height}`);
 }
 
-// ---- The attention mask decides whether the history can be cached ----
-const MASK_CHUNK = 5, MASK_GAP = 10;
-const MASK_SCHEMES = {causvid: "CausVid", flood: "FloodDiffusion"};
-const maskState = {scheme: "causvid", picked: 3};
-const FLOOD_HISTORY = KV.N - CHUNK;
+// ---- Why the FloodDiffusion ladder cannot be cached: what changed since the previous pass, layer by layer ----
+const MASK = {W: 1040, n: 8, history: 4, cell: 24, mx: 104, my: 92, glyph: 30, gx: 470, gw: 64, gh: 30, rowGap: 44, layers: 3};
+const MASK_SCHEMES = {causal: "причинная маска (CausVid)", flood: "двунаправленная (FloodDiffusion)"};
+const maskState = {scheme: "flood"};
 
-function maskLayout(scheme) {
-  if (scheme === "flood") {
-    const cw = (KV.W - KV.L - KV.R) / KV.N;
-    return {x: i => KV.L + i * cw, cw};
-  }
-  const gaps = Math.floor((KV.N - 1) / MASK_CHUNK) * MASK_GAP, cw = (KV.W - KV.L - KV.R - gaps) / KV.N;
-  return {x: i => KV.L + i * cw + Math.floor(i / MASK_CHUNK) * MASK_GAP, cw};
-}
-
-const MASK = {
-  causvid: {
-    levels: kvLevels,
-    sees: (q, k) => Math.floor(k / MASK_CHUNK) <= Math.floor(q / MASK_CHUNK),
-    cached: i => i < KV_HISTORY,
-    spans: [[0, KV_HISTORY, "история: K и V из кэша"], [KV_HISTORY, KV.N, "чанк: считаем"]],
+const MASK_SPEC = {
+  causal: {
+    sigma: i => i < MASK.history ? 0 : KV_SIGMA_NOW,
+    sees: (q, k) => k < MASK.history || q >= MASK.history,
+    fresh: "текущий чанк",
   },
   flood: {
-    levels: Array.from({length: KV.N}, (_, i) => i < FLOOD_HISTORY ? 0 : (i - FLOOD_HISTORY + 1) / CHUNK),
+    sigma: i => i < MASK.history ? 0 : (i - MASK.history + 1) / (MASK.n - MASK.history),
     sees: () => true,
-    cached: () => false,
-    spans: [[0, KV.N, "всё окно: K и V считаем заново на каждом проходе"]],
+    fresh: "лестница",
   },
 };
 
-function maskRole(scheme, i) {
-  if (scheme === "flood") return i < FLOOD_HISTORY ? "история" : "лестница";
-  return i < KV_HISTORY ? `история, чанк ${Math.floor(i / MASK_CHUNK) + 1}` : "новый чанк";
+// changed[l][i]: whether the K and V of latent i on layer l + 1 differ from the previous pass.
+// Layer 1 reads only the latent itself; every next layer also reads whatever the latent looked at one layer below.
+function maskChanges(spec) {
+  const input = Array.from({length: MASK.n}, (_, i) => i >= MASK.history);
+  const changed = [input];
+  for (let l = 1; l < MASK.layers; l++) {
+    const below = changed[l - 1];
+    changed.push(below.map((c, q) => c || below.some((cj, k) => cj && spec.sees(q, k))));
+  }
+  return changed;
+}
+
+function drawMaskMatrix(svg, g, spec, changed) {
+  const {mx, my, cell, glyph, n} = MASK;
+  text(g, mx, 20, "маска: кто на кого смотрит", {class: "tick"});
+  for (let i = 0; i < n; i++) {
+    const sigma = spec.sigma(i);
+    drawLatent(svg, g, [mx + i * cell + 2, my - glyph - 8, cell - 4, glyph], {sigma, tone: "s1", key: `mask-col-${i}`});
+    drawLatent(svg, g, [mx - glyph - 10, my + i * cell + 2, glyph, cell - 4], {sigma, tone: "s1", key: `mask-row-${i}`});
+  }
+  for (let q = 0; q < n; q++) {
+    for (let k = 0; k < n; k++) {
+      const x = mx + k * cell, y = my + q * cell;
+      if (!spec.sees(q, k)) {
+        el("rect", {x: x + 2, y: y + 2, width: cell - 4, height: cell - 4, rx: 3, class: "gridline", fill: "none"}, g);
+        continue;
+      }
+      const leak = q < MASK.history && changed[0][k];
+      sketchRect(svg, g, [x + 2, y + 2, cell - 4, cell - 4], {key: `mask-cell-${q}-${k}`, cls: `shape ${leak ? "s2" : "s4"}`});
+      const hit = el("rect", {x, y, width: cell, height: cell, class: "hit"}, g);
+      const tip = leak ? `история (латент ${q}) смотрит на латент ${k}, а он меняется каждый проход` : `латент ${q} смотрит на латент ${k}`;
+      hit.addEventListener("mousemove", ev => showTip(ev, tip));
+      hit.addEventListener("mouseleave", hideTip);
+    }
+  }
+  const by = my + n * cell + 12;
+  bracket(svg, g, mx + 2, mx + MASK.history * cell - 2, by, "история", {key: "mask-b-hist"});
+  bracket(svg, g, mx + MASK.history * cell + 2, mx + n * cell - 2, by, spec.fresh, {key: `mask-b-${maskState.scheme}`});
+}
+
+const maskLayerY = l => MASK.my + (MASK.layers - 1 - l) * (MASK.gh + MASK.rowGap);
+
+// The arrows into history latent 1 on layer 2: from everything it looked at on layer 1.
+function drawMaskArrows(svg, g, spec, changed) {
+  const {gx, gw, gh} = MASK, q = 1, top = maskLayerY(1) + gh, bottom = maskLayerY(0);
+  for (let k = 0; k < MASK.n; k++) {
+    if (!spec.sees(q, k)) continue;
+    const sx = gx + k * gw + gw / 2, ex = gx + q * gw + gw / 2;
+    sketch(svg, g, `M${sx},${bottom} L${ex + (sx - ex) * 0.15},${top}`, {key: `mask-arrow-${maskState.scheme}-${k}`, width: 1.2, tone: changed[0][k] ? "s2" : "ink-2", roughness: 0.4});
+  }
+}
+
+function drawMaskLayers(svg, g, spec, changed) {
+  const {gx, gw, gh, n, layers} = MASK;
+  text(g, gx, 20, "K и V на слоях: что изменилось с прошлого прохода", {class: "tick"});
+  for (let l = 0; l < layers; l++) {
+    const y = maskLayerY(l);
+    text(g, gx - 12, y + gh / 2 + 5, `слой ${l + 1}`, {class: "tick", "text-anchor": "end"});
+    for (let i = 0; i < n; i++) {
+      const c = changed[l][i];
+      sketchRect(svg, g, [gx + i * gw + 4, y, gw - 8, gh], {key: `mask-kv-${l}-${i}`, cls: `shape ${c ? "s2" : "s3"}`});
+      text(g, gx + i * gw + gw / 2, y + gh / 2 + 5, "K, V", {class: "tick", "text-anchor": "middle"});
+      const hit = el("rect", {x: gx + i * gw, y, width: gw, height: gh, class: "hit"}, g);
+      const tip = `латент ${i}, слой ${l + 1} · ${c ? "K и V изменились: считаем заново" : "K и V те же: можно взять из кэша"}`;
+      hit.addEventListener("mousemove", ev => showTip(ev, tip));
+      hit.addEventListener("mouseleave", hideTip);
+    }
+  }
+  const iy = maskLayerY(0) + gh + 14;
+  for (let i = 0; i < n; i++) {
+    drawLatent(svg, g, [gx + i * gw + 4, iy, gw - 8, 40], {sigma: spec.sigma(i), tone: "s1", key: `mask-in-${i}`});
+  }
+  text(g, gx - 12, iy + 25, "вход", {class: "tick", "text-anchor": "end"});
+  return iy + 40;
+}
+
+function drawMaskSummary(g, changed, y) {
+  const {history, layers} = MASK;
+  const cachedRows = changed.map(row => row.slice(0, history).every(c => !c));
+  const n = cachedRows.filter(Boolean).length;
+  const note = n === layers
+    ? "история не меняется ни на одном слое: её K и V считаем один раз и кладём в кэш"
+    : `K и V истории не меняются только на слое 1, дальше — каждый проход: окно пересчитываем целиком`;
+  text(g, 20, y + 30, note, {class: "note"});
 }
 
 function drawMask() {
   const svg = document.getElementById("mask");
   svg.innerHTML = "";
-  svg.setAttribute("viewBox", `0 0 ${KV.W} ${KV.height}`);
-  const {scheme, picked} = maskState, spec = MASK[scheme], layout = maskLayout(scheme), {x, cw} = layout;
-  const g = el("g", {}, svg), cached = spec.levels.map((_, i) => spec.cached(i));
-  drawKvLabels(g);
-  const seen = spec.levels.map((_, k) => k !== picked && spec.sees(picked, k));
-  seen.forEach((on, k) => { if (on) attentionArc(svg, g, x(picked) + cw / 2, x(k) + cw / 2, 1.6, `mask-arc-${scheme}-${k}`); });
-  drawKvLatents(svg, g, spec.levels, cached, layout, `mask-${scheme}`);
-  markLatent(svg, g, layout, picked, `mask-pick-${scheme}`);
-  for (const [from, to, label] of spec.spans) bracket(svg, g, x(from) + 2, x(to - 1) + cw - 2, kvBracketY, label, {key: `mask-${scheme}-${from}`});
-  const count = seen.filter(Boolean).length;
-  text(g, KV.W - KV.R, 18, `латент ${picked} смотрит на ${latents(count)} из ${KV.N - 1}`, {class: "note", "text-anchor": "end"});
-  kvHover(g, layout, i => `латент ${i} · ${maskRole(scheme, i)} · ${cached[i] ? "K и V из кэша" : "K и V считаем"}<br>щёлкните, чтобы увидеть, на кого смотрит латент`,
-    i => { maskState.picked = i; drawMask(); });
+  const spec = MASK_SPEC[maskState.scheme], changed = maskChanges(spec);
+  const g = el("g", {}, svg);
+  drawMaskMatrix(svg, g, spec, changed);
+  drawMaskArrows(svg, g, spec, changed);
+  const bottom = drawMaskLayers(svg, g, spec, changed);
+  drawMaskSummary(g, changed, bottom);
+  svg.setAttribute("viewBox", `0 0 ${MASK.W} ${bottom + 46}`);
 }
 
 // A slider with a play button: playing steps state[key] up to the slider's maximum and stops there.
