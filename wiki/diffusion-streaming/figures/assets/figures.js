@@ -199,9 +199,10 @@ function tabs(id, options, state, key, onChange) {
   }
 }
 
-// ---- Illustration parameters: a latent of 4 frames at 25 fps, a front ramp of 10 latents, a window of 48 ----
-const FPS = 25, FRAMES_PER_LATENT = 4, SEC = FRAMES_PER_LATENT / FPS;
+// ---- Illustration parameters: a Wan2.1 VAE latent of 4 video frames at 16 fps (0.25 s), a front ramp of 10 latents, a window of 48 ----
+const FPS = 16, FRAMES_PER_LATENT = 4, SEC = FRAMES_PER_LATENT / FPS;
 const CHUNK = 10, WINDOW = 48, MINUTE = Math.round(60 / SEC);
+const COMMIT_SECONDS = `время потока · 1 коммит = ${fmt(SEC, 2)} с`;
 const latents = n => plural(n, "латент", "латента", "латентов");
 const commits = n => plural(n, "коммит", "коммита", "коммитов");
 
@@ -322,7 +323,7 @@ function drawTraining() {
 // ---- 1.2 How a stream is generated: every latent after a chosen network pass, three schemes on one pass counter ----
 const GEN = {W: 1040, L: 20, R: 20, N: 40, H: 56, rowGap: 150, top: 30};
 const CLIP = {latents: 30, passes: 10};   // a whole clip in as many passes as a latent spends on FloodDiffusion's ramp
-const CAUSVID = {latents: 5, passes: 4};  // CausVid: chunks of 5 latent frames, 4 denoising steps each
+const CAUSVID = {latents: 5, passes: 4};  // CausVid (2412.07772, sec. 5): chunks of 5 latent frames, 4 denoising steps each
 const genState = {pass: 14, timer: null};
 const passesOf = n => plural(n, "проход", "прохода", "проходов");
 
@@ -339,8 +340,8 @@ const GEN_SIGMA = {
 
 const GEN_ROWS = [
   {key: "plain", title: "Обычная диффузия", note: `ролик из ${CLIP.latents} латентов за ${passesOf(CLIP.passes)}`, absent: "за пределами ролика"},
-  {key: "chunks", title: "CausVid", note: `чанки по ${CAUSVID.latents} латентов, по ${passesOf(CAUSVID.passes)} на чанк`, absent: "ещё не начаты"},
-  {key: "flood", title: "FloodDiffusion", note: `лестница из ${CHUNK} латентов, по латенту за проход`, absent: "ещё не начаты"},
+  {key: "chunks", title: "CausVid", note: `чанки по ${CAUSVID.latents} латентов, по ${passesOf(CAUSVID.passes)} на чанк (проход для кэша не показан)`, absent: "ещё не начаты"},
+  {key: "flood", title: "FloodDiffusion", note: `лестница из ${CHUNK} латентов, по латенту за проход · иллюстрация`, absent: "ещё не начаты"},
 ];
 
 function genTip(i, sigma, absent) {
@@ -583,7 +584,7 @@ function drawBias() {
       : `${place(i)} · свой недочищенный латент · σ = ${fmt(biasSigma(i), 1)}`,
   }, x, cw);
   bracket(svg, g, x(0) + 1, x(history) - 3, rowB + H + 12, "своя история: оранжевое — накопленная ошибка", {key: "gen-history"});
-  bracket(svg, g, x(history) + 3, x(WINDOW) - 1, rowB + H + 12, "активная зона тоже своя", {key: "gen-tail"});
+  bracket(svg, g, x(history) + 3, x(WINDOW) - 1, rowB + H + 12, "лестница тоже своя", {key: "gen-tail"});
 
   const from = history - 12, cx = (x(from) + x(history)) / 2;
   sketchEllipse(svg, g, [cx, rowB + H / 2, x(history) - x(from) + 26, H + 18], {key: "gen-circle", tone: "s2", width: 1.8});
@@ -704,7 +705,7 @@ function drawGrowth(svg, g, a, box) {
   const sx = k => x0 + k / MINUTE * w, sy = v => y0 + h - v / top * h;
   drawValueGrid(g, top, sy, box);
   drawSecondsAxis(g, sx, y0 + h);
-  text(g, x0 + w, y0 + h + 40, "время потока · 1 коммит = 0,16 с", {class: "tick", "text-anchor": "end"});
+  text(g, x0 + w, y0 + h + 40, COMMIT_SECONDS, {class: "tick", "text-anchor": "end"});
   richNote(g, x0, y0 - 16, ["ошибка", {tex: "e_k", plain: "e_k"}, "в единицах", {tex: "b", plain: "b"}]);
 
   if (Math.abs(a - 1) > 1e-9) {
@@ -760,7 +761,7 @@ function leverSeries(scenario) {
       notes: runaway ? ["та же форма, вдвое ниже:", "разгон остался"] : [],
       name: [{tex: "b", plain: "b"}, "вдвое меньше"]},
     {key: "a", a: a - 0.02, b: 1, cls: "s2", width: 2.2, tip: "<i>a</i> меньше на 0,02",
-      notes: runaway ? ["разгон сменился потолком;", "в масштабе графика почти ноль"] : [],
+      notes: runaway ? ["разгон сменился потолком;", "в масштабе графика — у самого дна"] : [],
       name: [{tex: "a", plain: "a"}, "меньше на 0,02:", {tex: texFixed(a - 0.02, 2), plain: fmt(a - 0.02, 2)}]},
   ];
 }
@@ -778,17 +779,22 @@ function layoutLabels(ys, gap, low, high) {
   return result;
 }
 
+// Note positions are fractions of the minute, so the layout does not depend on the seconds per commit.
 function drawLeverNotes(svg, g, scenario, sx, sy, series) {
+  const at = f => Math.round(f * MINUTE);
   if (scenario === "runaway") {
-    const capped = series[2], k = 337;
+    const capped = series[2], k = at(0.9);
     sketchEllipse(svg, g, [sx(k), sy(seriesError(capped, k)), 150, 26], {key: "capped-circle", tone: "s2", width: 1.6});
     return;
   }
-  richNote(g, sx(150), sy(37), ["оба рычага опускают потолок до", {tex: "25\\,b", plain: "25 b"}]);
-  arrow(svg, g, [sx(260), sy(37) + 8], [sx(290), sy(31)], [sx(300), sy(25) - 6], "note-both");
-  richNote(g, sx(95), sy(7), ["к потолку меньшее", {tex: "a", plain: "a"}, "выходит вдвое быстрее"]);
-  const k = 28, between = (seriesError(series[1], k) + seriesError(series[2], k)) / 2;
-  arrow(svg, g, [sx(95) - 6, sy(7) - 8], [sx(k) + 20, sy(7) - 10], [sx(k) + 3, sy(between) + 6], "note-speed");
+  richNote(g, sx(at(0.4)), sy(35), ["оба рычага опускают потолок до", {tex: "25\\,b", plain: "25 b"}]);
+  arrow(svg, g, [sx(at(0.693)), sy(35) + 8], [sx(at(0.773)), sy(31)], [sx(at(0.8)), sy(25) - 6], "note-both");
+  const noteX = sx(at(0.253));
+  richNote(g, noteX, sy(7), ["к потолку меньшее", {tex: "a", plain: "a"}, "выходит вдвое быстрее"]);
+  // Aim where the two lower curves are about 34 px apart, so the head lands between them, and come in steeply
+  // so the arrow crosses the dashed curve once instead of running along it.
+  const k = at(0.12), between = (seriesError(series[1], k) + seriesError(series[2], k)) / 2;
+  arrow(svg, g, [noteX - 6, sy(7) - 8], [sx(k) + 12, sy(7) - 4], [sx(k), sy(between)], "note-speed");
 }
 
 function drawLevers() {
@@ -802,7 +808,7 @@ function drawLevers() {
   drawValueGrid(g, top, sy, box);
   drawSecondsAxis(g, sx, y0 + h);
   richNote(g, x0, y0 - 16, ["ошибка", {tex: "e_k", plain: "e_k"}, "в единицах исходного", {tex: "b", plain: "b"}]);
-  text(g, x0 + w, y0 + h + 40, "время потока · 1 коммит = 0,16 с", {class: "tick", "text-anchor": "end"});
+  text(g, x0 + w, y0 + h + 40, COMMIT_SECONDS, {class: "tick", "text-anchor": "end"});
 
   for (const s of series) {
     const points = [];
