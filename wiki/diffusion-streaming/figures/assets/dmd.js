@@ -444,7 +444,7 @@
     drawChain(svg, g, {y: 50, upTo: 4, source: null, key: "infer"});
 
     const forward = backState.mode === "forward";
-    const title = i === 0 ? "Обучение шага 1: вход — чистый шум, как и на выводе"
+    const title = i === 0 ? "Обучение шага 1: вход — чистый шум, как и на инференсе"
       : forward ? `Обучение шага ${i + 1}: вход — данные, зашумлённые до t = ${BACKSIM_STEPS[i]}`
         : `Обучение шага ${i + 1}: вход — свой прогон шагов 1–${i} без градиента`;
     text(g, 20, 222, title, {class: "row-title"});
@@ -462,11 +462,11 @@
       drawChain(svg, g, {y, from: i, upTo: i + 1, source: "data", key: `fw-${i}`});
       // Tight around the latent only: the row title sits just above it and the t label just below.
       sketchEllipse(svg, g, [colX + 13, y + 35, 58, 90], {key: `fw-mark-${i}`, tone: COLORS.fake});
-      stepNote(g, colX, y + 140, ["такого входа на выводе не бывает:", "там шум кладётся поверх своего x̂"]);
+      stepNote(g, colX, y + 140, ["такого входа на инференсе не бывает:", "там шум кладётся поверх своего x̂"]);
       return;
     }
     drawChain(svg, g, {y, upTo: i + 1, source: "self", key: `bw-${i}`});
-    text(g, 70, y + 114, i === 1 ? "шаг 1 без градиента, как на выводе" : `шаги 1–${i} без градиента, как на выводе`, {class: "tick"});
+    text(g, 70, y + 114, i === 1 ? "шаг 1 без градиента, как на инференсе" : `шаги 1–${i} без градиента, как на инференсе`, {class: "tick"});
     stepNote(g, colX, y + 140, ["градиент только здесь:", ["лосс DMD и GAN на", {tex: "\\hat{x}", plain: "x̂"}, "— цель из GT не нужна"]]);
   }
 

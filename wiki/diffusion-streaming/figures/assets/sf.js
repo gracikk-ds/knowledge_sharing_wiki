@@ -39,7 +39,7 @@ const SF_ROWS = [
     history: () => ({t: 0, tone: "s3"}), historyLabel: "история: GT без шума", absent: "чанк их не видит", parallel: true},
   {key: "df", title: "Diffusion Forcing + DMD (CausVid)", note: "история — латенты GT, у каждого чанка свой шум",
     history: k => ({t: sfDraws.noisyHistory[k], tone: "s3"}), historyLabel: "история: GT с шумом", absent: "чанк их не видит", parallel: true},
-  {key: "sf", title: "Self Forcing", note: "история — собственный прогон, как при генерации",
+  {key: "sf", title: "Self Forcing", note: "история — собственный прогон, как на инференсе",
     history: () => ({t: 0, tone: "s1"}), historyLabel: "история: свой прогон", absent: "ещё не сгенерированы", parallel: false},
 ];
 
@@ -91,7 +91,7 @@ function sfDrawMini(svg, g, row, cur, y, x) {
   const done = SF_CHUNK * (cur + 1);
   const t = sfStepT(sfRollState.step);
   const process = t === SF_STEPS[SF_STEPS.length - 1]
-    ? "тот же, что при генерации"
+    ? "тот же, что на инференсе"
     : `каждый чанк денойзен только до t = ${t}, а не до конца`;
   const label = row.parallel
     ? "ролик под DMD: все 7 чанков за один параллельный проход, каждый предсказан по истории из данных"
