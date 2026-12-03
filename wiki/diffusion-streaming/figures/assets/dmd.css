@@ -1,0 +1,8 @@
+/* Styles of the figures for wiki/distillation/dmd.md; the shared look comes from figures.css. */
+.dmd-area { fill: var(--fill); stroke: none; opacity: .55; }
+.dmd-area.dmd-hatch { opacity: .4; }
+.dmd-rug { stroke: var(--s2-stroke); stroke-width: 1.6; }
+.dmd-accent { color: var(--accent); --fill: var(--accent-soft); }
+/* Direct labels inside a series group take the series colour; figures.css paints .note, .tick and .math in ink. */
+svg.chart :is(.s1, .s2, .s3) :is(.note, .tick) { fill: currentColor; }
+svg.chart :is(.s1, .s2, .s3) .math { color: inherit; }

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Два score и уровень шума</title>
+<link rel="stylesheet" href="assets/figures.css">
+<link rel="stylesheet" href="assets/dmd.css">
+<script>
+window.MathJax = {
+  tex: {inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]]},
+  svg: {fontCache: "none"},
+  options: {enableMenu: false},
+  startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => dmdFigures.drawScores())},
+};
+</script>
+</head>
+<body>
+<div class="controls">
+  <label>уровень шума σ <input type="range" id="dmd-sigma" min="0.02" max="0.98" step="0.01" value="0.02"><output id="dmd-sigma-value"></output></label>
+  <div class="tabs" id="dmd-sigma-presets"><span class="label">примеры</span></div>
+</div>
+<svg class="chart" id="dmd-scores" role="img" aria-label="Плотности данных и генератора после зашумления, их score-функции и шаг DMD для выходов генератора при выбранном уровне шума"></svg>
+<div id="tip"></div>
+<script src="assets/rough.js"></script>
+<script src="assets/figures.js"></script>
+<script src="assets/dmd.js"></script>
+<script>
+dmdFigures.setupScores();
+dmdFigures.drawScores();
+document.fonts.ready.then(dmdFigures.drawScores);
+</script>
+<script src="assets/tex-svg.js"></script>
+</body>
+</html>
