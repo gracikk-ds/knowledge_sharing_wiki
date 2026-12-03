@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teacher forcing учит все чанки за один проход сети</title>
+<link rel="stylesheet" href="assets/figures.css">
+</head>
+<body>
+<svg class="chart" id="history-tf" role="img" aria-label="Teacher forcing: все чанки ролика обучаются за один проход сети с блочной маской внимания"></svg>
+<p class="source">Маска внимания при teacher forcing по <a href="https://arxiv.org/html/2506.08009v2#S3" target="_blank">Self Forcing, рисунок 2a</a>: строка смотрит на отмеченные столбцы. Наведите на клетку, чтобы увидеть, кто на кого смотрит.</p>
+<div id="tip"></div>
+<script src="assets/rough.js"></script>
+<script src="assets/figures.js"></script>
+<script src="assets/history.js"></script>
+<script>
+drawHistTf();
+document.fonts.ready.then(drawHistTf);
+</script>
+</body>
+</html>

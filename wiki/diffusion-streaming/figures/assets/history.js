@@ -383,3 +383,86 @@ function setupHistorySlope() {
   const names = Object.fromEntries(Object.entries(HIST_SLOPE_RUNGS).map(([key, rung]) => [key, rung.name]));
   tabs("history-rung-tabs", names, histSlopeState, "rung", drawHistorySlope);
 }
+
+// ---- Figure: teacher forcing trains every chunk in one pass of the network ----
+// The parallel variant follows Self Forcing, Fig. 2a: clean GT chunks and their noisy copies share one sequence,
+// and a block mask lets a noisy chunk see only itself and the clean chunks before it.
+const HIST_TF = {W: 1040, chunks: 4, cell: 46, glyph: 34, mx: 150, my: 112, sigma: 0.6, panel: 610};
+// The last clean chunk is history for nobody, so the sequence holds only the clean chunks before it.
+const HIST_TF_CLEAN = HIST_TF.chunks - 1, HIST_TF_SLOTS = HIST_TF_CLEAN + HIST_TF.chunks;
+const HIST_TF_HEIGHT = HIST_TF.my + HIST_TF_SLOTS * HIST_TF.cell + 16;
+
+// Sequence slot s: the clean chunks come first, then the noisy copies of every chunk.
+const histTfSlot = s => s < HIST_TF_CLEAN ? {noisy: false, chunk: s} : {noisy: true, chunk: s - HIST_TF_CLEAN};
+const histTfSigma = slot => slot.noisy ? HIST_TF.sigma : 0;
+const histTfName = slot => `${slot.noisy ? "зашумлённый" : "чистый"} чанк ${slot.chunk + 1}`;
+
+// A clean chunk sees the clean chunks up to itself; a noisy chunk sees the clean chunks before it and itself.
+function histTfSees(q, k) {
+  if (!q.noisy) return !k.noisy && k.chunk <= q.chunk;
+  return k.noisy ? k.chunk === q.chunk : k.chunk < q.chunk;
+}
+
+function histTfCell(q, k) {
+  if (!q.noisy) return {cls: "s4", tip: `${histTfName(q)} смотрит на ${histTfName(k)} · строка нужна только как история, лосса на ней нет`};
+  if (k.noisy) return {cls: "s2", tip: `${histTfName(q)} смотрит на себя: его сеть и расшумляет`};
+  return {cls: "s3", tip: `${histTfName(q)} смотрит на ${histTfName(k)} из GT: это его чистая история`};
+}
+
+function drawHistTfMatrix(svg, g) {
+  const {chunks, cell, glyph, mx, my} = HIST_TF, n = HIST_TF_SLOTS;
+  for (let s = 0; s < n; s++) {
+    const slot = histTfSlot(s), sigma = histTfSigma(slot);
+    drawLatent(svg, g, [mx + s * cell + 3, my - glyph - 8, cell - 6, glyph], {sigma, tone: "s3", key: `hist-tf-col-${s}`});
+    drawLatent(svg, g, [mx - glyph - 10, my + s * cell + 3, glyph, cell - 6], {sigma, tone: "s3", key: `hist-tf-row-${s}`});
+    text(g, mx + s * cell + cell / 2, my - glyph - 14, String(slot.chunk + 1), {class: "tick", "text-anchor": "middle"});
+  }
+  for (let q = 0; q < n; q++) {
+    for (let k = 0; k < n; k++) {
+      const x = mx + k * cell, y = my + q * cell, qs = histTfSlot(q), ks = histTfSlot(k);
+      if (!histTfSees(qs, ks)) {
+        el("rect", {x: x + 3, y: y + 3, width: cell - 6, height: cell - 6, rx: 3, class: "gridline", fill: "none"}, g);
+        continue;
+      }
+      const {cls, tip} = histTfCell(qs, ks);
+      sketchRect(svg, g, [x + 3, y + 3, cell - 6, cell - 6], {key: `hist-tf-cell-${q}-${k}`, cls: `shape ${cls}`});
+      const hit = el("rect", {x, y, width: cell, height: cell, class: "hit"}, g);
+      hit.addEventListener("mousemove", ev => showTip(ev, tip));
+      hit.addEventListener("mouseleave", hideTip);
+    }
+  }
+  const by = my - glyph - 30, split = mx + HIST_TF_CLEAN * cell;
+  bracket(svg, g, mx + 3, split - 3, by, "чистые из GT", {below: false, key: "hist-tf-b-clean"});
+  bracket(svg, g, split + 3, mx + n * cell - 3, by, "все чанки с шумом", {below: false, key: "hist-tf-b-noisy"});
+  text(g, 20, my + HIST_TF_CLEAN * cell / 2 + 5, "история", {class: "tick"});
+  text(g, 20, my + (HIST_TF_CLEAN + chunks / 2) * cell + 5, "цели", {class: "tick"});
+  for (let c = 0; c < chunks; c++) {
+    text(g, mx + n * cell + 10, my + (HIST_TF_CLEAN + c) * cell + cell / 2 + 5, "лосс", {class: "tick"});
+  }
+}
+
+function drawHistTfPanel(svg, g) {
+  const x = HIST_TF.panel, y = HIST_TF.my;
+  text(g, x, y + 6, `1 проход сети на ролик из ${HIST_TF.chunks} чанков`, {class: "row-title"});
+  const lines = [
+    "лосс считается сразу на всех чанках",
+    "без маски каждому чанку нужен свой проход сети",
+    `цена: последовательность из ${HIST_TF_SLOTS} чанков вместо ${HIST_TF.chunks}`,
+  ];
+  lines.forEach((line, i) => text(g, x, y + 36 + 24 * i, line, {class: "note"}));
+  const ly = y + 144;
+  legendRow(svg, g, x, ly, "s3", "зашумлённый чанк смотрит на чистую историю", "hist-tf-lg-hist");
+  legendRow(svg, g, x, ly + 30, "s2", "и на самого себя", "hist-tf-lg-self");
+  legendRow(svg, g, x, ly + 60, "s4", "чистые чанки — только история, без лосса", "hist-tf-lg-clean");
+  el("rect", {x, y: ly + 77, width: 18, height: 18, rx: 3, class: "gridline", fill: "none"}, g);
+  text(g, x + 28, ly + 91, "маска запрещает", {class: "note"});
+}
+
+function drawHistTf() {
+  const svg = document.getElementById("history-tf");
+  svg.innerHTML = "";
+  const g = el("g", {}, svg);
+  drawHistTfMatrix(svg, g);
+  drawHistTfPanel(svg, g);
+  svg.setAttribute("viewBox", `0 0 ${HIST_TF.W} ${HIST_TF_HEIGHT}`);
+}
