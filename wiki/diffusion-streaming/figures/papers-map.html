@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карта работ: когда выходили и на что опирались</title>
+<link rel="stylesheet" href="assets/figures.css">
+<script>
+window.MathJax = {
+  tex: {inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]]},
+  svg: {fontCache: "none"},
+  options: {enableMenu: false},
+  startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => drawPapersMap())},
+};
+</script>
+</head>
+<body>
+<div class="tabs" id="map-view"><span class="label">Показать:</span></div>
+<svg class="chart" id="map-timeline" role="img" aria-label="Работы по потоковой видеодиффузии на шкале времени по веткам идей, линии ведут от работы к той, что на неё опирается"></svg>
+<p class="source">Месяц — по номеру arXiv. Закрашенная точка — работа прочитана, пустая — описана по аннотации (а). Линии ведут от работы к той, что прямо на неё опирается. Наведение на точку даёт справку и заметку серии, где работа разобрана.</p>
+<div id="tip"></div>
+<script src="assets/rough.js"></script>
+<script src="assets/figures.js"></script>
+<script src="assets/map.js"></script>
+<script>
+initPapersMap();
+document.fonts.ready.then(drawPapersMap);
+</script>
+<script src="assets/tex-svg.js"></script>
+</body>
+</html>
