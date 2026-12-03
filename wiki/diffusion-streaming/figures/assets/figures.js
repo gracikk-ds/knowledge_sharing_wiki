@@ -709,78 +709,6 @@ const errorAt = (a, k) => Math.abs(1 - a) < 1e-9 ? k : (1 - a ** k) / (1 - a);
 const texFixed = (v, digits) => fmt(v, digits).replace(",", "{,}");
 const A_PRESETS = {"0.90": "0,90", "0.98": "0,98", "1.00": "1,00", "1.01": "1,01"};
 const modelState = {a: 0.98};
-// The cobweb zooms on the first commits: near a = 1 a ceiling far away would squeeze the staircase into a line.
-const SHOWN_COMMITS = 12;
-function cobwebSpan(a) {
-  const reached = errorAt(a, SHOWN_COMMITS), ceiling = a < 1 ? 1 / (1 - a) : Infinity;
-  return ceiling <= 1.6 * reached ? ceiling * 1.2 : reached * 1.25;
-}
-
-function drawSquareGrid(g, span, px, py, {x0, y0, size}) {
-  for (const v of ticks(span)) {
-    el("line", {x1: px(v), x2: px(v), y1: y0, y2: y0 + size, class: "gridline"}, g);
-    el("line", {x1: x0, x2: x0 + size, y1: py(v), y2: py(v), class: "gridline"}, g);
-    text(g, px(v), y0 + size + 17, tickLabel(v), {class: "tick", "text-anchor": "middle"});
-    text(g, x0 - 8, py(v) + 4, tickLabel(v), {class: "tick", "text-anchor": "end"});
-  }
-  el("line", {x1: x0, x2: x0 + size, y1: y0 + size, y2: y0 + size, class: "axisline"}, g);
-  el("line", {x1: x0, x2: x0, y1: y0, y2: y0 + size, class: "axisline"}, g);
-}
-
-function drawCobwebNotes(svg, g, a, span, px, py, {x0, y0}) {
-  sketchEllipse(svg, g, [px(0), py(1), 24, 24], {key: "tf-point", tone: "s3", width: 1.8});
-  text(g, x0 + 22, y0 + 26, "обучение видит", {class: "note"});
-  richNote(g, x0 + 22, y0 + 46, ["только точку", {tex: "e_k = 0", plain: "e = 0"}]);
-  arrow(svg, g, [x0 + 34, y0 + 56], [x0 + 14, (y0 + 56 + py(1)) / 2], [px(0) + 5, py(1) - 15], "tf-arrow");
-
-  const sx = px(span * 0.47), sy = py(span * 0.11), onLine = span * 0.3;
-  richNote(g, sx, sy, ["наклон линии", {tex: "= a", plain: "= a"}]);
-  text(g, sx, sy + 20, "обучение наклон не видит", {class: "note"});
-  arrow(svg, g, [sx - 6, sy - 16], [px(onLine) + 30, sy - 30], [px(onLine) + 5, py(a * onLine + 1) + 9], "slope-arrow");
-
-  const nx = px(span * 0.47), ny = py(span * 0.36);
-  if (a < 1) {
-    const fixed = 1 / (1 - a), label = `e^{*} = ${texNum(fixed)}\\,b`, plain = `e* = ${big(fixed)} b`;
-    if (fixed > span) {
-      text(g, nx, ny, "потолок за краем рисунка:", {class: "note"});
-      mathLabel(g, nx, ny + 24, label, plain);
-      return;
-    }
-    sketchDot(svg, g, [px(fixed), py(fixed)], {key: "fixed", cls: "dot s2"});
-    text(g, px(fixed) + 14, py(fixed) + 26, "потолок", {class: "note"});
-    mathLabel(g, px(fixed) + 14, py(fixed) + 48, label, plain);
-    return;
-  }
-  const flat = Math.abs(a - 1) < 1e-9;
-  text(g, nx, ny, flat ? "линия параллельна диагонали:" : "линия всюду выше диагонали:", {class: "note"});
-  if (flat) richNote(g, nx, ny + 20, ["каждый шаг добавляет", {tex: "b", plain: "b"}]);
-  else text(g, nx, ny + 20, "потолка нет, ошибка разгоняется", {class: "note"});
-}
-
-function drawCobweb(svg, g, a, box) {
-  const {x0, y0, size} = box, span = cobwebSpan(a);
-  const px = v => x0 + v / span * size, py = v => y0 + size - v / span * size;
-  drawSquareGrid(g, span, px, py, box);
-  richNote(g, x0 + size / 2, y0 + size + 42, ["ошибка в истории", {tex: "e_k", plain: "e_k"}], {anchor: "middle"});
-  richNote(g, x0, y0 - 16, ["ошибка после шага", {tex: "e_{k+1}", plain: "e_k+1"}]);
-
-  sketch(svg, g, `M${px(0)},${py(0)} L${px(span)},${py(span)}`, {key: "diagonal", tone: "s4", dash: [6, 5]});
-  alongLine(g, [px(span * 0.55), py(span * 0.55)], -45, "e_{k+1} = e_k", "e_k+1 = e_k", 22);
-  const xEnd = Math.min(span, (span - 1) / a), mid = xEnd * 0.42;
-  sketchLine(svg, g, [[px(0), py(1)], [px(xEnd), py(a * xEnd + 1)]], {key: "map", cls: "s2", width: 2.4});
-  alongLine(g, [px(mid), py(a * mid + 1)], -Math.atan(a) * 180 / Math.PI, "e_{k+1} = a\\,e_k + b", "e_k+1 = a·e_k + b", -10);
-
-  let e = 0, d = `M${px(0)},${py(0)}`;
-  for (let k = 0; k < SHOWN_COMMITS; k++) {
-    const next = a * e + 1;
-    if (next > span) break;
-    d += ` V${py(next)} H${px(next)}`;
-    e = next;
-  }
-  sketch(svg, g, d, {key: `stairs-${a}`, width: 1.2, tone: "ink-2", roughness: 0.4});
-  drawCobwebNotes(svg, g, a, span, px, py, box);
-}
-
 function drawSecondsAxis(g, sx, y) {
   for (let s = 0; s <= 60; s += 10) {
     el("line", {x1: sx(s / SEC), x2: sx(s / SEC), y1: y, y2: y + 5, class: "axisline"}, g);
@@ -839,10 +767,9 @@ function drawGrowth(svg, g, a, box) {
 function drawModel() {
   const svg = document.getElementById("model");
   svg.innerHTML = "";
-  svg.setAttribute("viewBox", "0 0 1040 450");
+  svg.setAttribute("viewBox", "0 0 1040 400");
   const g = el("g", {}, svg), a = modelState.a;
-  drawCobweb(svg, g, a, {x0: 64, y0: 44, size: 340});
-  drawGrowth(svg, g, a, {x0: 560, y0: 44, w: 450, h: 340});
+  drawGrowth(svg, g, a, {x0: 70, y0: 44, w: 940, h: 300});
   document.getElementById("a-value").textContent = fmt(a, 3);
 }
 
