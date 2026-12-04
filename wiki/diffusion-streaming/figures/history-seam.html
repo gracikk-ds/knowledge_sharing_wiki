@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Скачок на стыке своей истории и цели из GT</title>
+<link rel="stylesheet" href="assets/figures.css">
+</head>
+<body>
+<div class="tabs" id="history-seam-mode"><span class="label">история</span></div>
+<svg class="chart" id="history-seam" role="img" aria-label="Если модель переписала историю, а цель осталась из GT, на стыке истории и цели картинка прыгает. Отношение изменения на стыке к изменению внутри чанка после дообучения: история из GT 1,10, переписана с t_s = 0,4 — 1,20, с t_s = 0,7 — 1,31, с t_s = 0,7 и последним чанком из GT — 1,07; исходная модель 1,16, реальное видео 1,03"></svg>
+<p class="source">Кривые — иллюстрация. Отношения — <a href="https://arxiv.org/html/2610.25666v1" target="_blank">Fréchet Forcing v1, раздел 5.4 и таблица 4</a>: кадры 1–125 после 150 шагов дообучения; значения для истории из GT и исходной модели — из текста раздела. Уровень пересэмплирования в статье обозначен <i>t</i><sub>a</sub>.</p>
+<div id="tip"></div>
+<script src="assets/rough.js"></script>
+<script src="assets/figures.js"></script>
+<script src="assets/history.js"></script>
+<script>
+setupHistSeam();
+drawHistSeam();
+document.fonts.ready.then(drawHistSeam);
+</script>
+</body>
+</html>

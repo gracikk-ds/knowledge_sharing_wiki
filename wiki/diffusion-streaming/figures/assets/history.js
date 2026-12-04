@@ -996,3 +996,221 @@ function setupHistRounds() {
   const options = Object.fromEntries(Array.from({length: HIST_ROUNDS + 1}, (_, k) => [String(k), k === 0 ? "до BAgger" : `раунд ${k}`]));
   tabs("history-bagger-round", options, histRoundState, "round", drawHistRounds);
 }
+
+// ---- Figure: the seam between a rewritten history and a GT target (Fréchet Forcing v1, Sec. 5.4, Table 4) ----
+// A 1D "scene state" over 4 history chunks and the target chunk (illustration). The model's rewritten history departs
+// from GT, the target stays GT, so the sample jumps at the seam. The measured ratio is the change across a chunk
+// boundary over the change between frames within a chunk, frames 1–125 after 150 fine-tuning steps; 1 means no
+// redraw. The GT-history value (1.10) and the untuned base (1.16) come from the text of Sec. 5.4.
+const HIST_SEAM = {W: 1040, x0: 40, cw: 104, base: 300, scale: 62, labelX: 650, plotX: 878, plotW: 130, rowTop: 136, rowGap: 34};
+const HIST_SEAM_HISTORY = 4;
+const HIST_SEAM_MODES = {
+  gt: {tab: "из GT", row: "история из GT", ratio: 1.10, amp: 0, own: 0,
+    verdict: ["история из GT, и цель её продолжает: скачка почти нет"]},
+  t04: {tab: "переписана, tₛ = 0,4", row: "переписана, tₛ = 0,4", ratio: 1.20, amp: 0.45, own: HIST_SEAM_HISTORY,
+    verdict: ["история отошла от GT, а цель осталась из GT:", "лосс учит модель перерисовывать сцену на стыке"]},
+  t07: {tab: "переписана, tₛ = 0,7", row: "переписана, tₛ = 0,7", ratio: 1.31, amp: 0.8, own: HIST_SEAM_HISTORY,
+    verdict: ["чем глубже модель переписала историю,", "тем больше скачок, которому учит лосс"]},
+  last: {tab: "tₛ = 0,7, последний чанк из GT", row: "tₛ = 0,7, последний из GT", ratio: 1.07, amp: 0.8, own: HIST_SEAM_HISTORY - 1,
+    verdict: ["скачок остался внутри истории, где лосса нет;", "цель продолжает последний чанк, стык гладкий"]},
+};
+// Rows without a tab: the model before fine-tuning; real video is the reference line.
+const HIST_SEAM_BASE = {row: "исходная модель", ratio: 1.16};
+const HIST_SEAM_REAL = 1.03;
+const histSeamState = {mode: "t07"};
+
+const histSeamGt = t => 0.28 * t + 0.18 * Math.sin(1.4 * t);
+const histSeamX = t => HIST_SEAM.x0 + t * HIST_SEAM.cw;
+const histSeamY = s => HIST_SEAM.base - HIST_SEAM.scale * s;
+
+function histSeamCurve(from, to, state) {
+  const n = 16;
+  return Array.from({length: n + 1}, (_, k) => {
+    const t = from + (to - from) * k / n;
+    return [histSeamX(t), histSeamY(state(t))];
+  });
+}
+
+function drawHistSeamLegend(svg, g) {
+  const items = [["s3", null, "GT в примере"], ["s3", [5, 5], "GT, которого в примере нет"], ["s1", null, "история, переписанная моделью"], ["s2", null, "скачок"]];
+  let x = 20;
+  items.forEach(([cls, dash, label], k) => {
+    sketchLine(svg, g, [[x, 16], [x + 26, 16]], {key: `hist-seam-legend-${k}`, cls, width: dash ? 1.3 : 2.6, dash});
+    const node = text(g, x + 34, 21, label, {class: "tick"});
+    x += 34 + node.getComputedTextLength() + 26;
+  });
+}
+
+function drawHistSeamPlot(svg, g, mode) {
+  const {base} = HIST_SEAM, top = 104, end = HIST_SEAM_HISTORY + 1;
+  text(g, histSeamX(0), top - 10, "состояние сцены (иллюстрация)", {class: "tick"});
+  for (let c = 0; c <= end; c++) el("line", {x1: histSeamX(c), x2: histSeamX(c), y1: top, y2: base + 4, class: "guide"}, g);
+  const own = t => histSeamGt(t) + mode.amp * (0.55 + 0.45 * t / HIST_SEAM_HISTORY);
+  for (let c = 0; c < end; c++) {
+    const inSample = c >= mode.own;
+    sketchLine(svg, g, histSeamCurve(c, c + 1, histSeamGt), {key: `hist-seam-gt-${c}`, cls: "s3", width: inSample ? 2.6 : 1.3, dash: inSample ? null : [5, 5]});
+    if (!inSample) sketchLine(svg, g, histSeamCurve(c, c + 1, own), {key: `hist-seam-own-${c}`, cls: "s1", width: 2.6});
+  }
+  if (mode.own > 0) {
+    const t = mode.own, x = histSeamX(t), y1 = histSeamY(own(t)), y2 = histSeamY(histSeamGt(t));
+    sketch(svg, g, `M${x},${y1} V${y2}`, {key: "hist-seam-jump", tone: "s2", width: 3});
+    text(g, x, y1 - 12, mode.own === HIST_SEAM_HISTORY ? "скачок на стыке" : "скачок внутри истории", {class: "note", "text-anchor": "middle"});
+  }
+  const y = base + 20;
+  bracket(svg, g, histSeamX(0) + 2, histSeamX(HIST_SEAM_HISTORY) - 2, y, "история", {key: "hist-seam-b-hist"});
+  bracket(svg, g, histSeamX(HIST_SEAM_HISTORY) + 2, histSeamX(end) - 2, y, "цель из GT", {key: "hist-seam-b-target"});
+  mode.verdict.forEach((line, i) => text(g, histSeamX(0), base + 76 + 22 * i, line, {class: "note"}));
+}
+
+// Measured seam ratios as a dot plot; the axis starts at the no-redraw level, so it is marked.
+function drawHistSeamSide(svg, g, current) {
+  const {labelX, plotX, plotW, rowTop, rowGap} = HIST_SEAM, lo = 0.95, hi = 1.4;
+  const px = v => plotX + (v - lo) / (hi - lo) * plotW;
+  text(g, labelX, 72, "скачок на стыке после дообучения", {class: "note"});
+  text(g, labelX, 94, "изменение на стыке / внутри чанка", {class: "tick"});
+  const rows = [["base", HIST_SEAM_BASE], ...Object.entries(HIST_SEAM_MODES)], last = rowTop + rowGap * (rows.length - 1);
+  el("line", {x1: px(HIST_SEAM_REAL), x2: px(HIST_SEAM_REAL), y1: rowTop - 16, y2: last + 14, class: "guide"}, g);
+  rows.forEach(([key, mode], k) => {
+    const y = rowTop + rowGap * k, on = key === current;
+    text(g, labelX, y + 5, mode.row, {class: on ? "note" : "tick"});
+    sketchDot(svg, g, [px(mode.ratio), y], {key: `hist-seam-dot-${key}`, cls: `dot ${on ? "s2" : "s4"}`, size: on ? 13 : 10});
+    text(g, px(mode.ratio) + 11, y + 5, fmt(mode.ratio), {class: on ? "note" : "tick"});
+  });
+  [1, 1.1, 1.2, 1.3, 1.4].forEach(v => text(g, px(v), last + 34, fmt(v, 1), {class: "tick", "text-anchor": "middle"}));
+  text(g, px(HIST_SEAM_REAL), last + 56, `реальное видео: ${fmt(HIST_SEAM_REAL)}`, {class: "tick", "text-anchor": "middle"});
+}
+
+function drawHistSeam() {
+  const svg = document.getElementById("history-seam");
+  svg.innerHTML = "";
+  const g = el("g", {}, svg), mode = HIST_SEAM_MODES[histSeamState.mode];
+  drawHistSeamLegend(svg, g);
+  drawHistSeamPlot(svg, g, mode);
+  drawHistSeamSide(svg, g, histSeamState.mode);
+  svg.setAttribute("viewBox", `0 0 ${HIST_SEAM.W} ${HIST_SEAM.base + 110}`);
+}
+
+function setupHistSeam() {
+  const options = Object.fromEntries(Object.entries(HIST_SEAM_MODES).map(([key, mode]) => [key, mode.tab]));
+  tabs("history-seam-mode", options, histSeamState, "mode", drawHistSeam);
+}
+
+// ---- Figure: where the target comes from once the history is the model's own ----
+// Resampling Forcing keeps the GT chunk; BAgger takes the next chunks of the same reversed rollout; Clean Forcing takes
+// the frozen model's velocity at the same noisy state under a clean history (Eq. 4); a distribution loss drops the
+// paired target. CLIP-FD values: Fréchet Forcing v1, Table 2, DROID, frames 2,997–4,001.
+const HIST_TGT = {W: 1040, x0: 170, step: 74, cell: 64, H: 44, rowA: 64, rowB: 176, side: 780, height: 282};
+const HIST_TGT_MODES = {rf: "Resampling Forcing", bagger: "BAgger", clean: "Clean Forcing", dist: "лосс на распределение"};
+const HIST_TGT_FD = [["базовая модель", 431, "s4"], ["flow matching на своей истории", 401, "s4"], ["+ лоссы на распределение", 44, "s1"]];
+const histTgtState = {mode: "rf"};
+
+const histTgtX = slot => HIST_TGT.x0 + slot * HIST_TGT.step;
+const histTgtEnd = slot => histTgtX(slot) + HIST_TGT.cell;
+const histTgtMid = slot => histTgtX(slot) + HIST_TGT.cell / 2;
+const HIST_TGT_GT = {sigma: 0, err: 0, tone: "s3"};
+const histTgtOwn = err => ({sigma: 0, err, tone: "s1"});
+
+function histTgtRow(svg, g, cells, y, title, key) {
+  text(g, 20, y + HIST_TGT.H / 2 + 5, title, {class: "tick"});
+  cells.forEach((cell, slot) => histDrawCell(svg, g, cell, [histTgtX(slot), y, HIST_TGT.cell, HIST_TGT.H], `${key}-${slot}`));
+}
+
+function histTgtSpans(svg, g, y, spans, key) {
+  spans.forEach(([from, to, label], k) => bracket(svg, g, histTgtX(from) + 2, histTgtEnd(to) - 2, y + HIST_TGT.H + 10, label, {key: `${key}-${k}`}));
+}
+
+function histTgtNotes(g, lines) {
+  lines.forEach((line, i) => text(g, HIST_TGT.side, HIST_TGT.rowA + 16 + 24 * i, line, {class: i === 0 ? "note" : ""}));
+}
+
+function drawHistTgtRf(svg, g) {
+  const {rowA, rowB, H} = HIST_TGT, errs = [0.14, 0.2, 0.17, 0.24];
+  histTgtRow(svg, g, Array(5).fill(HIST_TGT_GT), rowA, "ролик из GT", "hist-tgt-rf-a");
+  histTgtRow(svg, g, errs.map(histTgtOwn).concat([HIST_TGT_GT]), rowB, "пример", "hist-tgt-rf-b");
+  for (let slot = 0; slot < 5; slot++) {
+    const x = histTgtMid(slot);
+    arrow(svg, g, [x, rowA + H + 6], [x + 8, (rowA + H + rowB) / 2], [x, rowB - 6], `hist-tgt-rf-arrow-${slot}`);
+  }
+  histTgtSpans(svg, g, rowB, [[0, 3, "история, переписанная моделью"], [4, 4, "цель"]], "hist-tgt-rf-b");
+  histTgtNotes(g, ["цель — чанк из GT", "годится, пока история", "близка к GT: малый tₛ"]);
+}
+
+function drawHistTgtBagger(svg, g) {
+  const {rowA, rowB, H} = HIST_TGT, n = HIST_BAG_CHUNKS;
+  const cellOf = c => c === 0 ? HIST_TGT_GT : histTgtOwn(histBagErr(c));
+  const forward = Array.from({length: n}, (_, c) => c);
+  histTgtRow(svg, g, forward.map(cellOf), rowA, "прогон", "hist-tgt-bag-a");
+  histTgtRow(svg, g, forward.slice().reverse().map(cellOf), rowB, "развёрнутый", "hist-tgt-bag-b");
+  const x = HIST_TGT.x0 - 18, mid = (rowA + H + rowB) / 2;
+  arrow(svg, g, [x, rowA + H / 2], [x - 46, mid], [x, rowB + H / 2], "hist-tgt-bag-turn");
+  text(g, 20, mid + 5, "развернуть", {class: "tick"});
+  histTgtSpans(svg, g, rowB, [[0, HIST_BAG_HISTORY - 1, "история, без лосса"], [HIST_BAG_HISTORY, n - 1, "цель"]], "hist-tgt-bag-b");
+  histTgtNotes(g, ["цель — следующие чанки", "того же прогона: она", "продолжает историю", "по построению"]);
+}
+
+function drawHistTgtClean(svg, g) {
+  const {rowA, rowB, H} = HIST_TGT, history = 3, noisy = {sigma: 0.6, err: 0.45, tone: "s1"};
+  const boxX = histTgtEnd(history) + 28, boxW = 184, outX = boxX + boxW + 18;
+  const rows = [
+    [rowA, "прогон", [0.3, 0.4, 0.5].map(histTgtOwn), "модель + LoRA", "v"],
+    [rowB, "чистый ролик", Array(history).fill(HIST_TGT_GT), "замороженная модель", "v*"],
+  ];
+  rows.forEach(([y, title, cells, box, out], r) => {
+    histTgtRow(svg, g, cells.concat([noisy]), y, title, `hist-tgt-clean-${r}`);
+    arrow(svg, g, [histTgtEnd(history) + 4, y + H / 2], [boxX - 12, y + H / 2 - 4], [boxX - 4, y + H / 2], `hist-tgt-clean-in-${r}`);
+    sketch(svg, g, roundedRect(boxX, y, boxW, H, 8), {key: `hist-tgt-clean-box-${r}`, width: 1.4});
+    text(g, boxX + boxW / 2, y + H / 2 + 5, box, {"text-anchor": "middle", class: "note"});
+    text(g, outX, y + H / 2 + 6, out, {class: "note"});
+  });
+  const mid = (rowA + H + rowB) / 2;
+  text(g, histTgtMid(history), mid + 5, "одно и то же шумное состояние", {class: "tick", "text-anchor": "middle"});
+  arrow(svg, g, [outX + 8, rowB - 4], [outX + 16, mid], [outX + 8, rowA + H + 4], "hist-tgt-clean-loss");
+  text(g, outX + 24, mid + 5, "лосс", {class: "note"});
+  histTgtNotes(g, ["цель — скорость той же", "модели при чистой", "истории; шумное состояние", "общее, и цель подходит", "к истории"]);
+}
+
+function histTgtClips(svg, g, x, tone, key) {
+  const w = 24, gap = 4, n = 6;
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < n; c++) {
+      const cell = tone === "s3" ? HIST_TGT_GT : histTgtOwn(0.12 + 0.07 * ((c + 2 * r) % 5));
+      histDrawCell(svg, g, cell, [x + c * (w + gap), HIST_TGT.rowA + r * 28, w, 20], `${key}-${r}-${c}`);
+    }
+  }
+  return x + n * (w + gap) - gap;
+}
+
+function drawHistTgtDist(svg, g) {
+  const {rowA, rowB, x0} = HIST_TGT, right = 520;
+  text(g, x0, rowA - 12, "ролики модели", {class: "tick"});
+  text(g, right, rowA - 12, "ролики из данных или учителя", {class: "tick"});
+  const leftEnd = histTgtClips(svg, g, x0, "s1", "hist-tgt-dist-own");
+  histTgtClips(svg, g, right, "s3", "hist-tgt-dist-gt");
+  const y = rowA + 34;
+  arrow(svg, g, [leftEnd + 14, y], [(leftEnd + right) / 2, y - 10], [right - 14, y], "hist-tgt-dist-compare");
+  text(g, (leftEnd + right) / 2, y - 16, "похожи?", {class: "note", "text-anchor": "middle"});
+  text(g, x0, rowB - 6, "CLIP-FD на кадрах 3000–4000, меньше — лучше (Fréchet Forcing)", {class: "tick"});
+  const barX = 470, scale = 260 / 431;
+  HIST_TGT_FD.forEach(([label, value, cls], k) => {
+    const by = rowB + 8 + 28 * k;
+    text(g, x0, by + 14, label, {class: k === HIST_TGT_FD.length - 1 ? "note" : ""});
+    sketchRect(svg, g, [barX, by, value * scale, 18], {key: `hist-tgt-dist-bar-${k}`, cls: `shape ${cls}`});
+    text(g, barX + value * scale + 8, by + 14, String(value), {class: "tick"});
+  });
+  histTgtNotes(g, ["парной цели нет:", "ролик модели сравнивают", "с роликами из данных", "или учителя: DMD, GAN,", "расстояние Фреше"]);
+}
+
+const HIST_TGT_DRAW = {rf: drawHistTgtRf, bagger: drawHistTgtBagger, clean: drawHistTgtClean, dist: drawHistTgtDist};
+
+function drawHistTargets() {
+  const svg = document.getElementById("history-targets");
+  svg.innerHTML = "";
+  const g = el("g", {}, svg);
+  histDrawLegend(svg, g);
+  HIST_TGT_DRAW[histTgtState.mode](svg, g);
+  svg.setAttribute("viewBox", `0 0 ${HIST_TGT.W} ${HIST_TGT.height}`);
+}
+
+function setupHistTargets() {
+  tabs("history-targets-mode", HIST_TGT_MODES, histTgtState, "mode", drawHistTargets);
+}
