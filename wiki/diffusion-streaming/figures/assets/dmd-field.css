@@ -1,0 +1,2 @@
+/* Styles of the 2D DMD figures in the rollout-training note; the shared look comes from figures.css. */
+.dmf-plot { fill: var(--surface-0); stroke: var(--line); stroke-width: 1; }
