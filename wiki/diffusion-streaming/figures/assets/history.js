@@ -837,3 +837,162 @@ function setupHistTs() {
   const options = Object.fromEntries(Object.entries(HIST_TS_SHIFTS).map(([key, {label}]) => [key, label]));
   tabs("history-ts-shift", options, histTsState, "shift", drawHistTs);
 }
+
+// ---- Figure: BAgger turns a drifting rollout into a corrective one by reversing it in time (Fig. 2) ----
+// Chunk 1 is GT, chunks 2–7 are the model's own rollout and drift further from GT. Reversed, the clip starts in the
+// worst state and walks back to GT; the four most drifted chunks become clean history, the last three carry the loss.
+const HIST_BAG = {W: 1040, x0: 150, step: 94, cell: 72, H: 56, line: 84, depth: 15, row: 238, side: 820};
+const HIST_BAG_CHUNKS = 7, HIST_BAG_HISTORY = 4;
+// Drift of chunk c (0 is the GT chunk) in units of the depth step; the band shares are an illustration.
+const histBagDrift = c => c;
+const histBagErr = c => Math.min(0.62, 0.1 * c);
+const histBagState = {mode: "forward"};
+
+// Chunk indices in screen order: the rollout as generated, or reversed in time.
+const histBagOrder = () => {
+  const order = Array.from({length: HIST_BAG_CHUNKS}, (_, c) => c);
+  return histBagState.mode === "forward" ? order : order.reverse();
+};
+const histBagX = slot => HIST_BAG.x0 + slot * HIST_BAG.step;
+const histBagTex = c => c === 0 ? "\\mathbf{x}^{1}" : `\\hat{\\mathbf{x}}^{${c + 1}}`;
+const histBagPlain = c => c === 0 ? "x1" : `x̂${c + 1}`;
+
+function drawHistBagDrift(svg, g, order) {
+  const {line, depth, cell} = HIST_BAG, mid = slot => histBagX(slot) + cell / 2;
+  sketch(svg, g, `M${histBagX(0) - 20},${line} H${histBagX(HIST_BAG_CHUNKS - 1) + cell + 20}`, {key: "hist-bag-line", tone: "s4", width: 2.4, roughness: 0.3});
+  text(g, 20, line + 5, "распределение GT", {class: "tick"});
+  text(g, 20, line + 60, "глубина — ошибка", {class: "tick"});
+  order.forEach((c, slot) => {
+    const x = mid(slot), y = line + depth * histBagDrift(c);
+    if (c > 0) sketch(svg, g, `M${x},${line + 7} V${y - 7}`, {key: `hist-bag-drop-${c}`, tone: "s4", dash: [4, 4], width: 1.2});
+    sketchDot(svg, g, [x, y], {key: `hist-bag-dot-${c}`, cls: `dot ${c === 0 ? "s3" : "s1"}`, size: 12});
+    if (slot === 0) return;
+    const prev = order[slot - 1], py = line + depth * histBagDrift(prev);
+    arrow(svg, g, [mid(slot - 1) + 8, py], [(mid(slot - 1) + x) / 2, (py + y) / 2 - 8], [x - 9, y], `hist-bag-step-${histBagState.mode}-${slot}`);
+  });
+}
+
+function drawHistBagRow(svg, g, order) {
+  const {row, cell: w, H} = HIST_BAG, forward = histBagState.mode === "forward";
+  order.forEach((c, slot) => {
+    const x = histBagX(slot), cell = c === 0 ? {sigma: 0, err: 0, tone: "s3"} : {sigma: 0, err: histBagErr(c), tone: "s1"};
+    histDrawCell(svg, g, cell, [x, row, w, H], `hist-bag-cell-${c}`);
+    mathLabel(g, x + w / 2, row - 12, histBagTex(c), histBagPlain(c), "middle");
+    const role = forward ? "" : slot < HIST_BAG_HISTORY ? " · история: подаётся чистой, лосса нет" : " · на нём считается лосс";
+    const what = c === 0 ? "чанк из GT, с него начинается прогон" : `чанк ${c + 1} прогона, ошибка ${fmt(histBagErr(c))} (иллюстрация)`;
+    const hit = el("rect", {x, y: row, width: w, height: H, class: "hit"}, g);
+    hit.addEventListener("mousemove", ev => showTip(ev, what + role));
+    hit.addEventListener("mouseleave", hideTip);
+  });
+  const y = row + H + 10, end = slot => histBagX(slot) + w;
+  if (forward) {
+    bracket(svg, g, histBagX(0) + 2, end(0) - 2, y, "старт из GT", {key: "hist-bag-b-gt"});
+    bracket(svg, g, histBagX(1) + 2, end(HIST_BAG_CHUNKS - 1) - 2, y, "6 чанков генерирует модель", {key: "hist-bag-b-roll"});
+  } else {
+    bracket(svg, g, histBagX(0) + 2, end(HIST_BAG_HISTORY - 1) - 2, y, "история, без лосса", {key: "hist-bag-b-hist"});
+    bracket(svg, g, histBagX(HIST_BAG_HISTORY) + 2, end(HIST_BAG_CHUNKS - 1) - 2, y, "лосс", {key: "hist-bag-b-loss"});
+  }
+  text(g, 20, row + H / 2 + 5, forward ? "прогон" : "ролик для обучения", {class: "tick"});
+}
+
+const HIST_BAG_NOTES = {
+  forward: ["прямой прогон", "старт с чанка GT,", "дальше ошибка растёт"],
+  reversed: ["развёрнутый ролик", "старт в худшем состоянии,", "финиш — чанк GT", "в промпте «in reverse»"],
+};
+
+function drawHistBagger() {
+  const svg = document.getElementById("history-bagger");
+  svg.innerHTML = "";
+  const g = el("g", {}, svg), order = histBagOrder();
+  histDrawLegend(svg, g);
+  drawHistBagDrift(svg, g, order);
+  drawHistBagRow(svg, g, order);
+  HIST_BAG_NOTES[histBagState.mode].forEach((line, i) => text(g, HIST_BAG.side, HIST_BAG.line + 6 + 24 * i, line, {class: i === 0 ? "note" : ""}));
+  text(g, HIST_BAG.side, HIST_BAG.row + HIST_BAG.H + 4, histBagState.mode === "forward" ? "время →" : "время ролика →", {class: "tick"});
+  svg.setAttribute("viewBox", `0 0 ${HIST_BAG.W} ${HIST_BAG.row + HIST_BAG.H + 40}`);
+}
+
+function setupHistBagger() {
+  tabs("history-bagger-mode", {forward: "прямой прогон", reversed: "развёрнутый"}, histBagState, "mode", drawHistBagger);
+}
+
+// ---- Figure: BAgger rounds (Fig. 4, Alg. 1, Sec. 4) ----
+// Every round rolls out the current model, reverses the rollouts, adds 27K of them to the 55K GT clips and the
+// earlier rounds, and retrains from the base model on all of it. Verdicts per round follow Fig. 6.
+const HIST_ROUND = {W: 1040, boxY: 40, boxH: 66, barY: 236, barH: 46, x0: 20, x1: 1020};
+const HIST_ROUND_GT = 55, HIST_ROUND_ADD = 27, HIST_ROUNDS = 3;
+const HIST_ROUND_STEPS = [
+  ["прогнать текущую модель:", "чанк GT + 6 своих"],
+  ["развернуть во времени,", "пометить «in reverse»"],
+  [`добавить ${HIST_ROUND_ADD}K роликов`, "к датасету"],
+  ["обучить заново", "на всём датасете"],
+];
+const HIST_ROUND_VERDICTS = [
+  "только GT (Diffusion Forcing): к 30 с кадры перенасыщены",
+  "раунд 1: модель перекорректирует, кадры блёклые",
+  "раунд 2: цвет и контраст выравниваются",
+  "раунд 3: возвращаются детали, ролик стабильнее во времени",
+];
+const histRoundState = {round: "0"};
+
+function drawHistRoundLoop(svg, g) {
+  const {boxY, boxH, x0, x1} = HIST_ROUND, n = HIST_ROUND_STEPS.length, gap = 40;
+  const w = (x1 - x0 - gap * (n - 1)) / n, bx = k => x0 + k * (w + gap);
+  HIST_ROUND_STEPS.forEach((lines, k) => {
+    sketch(svg, g, roundedRect(bx(k), boxY, w, boxH, 10), {key: `hist-round-box-${k}`, width: 1.4});
+    lines.forEach((line, i) => text(g, bx(k) + w / 2, boxY + 28 + 20 * i, line, {"text-anchor": "middle", class: i === 0 ? "note" : ""}));
+    if (k < n - 1) arrow(svg, g, [bx(k) + w + 6, boxY + boxH / 2], [bx(k) + w + gap / 2, boxY + boxH / 2 - 6], [bx(k + 1) - 6, boxY + boxH / 2], `hist-round-arrow-${k}`);
+  });
+  // Back from training to the next rollout: the loop that makes it a round.
+  const y = boxY + boxH;
+  arrow(svg, g, [bx(n - 1) + w / 2, y + 6], [(bx(0) + bx(n - 1) + w) / 2, y + 70], [bx(0) + w / 2, y + 6], "hist-round-back");
+  text(g, (bx(0) + bx(n - 1) + w) / 2, y + 30, "следующий раунд", {class: "tick", "text-anchor": "middle"});
+}
+
+// A strip of 7 tiny chunks inside a dataset block: GT clips are all green, a reversed rollout ends in its GT chunk.
+function drawHistRoundStrip(svg, g, x, y, round, key) {
+  const n = HIST_BAG_CHUNKS, w = 14, gap = 3;
+  for (let c = 0; c < n; c++) {
+    const gt = round === 0 || c === n - 1;
+    // Rollouts of later rounds drift less, so their bands are thinner (illustration).
+    const err = gt ? 0 : (0.12 + 0.06 * (n - 2 - c)) * (1 - 0.25 * (round - 1));
+    histDrawCell(svg, g, {sigma: 0, err, tone: gt ? "s3" : "s1"}, [x + c * (w + gap), y, w, 22], `${key}-${c}`);
+  }
+}
+
+function drawHistRoundData(svg, g) {
+  const {barY, barH, x0, x1} = HIST_ROUND, round = Number(histRoundState.round);
+  const total = HIST_ROUND_GT + HIST_ROUNDS * HIST_ROUND_ADD, scale = (x1 - x0) / total;
+  const blocks = [{size: HIST_ROUND_GT, round: 0, label: `ролики GT, ${HIST_ROUND_GT}K`}]
+    .concat(Array.from({length: HIST_ROUNDS}, (_, k) => ({size: HIST_ROUND_ADD, round: k + 1, label: `прогоны раунда ${k + 1}, ${HIST_ROUND_ADD}K`})));
+  const used = HIST_ROUND_GT + round * HIST_ROUND_ADD;
+  text(g, x0, barY - 14, `датасет, на котором обучается модель раунда ${round}: ${used}K роликов`, {class: "note"});
+  let x = x0;
+  blocks.forEach(block => {
+    const w = block.size * scale - 6, key = `hist-round-data-${block.round}`;
+    if (block.round <= round) {
+      sketch(svg, g, roundedRect(x, barY, w, barH, 6), {key: `${key}-frame`, tone: block.round === 0 ? "s3" : "s1", width: 1.6});
+      drawHistRoundStrip(svg, g, x + 12, barY + 12, block.round, key);
+    } else {
+      sketch(svg, g, roundedRect(x, barY, w, barH, 6), {key: `${key}-wait`, tone: "s4", dash: [5, 5], width: 1.1});
+    }
+    text(g, x + 4, barY + barH + 18, block.label, {class: "tick"});
+    x += w + 6;
+  });
+  text(g, x0, barY + barH + 50, HIST_ROUND_VERDICTS[round], {class: "note"});
+}
+
+function drawHistRounds() {
+  const svg = document.getElementById("history-bagger-rounds");
+  svg.innerHTML = "";
+  const g = el("g", {}, svg);
+  histDrawLegend(svg, g);
+  drawHistRoundLoop(svg, g);
+  drawHistRoundData(svg, g);
+  svg.setAttribute("viewBox", `0 0 ${HIST_ROUND.W} ${HIST_ROUND.barY + HIST_ROUND.barH + 64}`);
+}
+
+function setupHistRounds() {
+  const options = Object.fromEntries(Array.from({length: HIST_ROUNDS + 1}, (_, k) => [String(k), k === 0 ? "до BAgger" : `раунд ${k}`]));
+  tabs("history-bagger-round", options, histRoundState, "round", drawHistRounds);
+}

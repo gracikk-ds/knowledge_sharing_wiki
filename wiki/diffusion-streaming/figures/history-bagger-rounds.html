@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BAgger: раунды сбора прогонов и обучения</title>
+<link rel="stylesheet" href="assets/figures.css">
+</head>
+<body>
+<div class="tabs" id="history-bagger-round"><span class="label">модель</span></div>
+<svg class="chart" id="history-bagger-rounds" role="img" aria-label="Цикл BAgger: прогнать модель, развернуть прогоны, добавить их к датасету, обучить заново; датасет растёт с 55K роликов GT на 27K прогонов за раунд"></svg>
+<p class="source">По <a href="https://arxiv.org/html/2512.12080v1#S4" target="_blank">BAgger, рисунок 4, алгоритм 1 и раздел 4</a>; итог каждого раунда — по рисунку 6. Каждая модель обучается заново с базовой, а не продолжает предыдущую. Полосы ошибок в прогонах — иллюстрация.</p>
+<div id="tip"></div>
+<script src="assets/rough.js"></script>
+<script src="assets/figures.js"></script>
+<script src="assets/history.js"></script>
+<script>
+setupHistRounds();
+drawHistRounds();
+document.fonts.ready.then(drawHistRounds);
+</script>
+</body>
+</html>
