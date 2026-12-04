@@ -1095,122 +1095,83 @@ function setupHistSeam() {
   tabs("history-seam-mode", options, histSeamState, "mode", drawHistSeam);
 }
 
-// ---- Figure: where the target comes from once the history is the model's own ----
-// Resampling Forcing keeps the GT chunk; BAgger takes the next chunks of the same reversed rollout; Clean Forcing takes
-// the frozen model's velocity at the same noisy state under a clean history (Eq. 4); a distribution loss drops the
-// paired target. CLIP-FD values: Fréchet Forcing v1, Table 2, DROID, frames 2,997–4,001.
-const HIST_TGT = {W: 1040, x0: 170, step: 74, cell: 64, H: 44, rowA: 64, rowB: 176, side: 780, height: 282};
-const HIST_TGT_MODES = {rf: "Resampling Forcing", bagger: "BAgger", clean: "Clean Forcing", dist: "лосс на распределение"};
-const HIST_TGT_FD = [["базовая модель", 431, "s4"], ["flow matching на своей истории", 401, "s4"], ["+ лоссы на распределение", 44, "s1"]];
-const histTgtState = {mode: "rf"};
+// ---- Figure: Clean Forcing takes the target from the frozen model at the same noisy state (Eq. 4) ----
+// A rollout chunk is re-noised to z_t; the corrected model sees the rollout history, the frozen model sees the clean
+// history of the same scene, and the corrector learns to match the frozen velocity.
+const HIST_CLEAN = {W: 1040, x0: 170, step: 74, cell: 64, H: 44, rowA: 64, rowB: 176, history: 3, boxW: 184, side: 780, height: 250};
+const histCleanX = slot => HIST_CLEAN.x0 + slot * HIST_CLEAN.step;
+const histCleanEnd = slot => histCleanX(slot) + HIST_CLEAN.cell;
 
-const histTgtX = slot => HIST_TGT.x0 + slot * HIST_TGT.step;
-const histTgtEnd = slot => histTgtX(slot) + HIST_TGT.cell;
-const histTgtMid = slot => histTgtX(slot) + HIST_TGT.cell / 2;
-const HIST_TGT_GT = {sigma: 0, err: 0, tone: "s3"};
-const histTgtOwn = err => ({sigma: 0, err, tone: "s1"});
-
-function histTgtRow(svg, g, cells, y, title, key) {
-  text(g, 20, y + HIST_TGT.H / 2 + 5, title, {class: "tick"});
-  cells.forEach((cell, slot) => histDrawCell(svg, g, cell, [histTgtX(slot), y, HIST_TGT.cell, HIST_TGT.H], `${key}-${slot}`));
+function drawHistCleanRow(svg, g, [y, title, cells, box, out], r) {
+  const {H, cell, history, boxW} = HIST_CLEAN, boxX = histCleanEnd(history) + 28;
+  text(g, 20, y + H / 2 + 5, title, {class: "tick"});
+  cells.forEach((c, slot) => histDrawCell(svg, g, c, [histCleanX(slot), y, cell, H], `hist-clean-${r}-${slot}`));
+  arrow(svg, g, [histCleanEnd(history) + 4, y + H / 2], [boxX - 12, y + H / 2 - 4], [boxX - 4, y + H / 2], `hist-clean-in-${r}`);
+  sketch(svg, g, roundedRect(boxX, y, boxW, H, 8), {key: `hist-clean-box-${r}`, width: 1.4});
+  text(g, boxX + boxW / 2, y + H / 2 + 5, box, {"text-anchor": "middle", class: "note"});
+  text(g, boxX + boxW + 18, y + H / 2 + 6, out, {class: "note"});
 }
 
-function histTgtSpans(svg, g, y, spans, key) {
-  spans.forEach(([from, to, label], k) => bracket(svg, g, histTgtX(from) + 2, histTgtEnd(to) - 2, y + HIST_TGT.H + 10, label, {key: `${key}-${k}`}));
-}
-
-function histTgtNotes(g, lines) {
-  lines.forEach((line, i) => text(g, HIST_TGT.side, HIST_TGT.rowA + 16 + 24 * i, line, {class: i === 0 ? "note" : ""}));
-}
-
-function drawHistTgtRf(svg, g) {
-  const {rowA, rowB, H} = HIST_TGT, errs = [0.14, 0.2, 0.17, 0.24];
-  histTgtRow(svg, g, Array(5).fill(HIST_TGT_GT), rowA, "ролик из GT", "hist-tgt-rf-a");
-  histTgtRow(svg, g, errs.map(histTgtOwn).concat([HIST_TGT_GT]), rowB, "пример", "hist-tgt-rf-b");
-  for (let slot = 0; slot < 5; slot++) {
-    const x = histTgtMid(slot);
-    arrow(svg, g, [x, rowA + H + 6], [x + 8, (rowA + H + rowB) / 2], [x, rowB - 6], `hist-tgt-rf-arrow-${slot}`);
-  }
-  histTgtSpans(svg, g, rowB, [[0, 3, "история, переписанная моделью"], [4, 4, "цель"]], "hist-tgt-rf-b");
-  histTgtNotes(g, ["цель — чанк из GT", "годится, пока история", "близка к GT: малый tₛ"]);
-}
-
-function drawHistTgtBagger(svg, g) {
-  const {rowA, rowB, H} = HIST_TGT, n = HIST_BAG_CHUNKS;
-  const cellOf = c => c === 0 ? HIST_TGT_GT : histTgtOwn(histBagErr(c));
-  const forward = Array.from({length: n}, (_, c) => c);
-  histTgtRow(svg, g, forward.map(cellOf), rowA, "прогон", "hist-tgt-bag-a");
-  histTgtRow(svg, g, forward.slice().reverse().map(cellOf), rowB, "развёрнутый", "hist-tgt-bag-b");
-  const x = HIST_TGT.x0 - 18, mid = (rowA + H + rowB) / 2;
-  arrow(svg, g, [x, rowA + H / 2], [x - 46, mid], [x, rowB + H / 2], "hist-tgt-bag-turn");
-  text(g, 20, mid + 5, "развернуть", {class: "tick"});
-  histTgtSpans(svg, g, rowB, [[0, HIST_BAG_HISTORY - 1, "история, без лосса"], [HIST_BAG_HISTORY, n - 1, "цель"]], "hist-tgt-bag-b");
-  histTgtNotes(g, ["цель — следующие чанки", "того же прогона: она", "продолжает историю", "по построению"]);
-}
-
-function drawHistTgtClean(svg, g) {
-  const {rowA, rowB, H} = HIST_TGT, history = 3, noisy = {sigma: 0.6, err: 0.45, tone: "s1"};
-  const boxX = histTgtEnd(history) + 28, boxW = 184, outX = boxX + boxW + 18;
-  const rows = [
-    [rowA, "прогон", [0.3, 0.4, 0.5].map(histTgtOwn), "модель + LoRA", "v"],
-    [rowB, "чистый ролик", Array(history).fill(HIST_TGT_GT), "замороженная модель", "v*"],
-  ];
-  rows.forEach(([y, title, cells, box, out], r) => {
-    histTgtRow(svg, g, cells.concat([noisy]), y, title, `hist-tgt-clean-${r}`);
-    arrow(svg, g, [histTgtEnd(history) + 4, y + H / 2], [boxX - 12, y + H / 2 - 4], [boxX - 4, y + H / 2], `hist-tgt-clean-in-${r}`);
-    sketch(svg, g, roundedRect(boxX, y, boxW, H, 8), {key: `hist-tgt-clean-box-${r}`, width: 1.4});
-    text(g, boxX + boxW / 2, y + H / 2 + 5, box, {"text-anchor": "middle", class: "note"});
-    text(g, outX, y + H / 2 + 6, out, {class: "note"});
-  });
-  const mid = (rowA + H + rowB) / 2;
-  text(g, histTgtMid(history), mid + 5, "одно и то же шумное состояние", {class: "tick", "text-anchor": "middle"});
-  arrow(svg, g, [outX + 8, rowB - 4], [outX + 16, mid], [outX + 8, rowA + H + 4], "hist-tgt-clean-loss");
+function drawHistClean() {
+  const svg = document.getElementById("history-clean");
+  svg.innerHTML = "";
+  const g = el("g", {}, svg), {rowA, rowB, H, history, boxW} = HIST_CLEAN;
+  const noisy = {sigma: 0.6, err: 0.45, tone: "s1"}, gt = {sigma: 0, err: 0, tone: "s3"};
+  const own = [0.3, 0.4, 0.5].map(err => ({sigma: 0, err, tone: "s1"}));
+  histDrawLegend(svg, g);
+  drawHistCleanRow(svg, g, [rowA, "прогон", own.concat([noisy]), "модель + LoRA", "v"], 0);
+  drawHistCleanRow(svg, g, [rowB, "чистый ролик", Array(history).fill(gt).concat([noisy]), "замороженная модель", "v*"], 1);
+  const mid = (rowA + H + rowB) / 2, outX = histCleanEnd(history) + 28 + boxW + 18;
+  text(g, histCleanX(history) + HIST_CLEAN.cell / 2, mid + 5, "одно и то же шумное состояние из прогона", {class: "tick", "text-anchor": "middle"});
+  arrow(svg, g, [outX + 8, rowB - 4], [outX + 16, mid], [outX + 8, rowA + H + 4], "hist-clean-loss");
   text(g, outX + 24, mid + 5, "лосс", {class: "note"});
-  histTgtNotes(g, ["цель — скорость той же", "модели при чистой", "истории; шумное состояние", "общее, и цель подходит", "к истории"]);
+  ["цель — скорость той же", "модели при чистой", "истории той же сцены"].forEach((line, i) =>
+    text(g, HIST_CLEAN.side, rowA + 16 + 24 * i, line, {class: i === 0 ? "note" : ""}));
+  svg.setAttribute("viewBox", `0 0 ${HIST_CLEAN.W} ${HIST_CLEAN.height}`);
 }
 
-function histTgtClips(svg, g, x, tone, key) {
-  const w = 24, gap = 4, n = 6;
-  for (let r = 0; r < 3; r++) {
-    for (let c = 0; c < n; c++) {
-      const cell = tone === "s3" ? HIST_TGT_GT : histTgtOwn(0.12 + 0.07 * ((c + 2 * r) % 5));
-      histDrawCell(svg, g, cell, [x + c * (w + gap), HIST_TGT.rowA + r * 28, w, 20], `${key}-${r}-${c}`);
-    }
+// ---- Figure: a paired target exists only within the GT clip (Fréchet Forcing v1: 381-frame training clips,
+// rollouts to frame 4,001, CLIP-FD on DROID in frames 2,997–4,001, Table 2) ----
+const HIST_HOR = {W: 1040, x0: 170, x1: 1000, frames: 4000, clip: 381, rowA: 56, rowB: 112, H: 30, cells: 20, barY: 262, barX: 300, barW: 500};
+const HIST_HOR_FD = [["базовая модель", 431, "s4"], ["flow matching на своей истории", 401, "s4"], ["+ лоссы на распределение", 44, "s1"]];
+const histHorX = frame => HIST_HOR.x0 + frame / HIST_HOR.frames * (HIST_HOR.x1 - HIST_HOR.x0);
+
+function drawHistHorTimeline(svg, g) {
+  const {rowA, rowB, H, cells, clip, frames} = HIST_HOR;
+  text(g, 20, rowA + H / 2 + 5, "ролик из GT", {class: "tick"});
+  histDrawCell(svg, g, {sigma: 0, err: 0, tone: "s3"}, [histHorX(0), rowA, histHorX(clip) - histHorX(0), H], "hist-hor-gt");
+  text(g, histHorX(clip) + 12, rowA + H / 2 + 5, `${clip} кадр — столько видит обучение`, {class: "tick"});
+  text(g, 20, rowB + H / 2 + 5, "генерация", {class: "tick"});
+  const w = (histHorX(frames) - histHorX(0)) / cells;
+  for (let k = 0; k < cells; k++) {
+    histDrawCell(svg, g, {sigma: 0, err: 0.08 + 0.5 * k / (cells - 1), tone: "s1"}, [histHorX(0) + k * w + 1, rowB, w - 2, H], `hist-hor-gen-${k}`);
   }
-  return x + n * (w + gap) - gap;
+  el("line", {x1: histHorX(clip), x2: histHorX(clip), y1: rowA - 8, y2: rowB + H + 8, class: "guide"}, g);
+  bracket(svg, g, histHorX(3000), histHorX(frames), rowB - 8, "здесь меряют CLIP-FD", {below: false, key: "hist-hor-window"});
+  [0, 1000, 2000, 3000, 4000].forEach(v => text(g, histHorX(v), rowB + H + 20, tickLabel(v), {class: "tick", "text-anchor": "middle"}));
+  text(g, histHorX(frames), rowB + H + 38, "кадр", {class: "tick", "text-anchor": "end"});
+  const y = rowB + H + 52;
+  bracket(svg, g, histHorX(0) + 1, histHorX(clip) - 1, y, "есть парная цель", {key: "hist-hor-paired", anchor: "start"});
+  bracket(svg, g, histHorX(clip) + 1, histHorX(frames), y, "парной цели нет: остаётся сравнивать распределения", {key: "hist-hor-dist"});
 }
 
-function drawHistTgtDist(svg, g) {
-  const {rowA, rowB, x0} = HIST_TGT, right = 520;
-  text(g, x0, rowA - 12, "ролики модели", {class: "tick"});
-  text(g, right, rowA - 12, "ролики из данных или учителя", {class: "tick"});
-  const leftEnd = histTgtClips(svg, g, x0, "s1", "hist-tgt-dist-own");
-  histTgtClips(svg, g, right, "s3", "hist-tgt-dist-gt");
-  const y = rowA + 34;
-  arrow(svg, g, [leftEnd + 14, y], [(leftEnd + right) / 2, y - 10], [right - 14, y], "hist-tgt-dist-compare");
-  text(g, (leftEnd + right) / 2, y - 16, "похожи?", {class: "note", "text-anchor": "middle"});
-  text(g, x0, rowB - 6, "CLIP-FD на кадрах 3000–4000, меньше — лучше (Fréchet Forcing)", {class: "tick"});
-  const barX = 470, scale = 260 / 431;
-  HIST_TGT_FD.forEach(([label, value, cls], k) => {
-    const by = rowB + 8 + 28 * k;
-    text(g, x0, by + 14, label, {class: k === HIST_TGT_FD.length - 1 ? "note" : ""});
-    sketchRect(svg, g, [barX, by, value * scale, 18], {key: `hist-tgt-dist-bar-${k}`, cls: `shape ${cls}`});
-    text(g, barX + value * scale + 8, by + 14, String(value), {class: "tick"});
+function drawHistHorBars(svg, g) {
+  const {barY, barX, barW} = HIST_HOR, scale = barW / HIST_HOR_FD[0][1];
+  text(g, 20, barY - 14, "CLIP-FD на кадрах 3000–4000, меньше — лучше", {class: "note"});
+  HIST_HOR_FD.forEach(([label, value, cls], k) => {
+    const y = barY + 28 * k;
+    text(g, 20, y + 14, label, {class: k === HIST_HOR_FD.length - 1 ? "note" : ""});
+    sketchRect(svg, g, [barX, y, value * scale, 18], {key: `hist-hor-bar-${k}`, cls: `shape ${cls}`});
+    text(g, barX + value * scale + 8, y + 14, String(value), {class: "tick"});
   });
-  histTgtNotes(g, ["парной цели нет:", "ролик модели сравнивают", "с роликами из данных", "или учителя: DMD, GAN,", "расстояние Фреше"]);
 }
 
-const HIST_TGT_DRAW = {rf: drawHistTgtRf, bagger: drawHistTgtBagger, clean: drawHistTgtClean, dist: drawHistTgtDist};
-
-function drawHistTargets() {
-  const svg = document.getElementById("history-targets");
+function drawHistHorizon() {
+  const svg = document.getElementById("history-horizon");
   svg.innerHTML = "";
   const g = el("g", {}, svg);
   histDrawLegend(svg, g);
-  HIST_TGT_DRAW[histTgtState.mode](svg, g);
-  svg.setAttribute("viewBox", `0 0 ${HIST_TGT.W} ${HIST_TGT.height}`);
-}
-
-function setupHistTargets() {
-  tabs("history-targets-mode", HIST_TGT_MODES, histTgtState, "mode", drawHistTargets);
+  drawHistHorTimeline(svg, g);
+  drawHistHorBars(svg, g);
+  svg.setAttribute("viewBox", `0 0 ${HIST_HOR.W} ${HIST_HOR.barY + 28 * HIST_HOR_FD.length + 8}`);
 }

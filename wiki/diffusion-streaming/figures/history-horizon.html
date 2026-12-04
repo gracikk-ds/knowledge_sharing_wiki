@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Парная цель есть только в пределах ролика из GT</title>
+<link rel="stylesheet" href="assets/figures.css">
+</head>
+<body>
+<svg class="chart" id="history-horizon" role="img" aria-label="Обучающий ролик из GT длиной 381 кадр, генерация идёт до 4000 кадров; после конца ролика парной цели нет. CLIP-FD на кадрах 3000–4000: базовая модель 431, flow matching на своей истории 401, с лоссами на распределение 44"></svg>
+<p class="source">По <a href="https://arxiv.org/html/2610.25666v1" target="_blank">Fréchet Forcing v1</a>: дообучение на роликах по 381 кадру, генерация до 4001 кадра, CLIP-FD — таблица 2, DROID. Рост ошибки по ходу генерации — иллюстрация.</p>
+<div id="tip"></div>
+<script src="assets/rough.js"></script>
+<script src="assets/figures.js"></script>
+<script src="assets/history.js"></script>
+<script>
+drawHistHorizon();
+document.fonts.ready.then(drawHistHorizon);
+</script>
+</body>
+</html>

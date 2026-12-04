@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clean Forcing: цель от замороженной модели при чистой истории</title>
+<link rel="stylesheet" href="assets/figures.css">
+</head>
+<body>
+<svg class="chart" id="history-clean" role="img" aria-label="Clean Forcing: чанк прогона зашумляют; модель с LoRA видит историю из прогона, замороженная модель — чистую историю той же сцены; лосс приближает первую скорость ко второй"></svg>
+<p class="source">По <a href="https://arxiv.org/abs/2610.25634" target="_blank">Clean Forcing, рисунок 2 и формула 4</a>. Ошибки чанков — иллюстрация.</p>
+<div id="tip"></div>
+<script src="assets/rough.js"></script>
+<script src="assets/figures.js"></script>
+<script src="assets/history.js"></script>
+<script>
+drawHistClean();
+document.fonts.ready.then(drawHistClean);
+</script>
+</body>
+</html>
