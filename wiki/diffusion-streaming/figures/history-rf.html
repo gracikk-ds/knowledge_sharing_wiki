@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resampling Forcing: пересэмплировать историю, затем обучить с маской teacher forcing</title>
+<link rel="stylesheet" href="assets/figures.css">
+</head>
+<body>
+<div class="controls"><div class="tabs" id="history-rf-step"><span class="label">дочищаем</span></div><button class="play" id="history-rf-next" type="button">↻ другой шаг обучения</button></div>
+<svg class="chart" id="history-rf" role="img" aria-label="Resampling Forcing: чанки истории из GT зашумляются до общего уровня и дочищаются моделью чанк за чанком, затем модель учится с маской teacher forcing на пересэмплированной истории"></svg>
+<p class="source">Схема по <a href="https://arxiv.org/html/2512.15702v2#S3.SS2" target="_blank">Resampling Forcing, рисунок 4 и алгоритм 1</a>. Штриховка — доля шума, оранжевая полоса — отличие от GT (иллюстрация). Вкладки показывают, какой чанк модель дочищает сейчас и какую историю при этом видит. Первый шаг обучения показан с медианным <i>t</i><sub>s</sub>, кнопка берёт новый <i>t</i><sub>s</sub> из распределения авторов. Наведите на клетку, чтобы увидеть, кто на кого смотрит.</p>
+<div id="tip"></div>
+<script src="assets/rough.js"></script>
+<script src="assets/figures.js"></script>
+<script src="assets/history.js"></script>
+<script>
+setupHistRf();
+drawHistRf();
+document.fonts.ready.then(drawHistRf);
+</script>
+</body>
+</html>

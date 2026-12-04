@@ -385,8 +385,9 @@ function setupHistorySlope() {
 }
 
 // ---- Figure: teacher forcing trains every chunk in one pass of the network ----
-// The parallel variant follows Self Forcing, Fig. 2a: clean GT chunks and their noisy copies share one sequence,
-// and a block mask lets a noisy chunk see only itself and the clean chunks before it.
+// The parallel variant follows Self Forcing, Fig. 2a: clean history chunks and noisy copies of every chunk share
+// one sequence, and a block mask lets a noisy chunk see only itself and the clean chunks before it.
+// Resampling Forcing keeps this mask and only swaps the clean GT history for the resampled one.
 const HIST_TF = {W: 1040, chunks: 4, cell: 46, glyph: 34, mx: 150, my: 112, sigma: 0.6, panel: 610};
 // The last clean chunk is history for nobody, so the sequence holds only the clean chunks before it.
 const HIST_TF_CLEAN = HIST_TF.chunks - 1, HIST_TF_SLOTS = HIST_TF_CLEAN + HIST_TF.chunks;
@@ -394,8 +395,6 @@ const HIST_TF_HEIGHT = HIST_TF.my + HIST_TF_SLOTS * HIST_TF.cell + 16;
 
 // Sequence slot s: the clean chunks come first, then the noisy copies of every chunk.
 const histTfSlot = s => s < HIST_TF_CLEAN ? {noisy: false, chunk: s} : {noisy: true, chunk: s - HIST_TF_CLEAN};
-const histTfSigma = slot => slot.noisy ? HIST_TF.sigma : 0;
-const histTfName = slot => `${slot.noisy ? "зашумлённый" : "чистый"} чанк ${slot.chunk + 1}`;
 
 // A clean chunk sees the clean chunks up to itself; a noisy chunk sees the clean chunks before it and itself.
 function histTfSees(q, k) {
@@ -403,18 +402,36 @@ function histTfSees(q, k) {
   return k.noisy ? k.chunk === q.chunk : k.chunk < q.chunk;
 }
 
-function histTfCell(q, k) {
-  if (!q.noisy) return {cls: "s4", tip: `${histTfName(q)} смотрит на ${histTfName(k)} · строка нужна только как история, лосса на ней нет`};
-  if (k.noisy) return {cls: "s2", tip: `${histTfName(q)} смотрит на себя: его сеть и расшумляет`};
-  return {cls: "s3", tip: `${histTfName(q)} смотрит на ${histTfName(k)} из GT: это его чистая история`};
+// What the history of a mask is made of: GT chunks for teacher forcing, resampled ones for Resampling Forcing.
+const HIST_TF_GT_HISTORY = {
+  key: "hist-tf", cls: "s3", self: "s2", bracket: "чистые из GT",
+  cell: () => ({sigma: 0, err: 0, tone: "s3"}),
+  name: c => `чистый чанк ${c + 1}`,
+  seen: "из GT: это его чистая история",
+};
+
+const histTfName = (slot, history) => slot.noisy ? `зашумлённый чанк ${slot.chunk + 1}` : history.name(slot.chunk);
+
+function histTfCell(q, k, history) {
+  const qn = histTfName(q, history), kn = histTfName(k, history);
+  if (!q.noisy) return {cls: "s4", tip: `${qn} смотрит на ${kn} · строка нужна только как история, лосса на ней нет`};
+  if (k.noisy) return {cls: history.self, tip: `${qn} смотрит на себя: его сеть и расшумляет`};
+  return {cls: history.cls, tip: `${qn} смотрит на ${kn} ${history.seen}`};
 }
 
-function drawHistTfMatrix(svg, g) {
-  const {chunks, cell, glyph, mx, my} = HIST_TF, n = HIST_TF_SLOTS;
+// A slot's glyph: history chunks are drawn as the history says, noisy chunks are GT under noise.
+function histTfGlyph(svg, g, slot, box, history, key) {
+  const cell = slot.noisy ? {sigma: HIST_TF.sigma, err: 0, tone: "s3"} : history.cell(slot.chunk);
+  histDrawCell(svg, g, cell, box, key);
+}
+
+// The block mask with its top-left corner at (mx, my); labelX is where the row-group captions start.
+function drawHistTfMatrix(svg, g, {mx, my, labelX, history}) {
+  const {chunks, cell, glyph} = HIST_TF, n = HIST_TF_SLOTS, key = history.key;
   for (let s = 0; s < n; s++) {
-    const slot = histTfSlot(s), sigma = histTfSigma(slot);
-    drawLatent(svg, g, [mx + s * cell + 3, my - glyph - 8, cell - 6, glyph], {sigma, tone: "s3", key: `hist-tf-col-${s}`});
-    drawLatent(svg, g, [mx - glyph - 10, my + s * cell + 3, glyph, cell - 6], {sigma, tone: "s3", key: `hist-tf-row-${s}`});
+    const slot = histTfSlot(s);
+    histTfGlyph(svg, g, slot, [mx + s * cell + 3, my - glyph - 8, cell - 6, glyph], history, `${key}-col-${s}`);
+    histTfGlyph(svg, g, slot, [mx - glyph - 10, my + s * cell + 3, glyph, cell - 6], history, `${key}-row-${s}`);
     text(g, mx + s * cell + cell / 2, my - glyph - 14, String(slot.chunk + 1), {class: "tick", "text-anchor": "middle"});
   }
   for (let q = 0; q < n; q++) {
@@ -424,18 +441,18 @@ function drawHistTfMatrix(svg, g) {
         el("rect", {x: x + 3, y: y + 3, width: cell - 6, height: cell - 6, rx: 3, class: "gridline", fill: "none"}, g);
         continue;
       }
-      const {cls, tip} = histTfCell(qs, ks);
-      sketchRect(svg, g, [x + 3, y + 3, cell - 6, cell - 6], {key: `hist-tf-cell-${q}-${k}`, cls: `shape ${cls}`});
+      const {cls, tip} = histTfCell(qs, ks, history);
+      sketchRect(svg, g, [x + 3, y + 3, cell - 6, cell - 6], {key: `${key}-cell-${q}-${k}`, cls: `shape ${cls}`});
       const hit = el("rect", {x, y, width: cell, height: cell, class: "hit"}, g);
       hit.addEventListener("mousemove", ev => showTip(ev, tip));
       hit.addEventListener("mouseleave", hideTip);
     }
   }
   const by = my - glyph - 30, split = mx + HIST_TF_CLEAN * cell;
-  bracket(svg, g, mx + 3, split - 3, by, "чистые из GT", {below: false, key: "hist-tf-b-clean"});
-  bracket(svg, g, split + 3, mx + n * cell - 3, by, "все чанки с шумом", {below: false, key: "hist-tf-b-noisy"});
-  text(g, 20, my + HIST_TF_CLEAN * cell / 2 + 5, "история", {class: "tick"});
-  text(g, 20, my + (HIST_TF_CLEAN + chunks / 2) * cell + 5, "цели", {class: "tick"});
+  bracket(svg, g, mx + 3, split - 3, by, history.bracket, {below: false, key: `${key}-b-clean`});
+  bracket(svg, g, split + 3, mx + n * cell - 3, by, "все чанки с шумом", {below: false, key: `${key}-b-noisy`});
+  text(g, labelX, my + HIST_TF_CLEAN * cell / 2 + 5, "история", {class: "tick"});
+  text(g, labelX, my + (HIST_TF_CLEAN + chunks / 2) * cell + 5, "цели", {class: "tick"});
   for (let c = 0; c < chunks; c++) {
     text(g, mx + n * cell + 10, my + (HIST_TF_CLEAN + c) * cell + cell / 2 + 5, "лосс", {class: "tick"});
   }
@@ -462,7 +479,7 @@ function drawHistTf() {
   const svg = document.getElementById("history-tf");
   svg.innerHTML = "";
   const g = el("g", {}, svg);
-  drawHistTfMatrix(svg, g);
+  drawHistTfMatrix(svg, g, {mx: HIST_TF.mx, my: HIST_TF.my, labelX: 20, history: HIST_TF_GT_HISTORY});
   drawHistTfPanel(svg, g);
   svg.setAttribute("viewBox", `0 0 ${HIST_TF.W} ${HIST_TF_HEIGHT}`);
 }
@@ -616,4 +633,349 @@ function drawHistDfInference() {
 
 function setupHistDfInference() {
   tabs("history-dfi-mode", {label: "только метка", noise: "подшумить"}, histDfiState, "mode", drawHistDfInference);
+}
+
+// ---- Figure: error at inference after teacher forcing and after Resampling Forcing (Fig. 3) ----
+// A line stands for the GT distribution, a grey circle on it for the closest GT frame, depth below it for the error.
+// Teacher forcing builds every prediction on top of an erroneous history, so errors add up; Resampling Forcing
+// trains on a history pushed off GT, so every prediction lands one model error away from GT.
+const HIST_ERR = {W: 1040, split: 560, single: [270, 390], chains: [620, 720, 820, 920], depth: 28, dot: 12,
+  rows: [{key: "tf", title: "Teacher forcing", top: 64, h: 176}, {key: "rf", title: "Resampling Forcing", top: 248, h: 124}]};
+
+// The GT line sits low enough in its row for the row title and the labels above the line.
+const histErrLine = row => row.top + 44;
+
+function histErrGt(svg, g, x, y, key) {
+  sketchEllipse(svg, g, [x, y, HIST_ERR.dot, HIST_ERR.dot], {key, tone: "s4", width: 2});
+}
+function histErrHistory(svg, g, x, y, key) {
+  sketchEllipse(svg, g, [x, y, HIST_ERR.dot, HIST_ERR.dot], {key, tone: "s1", width: 2});
+}
+function histErrPred(svg, g, x, y, key) {
+  sketchDot(svg, g, [x, y], {key, cls: "dot s1", size: HIST_ERR.dot});
+}
+function histErrDrop(svg, g, x, y1, y2, key) {
+  sketch(svg, g, `M${x},${y1 + 8} V${y2 - 8}`, {key, tone: "s4", dash: [4, 4], width: 1.2});
+}
+
+// A curly brace from y1 down to y2 at x, with its label lines to the right.
+function histErrBrace(svg, g, x, y1, y2, lines, key) {
+  const m = (y1 + y2) / 2;
+  sketch(svg, g, `M${x},${y1} Q${x + 7},${y1} ${x + 7},${y1 + 7} V${m - 6} Q${x + 7},${m} ${x + 13},${m}`
+    + ` Q${x + 7},${m} ${x + 7},${m + 6} V${y2 - 7} Q${x + 7},${y2} ${x},${y2}`, {key, tone: "s2", width: 1.8, roughness: 0.4});
+  lines.forEach((line, i) => text(g, x + 20, m + 5 + 16 * (i - (lines.length - 1) / 2), line, {class: "tick"}));
+}
+
+// A straight green arrow down: the error simulated on the history during training.
+function histErrSimulation(svg, g, x, y1, y2) {
+  sketch(svg, g, `M${x},${y1} V${y2}`, {key: "hist-err-sim", tone: "s3", width: 2});
+  sketch(svg, g, `M${x - 5},${y2 - 8} L${x},${y2} L${x + 5},${y2 - 8}`, {key: "hist-err-sim-head", tone: "s3", width: 2});
+  text(g, x - 10, (y1 + y2) / 2 + 4, "имитация ошибки", {class: "tick", "text-anchor": "end"});
+}
+
+function drawHistErrSingle(svg, g, row) {
+  const {single: [hx, px], depth} = HIST_ERR, line = histErrLine(row), key = `hist-err-${row.key}-single`;
+  sketch(svg, g, `M${hx - 50},${line} H${px + 60}`, {key: `${key}-line`, tone: "s4", width: 2.4, roughness: 0.3});
+  text(g, hx, line - 16, "история", {class: "tick", "text-anchor": "middle"});
+  text(g, px, line - 16, "предсказание", {class: "tick", "text-anchor": "middle"});
+  const historyY = row.key === "rf" ? line + depth : line, predY = line + depth;
+  if (row.key === "rf") {
+    histErrGt(svg, g, hx, line, `${key}-hgt`);
+    histErrDrop(svg, g, hx, line, historyY, `${key}-hdrop`);
+    histErrSimulation(svg, g, hx - 16, line + 6, historyY - 4);
+  }
+  histErrHistory(svg, g, hx, historyY, `${key}-h`);
+  histErrGt(svg, g, px, line, `${key}-pgt`);
+  histErrDrop(svg, g, px, line, predY, `${key}-pdrop`);
+  histErrPred(svg, g, px, predY, `${key}-p`);
+  if (row.key === "rf") {
+    arrow(svg, g, [hx + 6, historyY + 8], [(hx + px) / 2, historyY + 34], [px - 6, predY + 8], `${key}-step`);
+    text(g, (hx + px) / 2, historyY + 42, "шаг инференса", {class: "tick", "text-anchor": "middle"});
+  } else {
+    arrow(svg, g, [hx, historyY + 8], [hx + 6, predY], [px - 10, predY], `${key}-step`);
+    text(g, hx + 20, predY + 22, "шаг инференса", {class: "tick"});
+  }
+  histErrBrace(svg, g, px + 12, line, predY, ["ошибка модели"], `${key}-brace`);
+}
+
+function drawHistErrChain(svg, g, row) {
+  const {chains, depth} = HIST_ERR, line = histErrLine(row), key = `hist-err-${row.key}-chain`;
+  const depthOf = k => row.key === "tf" ? depth * (k + 1) : depth;
+  sketch(svg, g, `M${chains[0] - 36},${line} H${chains[chains.length - 1] + 24}`, {key: `${key}-line`, tone: "s4", width: 2.4, roughness: 0.3});
+  text(g, chains[0] - 36, line - 16, "распределение GT", {class: "tick"});
+  chains.forEach((x, k) => {
+    const y = line + depthOf(k), last = k === chains.length - 1;
+    histErrGt(svg, g, x, line, `${key}-gt-${k}`);
+    histErrDrop(svg, g, x, line, y, `${key}-drop-${k}`);
+    if (last) histErrPred(svg, g, x, y, `${key}-p-${k}`);
+    else histErrHistory(svg, g, x, y, `${key}-h-${k}`);
+    if (last) return;
+    const nx = chains[k + 1], ny = line + depthOf(k + 1);
+    if (row.key === "tf") arrow(svg, g, [x, y + 8], [x + 6, ny], [nx - 10, ny], `${key}-step-${k}`);
+    else arrow(svg, g, [x + 6, y + 8], [(x + nx) / 2, y + 34], [nx - 6, ny + 8], `${key}-step-${k}`);
+  });
+  const x = chains[chains.length - 1] + 12, bottom = line + depthOf(chains.length - 1);
+  const label = row.key === "tf" ? ["накопленная", "ошибка"] : ["ограниченная", "ошибка"];
+  histErrBrace(svg, g, x, line, bottom, label, `${key}-brace`);
+}
+
+function drawHistErrLegend(svg, g, y) {
+  const items = [
+    [(x, key) => histErrGt(svg, g, x, y - 5, key), "ближайший кадр из GT"],
+    [(x, key) => histErrHistory(svg, g, x, y - 5, key), "история"],
+    [(x, key) => histErrPred(svg, g, x, y - 5, key), "предсказание"],
+  ];
+  let x = 28;
+  items.forEach(([draw, label], k) => {
+    draw(x, `hist-err-lg-${k}`);
+    const node = text(g, x + 16, y, label, {class: "tick"});
+    x += 16 + node.getComputedTextLength() + 30;
+  });
+  text(g, HIST_ERR.W - 20, y, "глубина под линией — ошибка", {class: "tick", "text-anchor": "end"});
+}
+
+function drawHistErrors() {
+  const svg = document.getElementById("history-err");
+  svg.innerHTML = "";
+  const g = el("g", {}, svg), {W, split, rows, single, chains} = HIST_ERR;
+  drawHistErrLegend(svg, g, 20);
+  text(g, (single[0] + single[1]) / 2, 50, "Один шаг", {class: "note", "text-anchor": "middle"});
+  text(g, (chains[0] + chains[chains.length - 1]) / 2, 50, "Авторегрессионная генерация →", {class: "note", "text-anchor": "middle"});
+  const bottom = rows[rows.length - 1].top + rows[rows.length - 1].h;
+  el("line", {x1: split, x2: split, y1: 34, y2: bottom, class: "gridline"}, g);
+  rows.forEach(row => {
+    el("line", {x1: 20, x2: W - 20, y1: row.top - 6, y2: row.top - 6, class: "gridline"}, g);
+    text(g, 20, row.top + 20, row.title, {class: "row-title"});
+    drawHistErrSingle(svg, g, row);
+    drawHistErrChain(svg, g, row);
+  });
+  svg.setAttribute("viewBox", `0 0 ${W} ${bottom + 10}`);
+}
+
+// ---- Figure: Resampling Forcing in two steps, resampling without gradient, then the teacher forcing mask ----
+// Step 1 (Fig. 4a): the history chunks of a GT clip are noised to one shared t_s and denoised back by the current
+// weights one by one, each with the chunks resampled before it as history. Step 2 (Fig. 4b,c): the teacher forcing
+// mask with the resampled chunks as history.
+const HIST_RF = {W: 1040, x0: 20, cx: 160, cell: 64, gap: 40, H: 56, rows: [120, 216, 312], mx: 650, my: 166};
+const HIST_RF_SEED = 31;
+const histRfState = {sample: 0, step: "1"};
+
+// t_s of the shown training step: the first sample is the median of the shifted logit-normal, s / (1 + s).
+const histRfLevel = () => histRfState.sample === 0
+  ? HIST_RF_SHIFT / (1 + HIST_RF_SHIFT)
+  : histResampleLevel(mulberry32(HIST_RF_SEED + histRfState.sample));
+
+// How far resampled chunk c drifts from GT: deeper resampling rewrites more, and the error builds up chunk by chunk.
+const histRfError = (ts, c) => Math.min(0.6, ts * (0.35 + 0.25 * c));
+
+const histRfHistory = ts => ({
+  key: `hist-rf-${histRfState.sample}`, cls: "s1", self: "s3", bracket: "история",
+  cell: c => ({sigma: 0, err: histRfError(ts, c), tone: "s1"}),
+  name: c => `пересэмплированный чанк ${c + 1}`,
+  seen: `: это его история, дочищенная моделью с t = ${fmt(ts, 3)}`,
+});
+
+const histRfX = c => HIST_RF.cx + c * (HIST_RF.cell + HIST_RF.gap);
+
+function histRfHover(g, [x, y, w, h], tip) {
+  const hit = el("rect", {x, y, width: w, height: h, class: "hit"}, g);
+  hit.addEventListener("mousemove", ev => showTip(ev, tip));
+  hit.addEventListener("mouseleave", hideTip);
+}
+
+// The two upper rows: the GT chunks and the same chunks noised to the shared t_s.
+function drawHistRfInputs(svg, g, ts) {
+  const {x0, cell: w, H, rows} = HIST_RF;
+  text(g, x0, rows[0] + H / 2 + 5, "из GT", {class: "tick"});
+  text(g, x0, rows[1] + H / 2 + 5, `зашумить до t = ${fmt(ts, 3)}`, {class: "tick"});
+  for (let c = 0; c < HIST_TF_CLEAN; c++) {
+    const x = histRfX(c), key = `hist-rf-in-${histRfState.sample}-${c}`;
+    text(g, x + w / 2, rows[0] - 8, `чанк ${c + 1}`, {class: "tick", "text-anchor": "middle"});
+    histDrawCell(svg, g, {sigma: 0, err: 0, tone: "s3"}, [x, rows[0], w, H], `${key}-gt`);
+    histDrawCell(svg, g, {sigma: ts, err: 0, tone: "s3"}, [x, rows[1], w, H], `${key}-noised`);
+    arrow(svg, g, [x + w / 2, rows[0] + H + 6], [x + w / 2 + 6, (rows[0] + H + rows[1]) / 2], [x + w / 2, rows[1] - 6], `${key}-down`);
+    histRfHover(g, [x, rows[0], w, H], `чанк ${c + 1} из GT`);
+    histRfHover(g, [x, rows[1], w, H], `чанк ${c + 1} из GT, зашумлён до t = ${fmt(ts, 3)}, как и остальные`);
+  }
+}
+
+// The resampled row at the moment chunk `now` is being denoised: earlier chunks are done, later ones wait.
+function drawHistRfResampled(svg, g, ts, now) {
+  const {x0, cell: w, H, rows} = HIST_RF, y = rows[2];
+  text(g, x0, y + H / 2 + 5, "дочистить моделью", {class: "tick"});
+  for (let c = 0; c < HIST_TF_CLEAN; c++) {
+    const x = histRfX(c), key = `hist-rf-out-${histRfState.sample}-${c}`;
+    if (c > now) {
+      sketch(svg, g, roundedRect(x, y, w, H, 4), {key: `${key}-wait`, tone: "s4", dash: [5, 5], width: 1.1});
+      text(g, x + w / 2, y + H / 2 + 5, "ещё нет", {class: "tick", "text-anchor": "middle"});
+      continue;
+    }
+    histDrawCell(svg, g, {sigma: 0, err: histRfError(ts, c), tone: "s1"}, [x, y, w, H], key);
+    arrow(svg, g, [x + w / 2, rows[1] + H + 6], [x + w / 2 + 6, (rows[1] + H + y) / 2], [x + w / 2, y - 6], `${key}-down`);
+    const tip = c === 0
+      ? `чанк 1 дочищен моделью без истории · отличие от GT ${fmt(histRfError(ts, c))}, иллюстрация`
+      : `чанк ${c + 1} дочищен моделью при уже пересэмплированных чанках 1–${c} · отличие от GT ${fmt(histRfError(ts, c))}, иллюстрация`;
+    histRfHover(g, [x, y, w, H], tip);
+  }
+  const x = histRfX(now);
+  sketchEllipse(svg, g, [x + w / 2, y + H / 2, w + 26, H + 26], {key: `hist-rf-now-${now}`, tone: "ink"});
+  if (now === 0) {
+    text(g, x + w / 2, y + H + 30, "у первого чанка истории нет", {class: "note", "text-anchor": "start"});
+    return;
+  }
+  const end = histRfX(now - 1) + w;
+  bracket(svg, g, histRfX(0) + 2, end - 2, y + H + 10, `история чанка ${now + 1}`, {key: `hist-rf-b-hist-${now}`});
+  arrow(svg, g, [end + 4, y + H + 12], [x - 6, y + H + 14], [x + 8, y + H + 2], `hist-rf-feed-${now}`);
+}
+
+function drawHistRfStep(svg, g, ts) {
+  const {x0, cell: w, H, rows} = HIST_RF, now = Number(histRfState.step);
+  text(g, x0, 64, "1. Пересэмплировать историю", {class: "row-title"});
+  text(g, x0, 88, "чанк за чанком, 1 шаг Эйлера, без градиента", {});
+  drawHistRfInputs(svg, g, ts);
+  drawHistRfResampled(svg, g, ts, now);
+  // Into the lower part of the mask's history rows, clear of their caption.
+  const last = histRfX(HIST_TF_CLEAN - 1) + w, y = rows[2];
+  const end = [HIST_RF.mx - 52, HIST_RF.my + HIST_TF_CLEAN * HIST_TF.cell - 12];
+  arrow(svg, g, [last + 20, y + H / 2], [end[0] - 60, y + H / 2 - 6], end, "hist-rf-flow");
+  return y + H + 86;
+}
+
+function drawHistRfLegend(svg, g, y) {
+  const x = HIST_RF.x0;
+  text(g, x, y - 22, "маска: клетка окрашена тем, на что смотрит строка", {class: "tick"});
+  legendRow(svg, g, x, y, "s1", "цель смотрит на пересэмплированную историю", "hist-rf-lg-hist");
+  legendRow(svg, g, x, y + 30, "s3", "и на саму себя, зашумлённый чанк из GT", "hist-rf-lg-self");
+  legendRow(svg, g, x, y + 60, "s4", "строки истории — без лосса", "hist-rf-lg-clean");
+  return y + 76;
+}
+
+function drawHistRf() {
+  const svg = document.getElementById("history-rf");
+  svg.innerHTML = "";
+  const g = el("g", {}, svg);
+  const ts = histRfLevel();
+  histDrawLegend(svg, g);
+  const below = drawHistRfStep(svg, g, ts);
+  text(g, HIST_RF.mx - 130, 64, "2. Обучить с маской teacher forcing", {class: "row-title"});
+  drawHistTfMatrix(svg, g, {mx: HIST_RF.mx, my: HIST_RF.my, labelX: HIST_RF.mx - 104, history: histRfHistory(ts)});
+  const bottom = Math.max(drawHistRfLegend(svg, g, below), HIST_RF.my + HIST_TF_SLOTS * HIST_TF.cell + 16);
+  svg.setAttribute("viewBox", `0 0 ${HIST_RF.W} ${bottom}`);
+}
+
+function setupHistRf() {
+  const steps = Object.fromEntries(Array.from({length: HIST_TF_CLEAN}, (_, c) => [String(c), `чанк ${c + 1}`]));
+  tabs("history-rf-step", steps, histRfState, "step", drawHistRf);
+  document.getElementById("history-rf-next").addEventListener("click", () => {
+    histRfState.sample += 1;
+    drawHistRf();
+  });
+}
+
+// ---- Figure: how the shift s moves the resampling level t_s (Eqs. 6–7, Fig. 7) ----
+const HIST_TS = {W: 1040, x0: 64, y0: 40, w: 560, h: 260, yMax: 3, side: 690, height: 360};
+const HIST_TS_SHIFTS = {
+  "0.1": {s: 0.1, label: "s = 0,1", verdict: ["слабое пересэмплирование:", "история почти GT, ошибка копится"]},
+  "0.6": {s: 0.6, label: "s = 0,6", verdict: ["значение авторов:", "баланс между накоплением и дрейфом"]},
+  "3": {s: 3, label: "s = 3", verdict: ["сильное пересэмплирование:", "пропадает содержимое начала"]},
+};
+const histTsState = {shift: "0.6"};
+
+const histShift = (t, s) => s * t / (1 + (s - 1) * t);
+const histSigmoid = z => 1 / (1 + Math.exp(-z));
+
+// Density of t_s = shift(t, s) for logit(t) ~ N(0, 1): the logit-normal density of t times dt/dt_s.
+function histTsDensity(u, s) {
+  const t = u / (s - (s - 1) * u), z = Math.log(t / (1 - t));
+  return Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI) / (t * (1 - t)) * s / (s - (s - 1) * u) ** 2;
+}
+
+// Quantile q of t_s: the shift is monotone, so it maps the logit-normal quantile directly.
+const HIST_TS_Z = {0.1: -1.2816, 0.25: -0.6745, 0.5: 0, 0.75: 0.6745, 0.9: 1.2816};
+const histTsQuantile = (q, s) => histShift(histSigmoid(HIST_TS_Z[q]), s);
+
+function histTsAxes(g, px, py) {
+  const {x0, y0, w, h, yMax} = HIST_TS;
+  for (let v = 0; v <= 1.0001; v += 0.2) {
+    el("line", {x1: px(v), x2: px(v), y1: y0 + h, y2: y0 + h + 5, class: "axisline"}, g);
+    text(g, px(v), y0 + h + 20, tickLabel(v), {class: "tick", "text-anchor": "middle"});
+  }
+  for (let v = 0; v <= yMax; v++) {
+    el("line", {x1: x0, x2: x0 + w, y1: py(v), y2: py(v), class: "gridline"}, g);
+    text(g, x0 - 8, py(v) + 4, String(v), {class: "tick", "text-anchor": "end"});
+  }
+  el("line", {x1: x0, x2: x0 + w, y1: y0 + h, y2: y0 + h, class: "axisline"}, g);
+  text(g, x0 + w, y0 + h + 44, "уровень пересэмплирования tₛ", {class: "tick", "text-anchor": "end"});
+  // Zero resampling is the limit case of plain teacher forcing.
+  text(g, px(0) - 4, y0 + h + 38, "↑ teacher forcing", {class: "tick"});
+  text(g, x0 - 44, y0 - 16, "плотность", {class: "tick"});
+}
+
+function histTsCurve(svg, g, s, px, py, opts) {
+  const {yMax} = HIST_TS, points = [];
+  for (let u = 0.002; u < 0.999; u += 0.004) points.push([px(u), py(Math.min(yMax, histTsDensity(u, s)))]);
+  return sketchLine(svg, g, points, opts);
+}
+
+function drawHistTsPlot(svg, g, current) {
+  const {x0, y0, w, h, yMax} = HIST_TS;
+  const px = v => x0 + v * w, py = v => y0 + h - v / yMax * h;
+  histTsAxes(g, px, py);
+  for (const [key, {s, label}] of Object.entries(HIST_TS_SHIFTS)) {
+    if (key === histTsState.shift) continue;
+    histTsCurve(svg, g, s, px, py, {key: `hist-ts-${key}`, cls: "s4", width: 1.4, dash: [5, 5]});
+    const m = histTsQuantile(0.5, s);
+    text(g, px(m), py(Math.min(yMax, histTsDensity(m, s))) - 10, label, {class: "tick", "text-anchor": "middle"});
+  }
+  const {s} = current, median = histTsQuantile(0.5, s);
+  histTsCurve(svg, g, s, px, py, {key: `hist-ts-main-${histTsState.shift}`, cls: "s1", width: 2.6});
+  el("line", {x1: px(median), x2: px(median), y1: y0 + 20, y2: y0 + h, class: "guide"}, g);
+  text(g, px(median) + 6, y0 + 34, `медиана ${fmt(median, 3)}`, {class: "note"});
+  let peak = 0, at = 0;
+  for (let u = 0.002; u < 0.999; u += 0.002) if (histTsDensity(u, s) > peak) [peak, at] = [histTsDensity(u, s), u];
+  if (peak > yMax) text(g, px(at) + 8, py(yMax) + 16, `↑ пик ${fmt(peak, 1)}`, {class: "tick"});
+}
+
+function drawHistTsSide(svg, g, current) {
+  const {side, y0} = HIST_TS, {s, label, verdict} = current;
+  text(g, side, y0 + 6, `сдвиг ${label}`, {class: "row-title"});
+  const quartiles = [0.25, 0.5, 0.75];
+  text(g, side, y0 + 40, "чанк перед дочисткой: квартили tₛ", {});
+  quartiles.forEach((q, k) => {
+    const t = histTsQuantile(q, s), x = side + k * 92;
+    histDrawCell(svg, g, {sigma: t, err: 0, tone: "s3"}, [x, y0 + 56, 64, 64], `hist-ts-q-${histTsState.shift}-${k}`);
+    text(g, x + 32, y0 + 140, fmt(t), {class: "tick", "text-anchor": "middle"});
+  });
+  const share = (lo, hi) => Math.round(100 * (histTsCdf(hi, s) - histTsCdf(lo, s)));
+  text(g, side, y0 + 176, `tₛ < 0,2 в ${share(0, 0.2)} % шагов, tₛ > 0,6 в ${share(0.6, 1)} %`, {});
+  verdict.forEach((line, i) => text(g, side, y0 + 212 + 24 * i, line, {class: i === 0 ? "note" : ""}));
+}
+
+// P(t_s < u): invert the shift and take the normal CDF of the logit.
+function histTsCdf(u, s) {
+  if (u <= 0) return 0;
+  if (u >= 1) return 1;
+  const t = u / (s - (s - 1) * u), z = Math.log(t / (1 - t));
+  return 0.5 * (1 + histErf(z / Math.SQRT2));
+}
+
+// Abramowitz–Stegun 7.1.26, accurate to 1.5e-7: plenty for a percentage.
+function histErf(x) {
+  const sign = Math.sign(x), a = Math.abs(x), t = 1 / (1 + 0.3275911 * a);
+  const poly = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))));
+  return sign * (1 - poly * Math.exp(-a * a));
+}
+
+function drawHistTs() {
+  const svg = document.getElementById("history-ts");
+  svg.innerHTML = "";
+  const g = el("g", {}, svg), current = HIST_TS_SHIFTS[histTsState.shift];
+  drawHistTsPlot(svg, g, current);
+  drawHistTsSide(svg, g, current);
+  svg.setAttribute("viewBox", `0 0 ${HIST_TS.W} ${HIST_TS.height}`);
+}
+
+function setupHistTs() {
+  const options = Object.fromEntries(Object.entries(HIST_TS_SHIFTS).map(([key, {label}]) => [key, label]));
+  tabs("history-ts-shift", options, histTsState, "shift", drawHistTs);
 }
