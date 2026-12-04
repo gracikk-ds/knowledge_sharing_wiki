@@ -107,7 +107,7 @@ const HIST_RUNGS = [
   {key: "tf", title: "Teacher forcing", note: "история из данных без шума",
     target: "цель: следующий чанк GT", cost: "цена: один проход, все чанки параллельно"},
   {key: "df", title: "Diffusion Forcing", note: "история из данных под гауссовым шумом",
-    target: "цель: следующий чанк GT", cost: "цена: как у teacher forcing"},
+    target: "цель: следующий чанк GT", cost: "цена: один проход, без чистых копий"},
   {key: "rf", title: "Resampling Forcing", note: "GT зашумлена до tₛ и очищена текущей моделью",
     target: "цель: следующий чанк GT", cost: "цена: + очистка истории без градиента"},
   {key: "bagger", title: "BAgger", note: "свой прогон от чанка GT, развёрнутый во времени",
@@ -465,4 +465,82 @@ function drawHistTf() {
   drawHistTfMatrix(svg, g);
   drawHistTfPanel(svg, g);
   svg.setAttribute("viewBox", `0 0 ${HIST_TF.W} ${HIST_TF_HEIGHT}`);
+}
+
+// ---- Figure: Diffusion Forcing trains every chunk in one pass, each at its own noise level ----
+// Each chunk is both a target and the history of the chunks after it, so the sequence needs no clean copies.
+const HIST_DF = {W: 1040, chunks: 4, cell: 58, glyph: 40, mx: 150, my: 140, panel: 520};
+const HIST_DF_HEIGHT = HIST_DF.my + Math.max(HIST_DF.chunks * HIST_DF.cell, 250) + 16;
+// Flow matching levels t of the chunks in a few training examples; Diffusion Forcing draws them independently.
+const HIST_DF_SAMPLES = [
+  [0.15, 0.7, 0.4, 0.9],
+  [0.85, 0.1, 0.6, 0.3],
+  [0.5, 0.95, 0.05, 0.65],
+];
+const histDfState = {sample: 0};
+const histDfLevel = c => `t = ${fmt(HIST_DF_SAMPLES[histDfState.sample % HIST_DF_SAMPLES.length][c])}`;
+
+function histDfTip(q, k) {
+  if (q === k) return `чанк ${q + 1} смотрит на себя: сеть расшумляет его с ${histDfLevel(q)}, лосс на нём есть`;
+  return `чанк ${q + 1} смотрит на чанк ${k + 1}: это его история, зашумлённая до ${histDfLevel(k)}`;
+}
+
+function drawHistDfMatrix(svg, g) {
+  const {chunks, cell, glyph, mx, my} = HIST_DF;
+  const levels = HIST_DF_SAMPLES[histDfState.sample % HIST_DF_SAMPLES.length];
+  for (let c = 0; c < chunks; c++) {
+    const key = `hist-df-${histDfState.sample}-${c}`;
+    drawLatent(svg, g, [mx + c * cell + 4, my - glyph - 10, cell - 8, glyph], {sigma: levels[c], tone: "s3", key: `${key}-col`});
+    drawLatent(svg, g, [mx - glyph - 12, my + c * cell + 4, glyph, cell - 8], {sigma: levels[c], tone: "s3", key: `${key}-row`});
+    text(g, mx + c * cell + cell / 2, my - glyph - 38, `чанк ${c + 1}`, {class: "tick", "text-anchor": "middle"});
+    text(g, mx + c * cell + cell / 2, my - glyph - 18, fmt(levels[c]), {class: "tick", "text-anchor": "middle"});
+    text(g, mx + chunks * cell + 10, my + c * cell + cell / 2 + 5, "лосс", {class: "tick"});
+  }
+  text(g, 20, my - glyph - 18, "уровень t", {class: "tick"});
+  for (let q = 0; q < chunks; q++) {
+    for (let k = 0; k < chunks; k++) {
+      const x = mx + k * cell, y = my + q * cell;
+      if (k > q) {
+        el("rect", {x: x + 3, y: y + 3, width: cell - 6, height: cell - 6, rx: 3, class: "gridline", fill: "none"}, g);
+        continue;
+      }
+      sketchRect(svg, g, [x + 3, y + 3, cell - 6, cell - 6], {key: `hist-df-cell-${q}-${k}`, cls: `shape ${k === q ? "s2" : "s3"}`});
+      const hit = el("rect", {x, y, width: cell, height: cell, class: "hit"}, g);
+      hit.addEventListener("mousemove", ev => showTip(ev, histDfTip(q, k)));
+      hit.addEventListener("mouseleave", hideTip);
+    }
+  }
+}
+
+function drawHistDfPanel(svg, g) {
+  const x = HIST_DF.panel, y = HIST_DF.my - 40;
+  text(g, x, y + 6, `1 проход сети на ролик из ${HIST_DF.chunks} чанков`, {class: "row-title"});
+  const lines = [
+    "лосс считается сразу на всех чанках",
+    "каждый чанк — и цель, и история для следующих",
+    "у каждого чанка свой случайный уровень шума t",
+    `цена: последовательность из ${HIST_DF.chunks} чанков, как сам ролик`,
+  ];
+  lines.forEach((line, i) => text(g, x, y + 36 + 24 * i, line, {class: "note"}));
+  const ly = y + 168;
+  legendRow(svg, g, x, ly, "s3", "чанк смотрит на зашумлённую историю", "hist-df-lg-hist");
+  legendRow(svg, g, x, ly + 30, "s2", "и на самого себя", "hist-df-lg-self");
+  el("rect", {x, y: ly + 47, width: 18, height: 18, rx: 3, class: "gridline", fill: "none"}, g);
+  text(g, x + 28, ly + 61, "маска запрещает", {class: "note"});
+}
+
+function drawHistDf() {
+  const svg = document.getElementById("history-df");
+  svg.innerHTML = "";
+  const g = el("g", {}, svg);
+  drawHistDfMatrix(svg, g);
+  drawHistDfPanel(svg, g);
+  svg.setAttribute("viewBox", `0 0 ${HIST_DF.W} ${HIST_DF_HEIGHT}`);
+}
+
+function setupHistDf() {
+  document.getElementById("history-df-next").addEventListener("click", () => {
+    histDfState.sample += 1;
+    drawHistDf();
+  });
 }
