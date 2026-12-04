@@ -162,8 +162,8 @@ function histDrawRungRow(svg, g, rung, {levels, spans}, y) {
   histHoverCells(g, levels, y);
 }
 
-// A small legend: what green, blue, orange and hatching mean.
-function histDrawLegend(svg, g) {
+// A small legend: what green, blue, orange and hatching mean; note goes to the right edge.
+function histDrawLegend(svg, g, note) {
   const items = [
     [{sigma: 0, err: 0, tone: "s3"}, "данные (GT)"],
     [{sigma: 0, err: 0, tone: "s1"}, "выход модели"],
@@ -176,7 +176,7 @@ function histDrawLegend(svg, g) {
     const node = text(g, x + 22, 21, label, {class: "tick"});
     x += 22 + node.getComputedTextLength() + 26;
   });
-  text(g, HIST_RUNG.W - 20, 21, `окно: ${HIST_CHUNKS} чанков по ${HIST_CHUNK} латента, ${fmt(HIST_N * HIST_SEC, 2)} с`, {class: "tick", "text-anchor": "end"});
+  if (note) text(g, HIST_RUNG.W - 20, 21, note, {class: "tick", "text-anchor": "end"});
 }
 
 function drawHistoryRungs() {
@@ -185,7 +185,7 @@ function drawHistoryRungs() {
   const {W, top, rowGap} = HIST_RUNG;
   svg.setAttribute("viewBox", `0 0 ${W} ${top + rowGap * HIST_RUNGS.length - 34}`);
   const g = el("g", {}, svg), sample = histRungSample(histRungState.sample);
-  histDrawLegend(svg, g);
+  histDrawLegend(svg, g, `окно: ${HIST_CHUNKS} чанков по ${HIST_CHUNK} латента, ${fmt(HIST_N * HIST_SEC, 2)} с`);
   HIST_RUNGS.forEach((rung, r) => histDrawRungRow(svg, g, rung, sample[rung.key], top + r * rowGap));
 }
 
@@ -543,4 +543,77 @@ function setupHistDf() {
     histDfState.sample += 1;
     drawHistDf();
   });
+}
+
+// ---- Figure: Diffusion Forcing history at training vs at inference ----
+// Training draws a random level per history chunk; inference labels every generated chunk with one small level.
+const HIST_DFI = {W: 1040, x0: 20, cell: 72, gap: 16, split: 30, H: 72, side: 540, rows: [116, 296], height: 410};
+const HIST_DFI_HISTORY = 4;
+const HIST_DFI_TRAIN_LEVELS = [0.65, 0.2, 0.85, 0.45], HIST_DFI_TARGET_LEVEL = 0.5;
+const HIST_DFI_SMALL = 0.1;
+// Errors of the model's own chunks grow along the rollout; the numbers only illustrate the drift.
+const HIST_DFI_ERRORS = [0.08, 0.14, 0.2, 0.27];
+const histDfiState = {mode: "label"};
+
+// x of chunk c; the current chunk stands apart from the history.
+const histDfiX = c => HIST_DFI.x0 + c * (HIST_DFI.cell + HIST_DFI.gap) + (c >= HIST_DFI_HISTORY ? HIST_DFI.split : 0);
+
+function histDfiCells() {
+  const noisy = histDfiState.mode === "noise";
+  const train = HIST_DFI_TRAIN_LEVELS.map((t, c) => ({
+    cell: {sigma: t, err: 0, tone: "s3"}, label: `t = ${fmt(t)}`,
+    tip: `чанк ${c + 1} из GT, зашумлён до t = ${fmt(t)}: модель знает, насколько ему верить`,
+  }));
+  train.push({cell: {sigma: HIST_DFI_TARGET_LEVEL, err: 0, tone: "s3"}, label: `t = ${fmt(HIST_DFI_TARGET_LEVEL)}`,
+    tip: "текущий чанк: модель учится расшумлять его, глядя на зашумлённую историю"});
+  const infer = HIST_DFI_ERRORS.map((err, c) => ({
+    cell: {sigma: noisy ? HIST_DFI_SMALL : 0, err, tone: "s1"}, label: `метка ${fmt(HIST_DFI_SMALL, 1)}`,
+    tip: `свой чанк ${c + 1} с ошибкой ${fmt(err)} (иллюстрация) · ` +
+      (noisy ? `латент подшумлён до t = ${fmt(HIST_DFI_SMALL, 1)}` : `шум не добавлен, модели только сказали t = ${fmt(HIST_DFI_SMALL, 1)}`),
+  }));
+  infer.push({cell: {sigma: 1, err: 0, tone: "s1"}, label: "t = 1",
+    tip: "текущий чанк: модель расшумляет его из чистого шума, глядя на свою историю"});
+  return [train, infer];
+}
+
+const HIST_DFI_ROWS = [
+  {title: "На обучении", note: "история из GT, у каждого чанка свой случайный t",
+    side: () => ["уровни шума от 0 до 1, часто большие", "искажение истории — гауссов шум"]},
+  {title: "На инференсе", note: `история из своих чанков, у всех метка t = ${fmt(HIST_DFI_SMALL, 1)}`,
+    side: () => [
+      "уровень шума почти нулевой",
+      "искажение истории — собственные ошибки модели",
+      histDfiState.mode === "noise" ? `латент честно подшумлён до t = ${fmt(HIST_DFI_SMALL, 1)}` : "шум не добавлен, меняется только метка",
+    ]},
+];
+
+function drawHistDfiRow(svg, g, row, cells, y, r) {
+  const {cell: w, H, side} = HIST_DFI;
+  const title = text(g, HIST_DFI.x0, y - 44, row.title, {class: "row-title"});
+  text(g, HIST_DFI.x0 + title.getComputedTextLength() + 14, y - 44, row.note, {});
+  cells.forEach(({cell, label, tip}, c) => {
+    const x = histDfiX(c);
+    histDrawCell(svg, g, cell, [x, y, w, H], `hist-dfi-${r}-${c}-${histDfiState.mode}`);
+    text(g, x + w / 2, y - 10, label, {class: "tick", "text-anchor": "middle"});
+    const hit = el("rect", {x, y, width: w, height: H, class: "hit"}, g);
+    hit.addEventListener("mousemove", ev => showTip(ev, tip));
+    hit.addEventListener("mouseleave", hideTip);
+  });
+  const last = histDfiX(HIST_DFI_HISTORY - 1) + w, cur = histDfiX(HIST_DFI_HISTORY);
+  bracket(svg, g, histDfiX(0) + 2, last - 2, y + H + 10, "история", {key: `hist-dfi-b-hist-${r}`});
+  bracket(svg, g, cur + 2, cur + w - 2, y + H + 10, "текущий", {key: `hist-dfi-b-cur-${r}`});
+  row.side().forEach((line, i) => text(g, side, y + 14 + 24 * i, line, {class: i === 0 ? "note" : ""}));
+}
+
+function drawHistDfInference() {
+  const svg = document.getElementById("history-dfi");
+  svg.innerHTML = "";
+  const g = el("g", {}, svg);
+  histDrawLegend(svg, g);
+  histDfiCells().forEach((cells, r) => drawHistDfiRow(svg, g, HIST_DFI_ROWS[r], cells, HIST_DFI.rows[r], r));
+  svg.setAttribute("viewBox", `0 0 ${HIST_DFI.W} ${HIST_DFI.height}`);
+}
+
+function setupHistDfInference() {
+  tabs("history-dfi-mode", {label: "только метка", noise: "подшумить"}, histDfiState, "mode", drawHistDfInference);
 }
