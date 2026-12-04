@@ -147,8 +147,8 @@ $$
 
 | Рычаг | Что двигает | Методы | Где читать |
 |---|---|---|---|
-| $b$ — точность шага | ошибку шага при идеальной истории | teacher forcing, CausVid, Rolling Forcing; DMD и DMD2 — попутно | [[wiki/diffusion-streaming/2_exposure-bias\|заметка 2]], [[wiki/distillation/dmd\|DMD]], [[wiki/diffusion-streaming/4_self-forcing\|заметка 4]], [[wiki/diffusion-streaming/5_long-horizon\|заметка 5]] |
-| $a$ — история при обучении | усиление ошибки своей истории | Diffusion Forcing (слабо), Scheduled Sampling, Resampling Forcing, BAgger, SVI, Self Forcing, AAPT | [[wiki/diffusion-streaming/3_history-in-training\|заметка 3]], [[wiki/diffusion-streaming/4_self-forcing\|заметка 4]] |
+| $b$ — точность шага | ошибку шага при идеальной истории | teacher forcing, CausVid, Rolling Forcing; DMD и DMD2 — попутно | [[wiki/diffusion-streaming/2_exposure-bias\|заметка 2]], [[wiki/distillation/dmd\|DMD]], [[wiki/diffusion-streaming/4_rollout-training\|заметка 4]], [[wiki/diffusion-streaming/5_long-horizon\|заметка 5]] |
+| $a$ — история при обучении | усиление ошибки своей истории | Diffusion Forcing (слабо), Scheduled Sampling, Resampling Forcing, BAgger, Self Forcing, AAPT | [[wiki/diffusion-streaming/3_history-in-training\|заметка 3]], [[wiki/diffusion-streaming/4_rollout-training\|заметка 4]] |
 | Горизонт | длину, до которой модель видела свои ошибки | AAPT, Self-Forcing++, LongLive, GameCraft-2 | [[wiki/diffusion-streaming/5_long-horizon\|заметка 5]], эта заметка (GameCraft-2) |
 | Память | что осталось в окне и кэше | StreamingLLM, Rolling Forcing, LongLive (frame sink), Deep Forcing, Infinity-RoPE, FramePack, History-Guided, RELIC, WorldPlay, Rolling Sink, Reward Forcing, StreamDiffusionV2 | [[wiki/diffusion-streaming/6_memory-and-cache\|заметка 6]], эта заметка (StreamDiffusionV2) |
 | Задержка и реакция | первый блок, интервал, паузы, отклик на команду | DMD и DMD2, CausVid, StreamDiT, StreamDiffusionV2, LongLive (recache), Matrix-Game 2.0, GameCraft-2 | эта заметка, [[wiki/diffusion-streaming/1_streaming-generation\|заметка 1]], [[wiki/distillation/dmd\|DMD]] |

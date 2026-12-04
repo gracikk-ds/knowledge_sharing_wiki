@@ -1131,9 +1131,8 @@ function drawHistClean() {
 }
 
 // ---- Figure: a paired target exists only within the GT clip (Fréchet Forcing v1: 381-frame training clips,
-// rollouts to frame 4,001, CLIP-FD on DROID in frames 2,997–4,001, Table 2) ----
-const HIST_HOR = {W: 1040, x0: 170, x1: 1000, frames: 4000, clip: 381, rowA: 56, rowB: 112, H: 30, cells: 20, barY: 262, barX: 300, barW: 500};
-const HIST_HOR_FD = [["базовая модель", 431, "s4"], ["flow matching на своей истории", 401, "s4"], ["+ лоссы на распределение", 44, "s1"]];
+// rollouts to frame 4,001) ----
+const HIST_HOR = {W: 1040, x0: 170, x1: 1000, frames: 4000, clip: 381, rowA: 56, rowB: 112, H: 30, cells: 20};
 const histHorX = frame => HIST_HOR.x0 + frame / HIST_HOR.frames * (HIST_HOR.x1 - HIST_HOR.x0);
 
 function drawHistHorTimeline(svg, g) {
@@ -1147,23 +1146,11 @@ function drawHistHorTimeline(svg, g) {
     histDrawCell(svg, g, {sigma: 0, err: 0.08 + 0.5 * k / (cells - 1), tone: "s1"}, [histHorX(0) + k * w + 1, rowB, w - 2, H], `hist-hor-gen-${k}`);
   }
   el("line", {x1: histHorX(clip), x2: histHorX(clip), y1: rowA - 8, y2: rowB + H + 8, class: "guide"}, g);
-  bracket(svg, g, histHorX(3000), histHorX(frames), rowB - 8, "здесь меряют CLIP-FD", {below: false, key: "hist-hor-window"});
   [0, 1000, 2000, 3000, 4000].forEach(v => text(g, histHorX(v), rowB + H + 20, tickLabel(v), {class: "tick", "text-anchor": "middle"}));
   text(g, histHorX(frames), rowB + H + 38, "кадр", {class: "tick", "text-anchor": "end"});
   const y = rowB + H + 52;
   bracket(svg, g, histHorX(0) + 1, histHorX(clip) - 1, y, "есть парная цель", {key: "hist-hor-paired", anchor: "start"});
   bracket(svg, g, histHorX(clip) + 1, histHorX(frames), y, "парной цели нет: остаётся сравнивать распределения", {key: "hist-hor-dist"});
-}
-
-function drawHistHorBars(svg, g) {
-  const {barY, barX, barW} = HIST_HOR, scale = barW / HIST_HOR_FD[0][1];
-  text(g, 20, barY - 14, "CLIP-FD на кадрах 3000–4000, меньше — лучше", {class: "note"});
-  HIST_HOR_FD.forEach(([label, value, cls], k) => {
-    const y = barY + 28 * k;
-    text(g, 20, y + 14, label, {class: k === HIST_HOR_FD.length - 1 ? "note" : ""});
-    sketchRect(svg, g, [barX, y, value * scale, 18], {key: `hist-hor-bar-${k}`, cls: `shape ${cls}`});
-    text(g, barX + value * scale + 8, y + 14, String(value), {class: "tick"});
-  });
 }
 
 function drawHistHorizon() {
@@ -1172,6 +1159,5 @@ function drawHistHorizon() {
   const g = el("g", {}, svg);
   histDrawLegend(svg, g);
   drawHistHorTimeline(svg, g);
-  drawHistHorBars(svg, g);
-  svg.setAttribute("viewBox", `0 0 ${HIST_HOR.W} ${HIST_HOR.barY + 28 * HIST_HOR_FD.length + 8}`);
+  svg.setAttribute("viewBox", `0 0 ${HIST_HOR.W} ${HIST_HOR.rowB + HIST_HOR.H + 80}`);
 }

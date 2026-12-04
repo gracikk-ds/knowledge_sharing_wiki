@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optica: Conditional Residual Prediction</title>
+<link rel="stylesheet" href="assets/figures.css">
+</head>
+<body>
+<svg class="chart" id="history-optica" role="img" aria-label="Conditional Residual Prediction: одна сеть считает две ветви; ветвь без истории предсказывает чанк сама, ветвь с историей добавляет только остаток, а скрытые состояния первой ветви без градиента прибавляются ко второй после каждого блока"></svg>
+<p class="source">По <a href="https://arxiv.org/abs/2610.11479" target="_blank">Optica</a>, рисунок 1a.</p>
+<div id="tip"></div>
+<script src="assets/rough.js"></script>
+<script src="assets/figures.js"></script>
+<script src="assets/history.js"></script>
+<script src="assets/history-branch.js"></script>
+<script>
+drawHbCrp();
+document.fonts.ready.then(drawHbCrp);
+</script>
+</body>
+</html>

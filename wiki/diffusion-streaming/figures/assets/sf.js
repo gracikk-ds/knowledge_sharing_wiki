@@ -258,3 +258,56 @@ function setupSfAblation() {
   tabs("sf-abl-mode", SF_ABL_MODES, sfAblState, "mode", drawSfAblation);
   tabs("sf-abl-metric", SF_ABL_METRICS, sfAblState, "metric", drawSfAblation);
 }
+
+// ---- In-Context Forcing: at denoising step j the frame k back is taken at step j − k (clean once j − k ≤ 0) ----
+// Inputs of a 4-step schedule from noise to clean: level index 4 is pure noise, 0 is the clean frame.
+const SF_ICF = {x0: 210, step: 76, cell: 64, H: 56, rowA: 84, rowB: 196, context: 5, side: 700, height: 290};
+const SF_ICF_LEVELS = [0, 0.25, 0.5, 0.75, 1];
+const SF_ICF_STEPS = {"4": "шаг 1 из 4", "3": "шаг 2", "2": "шаг 3", "1": "шаг 4"};
+const sfIcfState = {step: "4"};
+
+function sfIcfRow(svg, g, levels, y, title, notes, key) {
+  const {x0, step, cell, H, side} = SF_ICF;
+  text(g, 20, y + H / 2 + 5, title, {class: "row-title"});
+  levels.forEach((sigma, k) => {
+    const x = x0 + k * step, current = k === levels.length - 1;
+    drawLatent(svg, g, [x, y, cell, H], {sigma, tone: "s1", key: `${key}-${k}-${sigma}`});
+    if (current) sketch(svg, g, roundedRect(x - 4, y - 4, cell + 8, H + 8, 6), {key: `${key}-focus`, tone: "s2", width: 2});
+    const hit = el("rect", {x, y, width: cell, height: H, class: "hit"}, g);
+    const tip = current ? `текущий кадр · уровень шума ${fmt(sigma, 2)}` : `кадр на ${levels.length - 1 - k} назад · уровень шума ${fmt(sigma, 2)}`;
+    hit.addEventListener("mousemove", ev => showTip(ev, tip));
+    hit.addEventListener("mouseleave", hideTip);
+  });
+  notes.forEach((line, i) => text(g, side, y + 18 + 20 * i, line, {class: i === 0 ? "note" : ""}));
+}
+
+function sfIcfLegend(svg, g) {
+  let x = 20;
+  [[0, "свой кадр"], [1, "шум"]].forEach(([sigma, label]) => {
+    drawLatent(svg, g, [x, 6, 14, 18], {sigma, tone: "s1", key: `sf-icf-legend-${sigma}`});
+    const node = text(g, x + 22, 21, label, {class: "tick"});
+    x += 22 + node.getComputedTextLength() + 26;
+  });
+  text(g, SF_ROLL.W - 20, 21, "оранжевая рамка — текущий кадр", {class: "tick", "text-anchor": "end"});
+}
+
+function drawSfIcf() {
+  const svg = document.getElementById("sf-icf");
+  svg.innerHTML = "";
+  const g = el("g", {}, svg), {x0, step, cell, rowA, rowB, context} = SF_ICF, j = Number(sfIcfState.step);
+  sfIcfLegend(svg, g);
+  for (let k = 0; k <= context; k++) {
+    const back = context - k;
+    text(g, x0 + k * step + cell / 2, rowA - 14, back ? `i − ${back}` : "i", {class: "tick", "text-anchor": "middle"});
+  }
+  const current = SF_ICF_LEVELS[j];
+  const selfForcing = Array.from({length: context}, () => 0).concat([current]);
+  const inContext = Array.from({length: context}, (_, k) => SF_ICF_LEVELS[Math.max(j - (context - k), 0)]).concat([current]);
+  sfIcfRow(svg, g, selfForcing, rowA, "Self Forcing", ["история всегда чистая:", "на первых шагах модель", "копирует из неё детали"], "sf-icf-sf");
+  sfIcfRow(svg, g, inContext, rowB, "In-Context Forcing", ["соседний кадр на шаг впереди,", "дальние кадры чище:", "детали приходят к концу"], "sf-icf-ic");
+  svg.setAttribute("viewBox", `0 0 ${SF_ROLL.W} ${SF_ICF.height}`);
+}
+
+function setupSfIcf() {
+  tabs("sf-icf-step", SF_ICF_STEPS, sfIcfState, "step", drawSfIcf);
+}

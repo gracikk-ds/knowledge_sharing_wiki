@@ -331,7 +331,6 @@ const IA_METHODS = [
   {name: "Scheduled Sampling", note: "3", main: ["a"], side: [], tip: "Учебный план постепенно заменяет историю из данных собственными выходами модели."},
   {name: "Resampling Forcing", note: "3", main: ["a"], side: [], tip: "История GT зашумляется и очищается текущей моделью без градиента; лосс — flow matching к чистому GT."},
   {name: "BAgger", note: "3", main: ["a"], side: [], tip: "DAgger по собственным прогонам с обычным лоссом Diffusion Forcing."},
-  {name: "SVI", note: "3", main: ["a"], side: [], tip: "Error-Recycling: ошибки модели из банка по уровням шума подмешиваются в опорные кадры при обучении."},
   {name: "DMD, DMD2", note: "dmd", main: ["l"], side: ["b"], tip: "Сжимает многошаговую диффузию в 1–4 шага ради скорости. Лосс на распределение не требует GT-цели, это и открывает Self Forcing; на истории из данных DMD двигает только b, и не обязательно вниз."},
   {name: "CausVid", note: "4", main: ["b", "l"], side: ["a"], tip: "Причинная маска и DMD в 4 шага: KV-cache и выдача чанками; история при обучении — как в Diffusion Forcing, поэтому a двигается лишь слабо."},
   {name: "Self Forcing", note: "4", main: ["a"], side: ["b", "l"], tip: "Свой прогон при обучении и лосс на весь ролик; 17 FPS и 0,69 с до первого чанка на H100."},
