@@ -1,0 +1,2493 @@
+\input{preamble}
+\pagestyle{plain}
+\providecommand{\vv}[1]{\symbfit{#1}}
+\begin{document}
+
+% с. 172
+\chapterheading{Глава VI}{Функции нескольких переменных}
+
+\bookparagraph{§ 1}{Основные понятия}
+
+\begin{theorybox}{1°. Понятие функции нескольких переменных. Обозначения функций}
+Переменная величина $z$ называется однозначной \textit{функцией} двух переменных $x$, $y$, если каждой совокупности их значений $(x,\,y)$ из данной области соответствует единственное определенное значение $z$. Переменные $x$, $y$ называются \textit{аргументами} или \textit{независимыми переменными}. Функциональная зависимость обозначается так:
+\[ z=f(x,\,y),\ \text{или}\ z=F(x,\,y)\ \text{и т. п.} \]
+Аналогично определяются функции трех и большего числа аргументов.
+\begin{center}
+\begin{tikzpicture}[>={Stealth[length=2mm]}, font=\small, line cap=round, x=0.85cm, y=0.85cm]
+  % screen = (y - 0.5 x, z - 0.5 x); surface z = 2.6 + 0.9 x - 0.3 (y-3)^2
+  \draw[->] (0,0) -- (0,6.4) node[left] {$Z$};
+  \draw[->] (0,0) -- (6.0,0) node[right] {$Y$};
+  \draw[->] (0,0) -- (-2.3,-2.3) node[below left] {$X$};
+  \node[above left] at (0,0) {$O$};
+  % patch x in [0.5,3.5], y in [1.5,4.5]
+  \draw[very thick] plot[domain=1.5:4.5, samples=25, smooth] ({\x-0.5*0.5},{2.6+0.4*0.5-0.3*(\x-3)^2});
+  \draw[very thick] plot[domain=1.5:4.5, samples=25, smooth] ({\x-0.5*3.5},{2.6+0.4*3.5-0.3*(\x-3)^2});
+  \draw[very thick] plot[domain=0.5:3.5, samples=10, smooth] ({1.5-0.5*\x},{2.6+0.4*\x-0.3*(1.5-3)^2});
+  \draw[very thick] plot[domain=0.5:3.5, samples=10, smooth] ({4.5-0.5*\x},{2.6+0.4*\x-0.3*(4.5-3)^2});
+  % point M over P(x,y): x=2, y=3, z=4.4, screen (2, 3.4)
+  \draw[dashed] (2,3.4) -- (2,-1);
+  \fill (2,3.4) circle (1.2pt);
+  \fill (2,-1) circle (1.2pt);
+  \node[above left] at (2,3.4) {$M$};
+  \node[right] at (2,1.1) {$z$};
+  \node[below] at (2,-1.05) {$P(x,y)$};
+  \node at (1.4,5.4) {$z=f(x,y)$};
+\end{tikzpicture}
+\par\small Рис. 63.
+\end{center}
+\end{theorybox}
+
+\begin{examplebox}
+Выразить объем конуса $V$ как функцию его образующей $x$ и радиуса основания $y$.
+
+\solution Из геометрии известно, что объем конуса равен
+\[ V=\frac13\pi y^2h, \]
+где $h$ --- высота конуса. Но $h=\sqrt{x^2-y^2}$. Следовательно,
+\[ V=\frac13\pi y^2\sqrt{x^2-y^2}. \]
+Это и есть искомая функциональная зависимость.
+\end{examplebox}
+
+Значение функции $z=f(x,\,y)$ в точке $P(a,\,b)$, т.\,е. при $x=a$ и $y=b$, обозначается $f(a,\,b)$ или $f(P)$. Геометрическим изображением функции $z=f(x,\,y)$ в прямоугольной системе координат $X$, $Y$, $Z$, вообще говоря, является некоторая поверхность (рис.~63).
+
+\begin{examplebox}
+Найти $f(2,\,-3)$ и $f\Bigl(1,\,\dfrac yx\Bigr)$, если
+\[ f(x,\,y)=\frac{x^2+y^2}{2xy}. \]
+
+\solution Подставляя $x=2$ и $y=-3$, находим:
+\[ f(2,\,-3)=\frac{2^2+(-3)^2}{2\cdot2\cdot(-3)}=-\frac{13}{12}. \]
+% с. 173
+Подставляя $x=1$ и заменяя $y$ на $\dfrac yx$, будем иметь:
+\[ f\Bigl(1,\,\frac yx\Bigr)=\frac{1+\Bigl(\dfrac yx\Bigr)^2}{2\cdot1\Bigl(\dfrac yx\Bigr)}=\frac{x^2+y^2}{2xy}, \]
+т.\,е. $f\Bigl(1,\,\dfrac yx\Bigr)=f(x,\,y)$.
+\end{examplebox}
+
+\begin{theorybox}{2°. Область существования функции}
+Под \textit{областью существования (определения)} функции $z=f(x,\,y)$ понимается совокупность точек $(x,\,y)$ плоскости $XOY$, в которых данная функция определена (т.\,е. принимает определенные действительные значения). В простейших случаях область существования функции представляет собой конечную или бесконечную часть координатной плоскости $XOY$, ограниченную одной или несколькими кривыми (\textit{граница области}).
+\begin{center}
+\begin{tikzpicture}[>={Stealth[length=2mm]}, font=\small, line cap=round, x=1cm, y=1cm]
+  \fill[pattern=north east lines] (0,0) circle (2);
+  \draw[very thick] (0,0) circle (2);
+  \draw[->] (-2.7,0) -- (2.9,0) node[below] {$X$};
+  \draw[->] (0,-2.7) -- (0,2.9) node[left] {$Y$};
+  \node[above left] at (0,0) {$O$};
+  \node[below left] at (-2,0) {$-2$};
+  \node[below right] at (2,0) {$2$};
+\end{tikzpicture}
+\qquad\qquad
+\begin{tikzpicture}[>={Stealth[length=2mm]}, font=\small, line cap=round, x=1cm, y=1cm]
+  \fill[pattern=north east lines] (0,0) rectangle (2,2.7);
+  \fill[pattern=north east lines] (-2,-2.7) rectangle (0,0);
+  \draw[very thick] (2,0) -- (2,2.7);
+  \draw[very thick] (-2,0) -- (-2,-2.7);
+  \draw[->] (-2.7,0) -- (2.9,0) node[below] {$X$};
+  \draw[->] (0,-3.1) -- (0,3.1) node[left] {$Y$};
+  \node[above left] at (0,0) {$O$};
+  \node[below left] at (-2,0) {$-2$};
+  \node[below right] at (2,0) {$2$};
+\end{tikzpicture}
+\par\small Рис. 64.\hspace{6cm}Рис. 65.
+\end{center}
+Аналогично для функции трех переменных $u=f(x,\,y,\,z)$ областью существования функции служит некоторое тело в пространстве $OXYZ$.
+\end{theorybox}
+
+\begin{examplebox}
+Найти область существования функции
+\[ z=\frac1{\sqrt{4-x^2-y^2}}. \]
+
+\solution Функция имеет действительные значения, если $4-x^2-y^2>0$ или $x^2+y^2<4$. Последнему неравенству удовлетворяют координаты точек, лежащих внутри окружности радиуса $2$ с центром в начале координат. Область существования функции есть внутренность этого круга (рис.~64).
+\end{examplebox}
+
+\begin{examplebox}
+Найти область существования функции
+\[ z=\arcsin\frac x2+\sqrt{xy}. \]
+
+\solution Первое слагаемое функции определено при $-1\le\dfrac x2\le1$ или $-2\le x\le2$. Второе слагаемое имеет действительные значения, если $xy\ge0$, т.\,е. в двух случаях: при $\begin{cases}x\ge0,\\ y\ge0\end{cases}$ или при $\begin{cases}x\le0,\\ y\le0\end{cases}$. Область существования всей функции изображена на рис.~65 и включает границы области.
+\end{examplebox}
+
+\begin{theorybox}{3°. Линии и поверхности уровня функции}
+\textit{Линией уровня} функции $z=f(x,\,y)$ называется такая линия $f(x,\,y)=C$ на плоскости $XOY$,
+% с. 174
+в точках которой функция принимает одно и то же значение $z=C$ (обычно проставляемое на чертеже в виде отметки).
+
+% в книге так: в $u=f(x,\,y;\,z)$ вместо запятой точка с запятой
+\textit{Поверхностью уровня} функции трех аргументов $u=f(x,\,y;\,z)$ называется такая поверхность $f(x,\,y,\,z)=C$, в точках которой функция принимает постоянное значение $u=C$.
+\end{theorybox}
+
+\begin{examplebox}
+Построить линии уровня функции $z=x^2y$.
+
+\solution Уравнение линий уровня имеет вид $x^2y=C$ или $y=\dfrac C{x^2}$. Полагая $C=0,\ \pm1,\ \pm2,\ \ldots$, получим семейство линий уровня (рис.~66).
+\begin{center}
+\begin{tikzpicture}[>={Stealth[length=2mm]}, font=\small, line cap=round, x=0.85cm, y=0.85cm]
+  \begin{scope}
+    \clip (-3.2,-3.2) rectangle (3.2,3.2);
+    \foreach \c in {1,2} {
+      \draw[thick] plot[domain=0.3:3.2, samples=60, smooth] (\x,{\c/(\x*\x)});
+      \draw[thick] plot[domain=-3.2:-0.3, samples=60, smooth] (\x,{\c/(\x*\x)});
+      \draw[thick] plot[domain=0.3:3.2, samples=60, smooth] (\x,{-\c/(\x*\x)});
+      \draw[thick] plot[domain=-3.2:-0.3, samples=60, smooth] (\x,{-\c/(\x*\x)});
+    }
+  \end{scope}
+  \draw[->] (-3.4,0) -- (3.6,0) node[below] {$X$};
+  \draw[->] (0,-3.4) -- (0,3.6) node[left] {$Y$};
+  \node[below left] at (0,0) {$O$};
+  \node[fill=white,inner sep=1pt] at (0.6,0.35) {\scriptsize$C{=}0$};
+  \node[fill=white,inner sep=1pt] at (1.50,0.44) {\scriptsize$C{=}1$};
+  \node[fill=white,inner sep=1pt] at (1.10,1.65) {\scriptsize$C{=}2$};
+  \node[fill=white,inner sep=1pt] at (1.50,-0.44) {\scriptsize$C{=}{-}1$};
+  \node[fill=white,inner sep=1pt] at (1.10,-1.65) {\scriptsize$C{=}{-}2$};
+  \node[fill=white,inner sep=1pt] at (-1.50,0.44) {\scriptsize$C{=}1$};
+  \node[fill=white,inner sep=1pt] at (-1.10,1.65) {\scriptsize$C{=}2$};
+  \node[fill=white,inner sep=1pt] at (-1.50,-0.44) {\scriptsize$C{=}{-}1$};
+  \node[fill=white,inner sep=1pt] at (-1.10,-1.65) {\scriptsize$C{=}{-}2$};
+\end{tikzpicture}
+\par\small Рис. 66.
+\end{center}
+\end{examplebox}
+
+\problemshead
+\begin{problemlist}
+\pr{1782} Выразить объем $V$ правильной четырехугольной пирамиды как функцию ее высоты $x$ и бокового ребра $y$.
+\pr{1783} Выразить площадь $S$ боковой поверхности правильной шестиугольной усеченной пирамиды как функцию сторон $x$ и $y$ оснований и высоты $z$.
+\pr{1784} Найти $f\Bigl(\dfrac12,\,3\Bigr)$, $f(1,\,-1)$, если
+\[ f(x,\,y)=xy+\frac xy. \]
+\pr{1785} Найти $f(y,\,x)$, $f(-x,\,-y)$, $f\Bigl(\dfrac1x,\,\dfrac1y\Bigr)$, $\dfrac1{f(x,\,y)}$, если $f(x,\,y)=\dfrac{x^2-y^2}{2xy}$.
+\pr{1786} Найти значения, принимаемые функцией
+\[ f(x,\,y)=1+x-y \]
+в точках параболы $y=x^2$, и построить график функции
+\[ F(x)=f(x,\,x^2). \]
+\pr{1787} Найти значение функции
+\[ z=\frac{x^4+2x^2y^2+y^4}{1-x^2-y^2} \]
+в точках окружности $x^2+y^2=R^2$.
+\pr{1788*} Определить $f(x)$, если
+\[ f\Bigl(\frac yx\Bigr)=\frac{\sqrt{x^2+y^2}}y\quad(xy>0). \]
+\pr{1789*} Найти $f(x,\,y)$, если
+\[ f(x+y,\,x-y)=xy+y^2. \]
+\pr{1790*} Пусть $z=\sqrt y+f(\sqrt x-1)$. Определить функции $f$ и $z$, если $z=x$ при $y=1$.
+\pr{1791**} Пусть $z=xf\Bigl(\dfrac yx\Bigr)$. Определить функции $f$ и $z$, если $z=\sqrt{1+y^2}$ при $x=1$.
+% с. 175
+\pr{1792} Найти и изобразить области существования следующих функций:
+
+а) $z=\sqrt{1-x^2-y^2}$;
+
+б) $z=1+\sqrt{-(x-y)^2}$;
+
+в) $z=\ln(x+y)$;
+
+г) $z=x+\arccos y$;
+
+д) $z=\sqrt{1-x^2}+\sqrt{1-y^2}$;
+
+е) $z=\arcsin\dfrac yx$;
+
+ж) $z=\sqrt{x^2-4}+\sqrt{4-y^2}$;
+
+з) $z=\sqrt{(x^2+y^2-a^2)(2a^2-x^2-y^2)}\ (a>0)$;
+
+и) $z=\sqrt{y\sin x}$;
+
+к) $z=\ln(x^2+y)$;
+
+л) $z=\arctg\dfrac{x-y}{1+x^2y^2}$;
+
+м) $z=\dfrac1{x^2+y^2}$;
+
+н) $z=\dfrac1{\sqrt{y-\sqrt x}}$;
+
+о) $z=\dfrac1{x-1}+\dfrac1y$;
+
+п) $z=\sqrt{\sin(x^2+y^2)}$.
+\pr{1793} Найти области существования следующих функций трех аргументов:
+
+а) $u=\sqrt x+\sqrt y+\sqrt z$;
+
+б) $u=\ln(xyz)$;
+
+в) $u=\arcsin x+\arcsin y+\arcsin z$;
+
+г) $u=\sqrt{1-x^2-y^2-z^2}$.
+\pr{1794} Построить линии уровня данных функций и выяснить характер изображаемых этими функциями поверхностей:
+
+а) $z=x+y$;
+
+б) $z=x^2+y^2$;
+
+в) $z=x^2-y^2$;
+
+г) $z=\sqrt{xy}$;
+
+д) $z=(1+x+y)^2$;
+
+е) $z=1-|x|-|y|$;
+
+ж) $z=\dfrac y{x^2}$;
+
+з) $z=\dfrac y{\sqrt x}$;
+
+и) $z=\dfrac{2x}{x^2+y^2}$.
+\pr{1795} Найти линии уровня следующих функций:
+
+а) $z=\ln(x^2+y)$;
+
+б) $z=\arcsin xy$;
+
+в) $z=f(\sqrt{x^2+y^2})$;
+
+г) $z=f(y-ax)$;
+
+д) $z=f\Bigl(\dfrac yx\Bigr)$.
+\pr{1796} Найти поверхности уровня функций трех независимых переменных:
+
+а) $u=x+y+z$,
+
+б) $u=x^2+y^2+z^2$,
+
+в) $u=x^2+y^2-z^2$.
+\end{problemlist}
+
+\bookparagraph{§ 2}{Непрерывность}
+
+\begin{theorybox}{1°. Предел функции}
+Число $A$ называется \textit{пределом функции} $z=f(x,\,y)$ при стремлении точки $P'(x,\,y)$ к точке $P(a,\,b)$, если для любого $\eps>0$ существует такое $\delta>0$, что при $0<\rho<\delta$, где $\rho=\sqrt{(x-a)^2+(y-b)^2}$ ---
+% с. 176
+расстояние между точками $P$ и $P'$, имеет место неравенство
+\[ |f(x,\,y)-A|<\eps. \]
+В этом случае пишут:
+\[ \lim_{\substack{x\to a\\ y\to b}}f(x,\,y)=A. \]
+\end{theorybox}
+
+\begin{theorybox}{2°. Непрерывность и точки разрыва}
+Функция $z=f(x,\,y)$ называется \textit{непрерывной в точке $P(a,\,b)$}, если
+\[ \lim_{\substack{x\to a\\ y\to b}}f(x,\,y)=f(a,\,b). \]
+Функция, непрерывная во всех точках некоторой области, называется \textit{непрерывной в этой области.}
+
+Нарушение условий непрерывности для функции $f(x,\,y)$ может происходить как в отдельных точках (\textit{изолированная точка разрыва}), так и в точках, образующих одну или несколько линий (\textit{линии разрыва}), а иногда и более сложные геометрические образы.
+\end{theorybox}
+
+\begin{examplebox}
+Найти точки разрыва функции
+\[ z=\frac{xy+1}{x^2-y}. \]
+
+\solution Функция потеряет смысл, если знаменатель обратится в нуль. Но $x^2-y=0$ или $y=x^2$ --- уравнение параболы. Следовательно, данная функция имеет линией разрыва параболу $y=x^2$.
+\end{examplebox}
+
+\problemshead
+\begin{problemlist}
+\pr{1797*} Найти следующие пределы функций:
+
+а) $\dd\lim_{\substack{x\to0\\ y\to0}}(x^2+y^2)\sin\dfrac1{xy}$;
+
+б) $\dd\lim_{\substack{x\to\infty\\ y\to\infty}}\dfrac{x+y}{x^2+y^2}$;
+
+в) $\dd\lim_{\substack{x\to0\\ y\to2}}\dfrac{\sin xy}x$;
+
+г) $\dd\lim_{\substack{x\to\infty\\ y\to k}}\Bigl(1+\dfrac yx\Bigr)^x$;
+
+д) $\dd\lim_{\substack{x\to0\\ y\to0}}\dfrac x{x+y}$;
+
+е) $\dd\lim_{\substack{x\to0\\ y\to0}}\dfrac{x^2-y^2}{x^2+y^2}$.
+\pr{1798} Исследовать на непрерывность функцию
+\[ f(x,\,y)=\begin{cases}\sqrt{1-x^2-y^2} & \text{при } x^2+y^2\le1,\\[2pt] 0 & \text{при } x^2+y^2>1.\end{cases} \]
+\pr{1799} Найти точки разрыва следующих функций:
+
+а) $z=\ln\sqrt{x^2+y^2}$;
+
+б) $z=\dfrac1{(x-y)^2}$;
+
+в) $z=\dfrac1{1-x^2-y^2}$;
+
+г) $z=\cos\dfrac1{xy}$.
+\pr{1800*} Показать, что функция
+\[ z=\begin{cases}\dfrac{2xy}{x^2+y^2} & \text{при } x^2+y^2\ne0,\\[6pt] 0 & \text{при } x=y=0\end{cases} \]
+непрерывна по каждой из переменных $x$ и $y$ в отдельности, но не является непрерывной в точке $(0,\,0)$ по совокупности этих переменных.
+\end{problemlist}
+
+% с. 177
+\bookparagraph{§ 3}{Частные производные}
+
+\begin{theorybox}{1°. Определение частных производных}
+Если $z=f(x,\,y)$, то, полагая, например, $y$ постоянной, получаем производную
+\[ \frac{\partial z}{\partial x}=\lim_{\Delta x\to0}\frac{f(x+\Delta x,\,y)-f(x,\,y)}{\Delta x}=f'_x(x,\,y), \]
+которая называется \textit{частной производной} функции $z$ по переменной $x$. Аналогично определяется и обозначается частная производная функции $z$ по переменной $y$. Очевидно, что для нахождения частных производных можно пользоваться обычными формулами дифференцирования.
+\end{theorybox}
+
+\begin{examplebox}
+Найти частные производные функции
+\[ z=\ln\tg\frac xy. \]
+
+\solution Рассматривая $y$ как постоянную величину, получим:
+% в книге между первыми двумя дробями нет знака умножения
+\[ \frac{\partial z}{\partial x}=\frac1{\tg\dfrac xy}\;\frac1{\cos^2\dfrac xy}\cdot\frac1y=\frac2{y\sin\dfrac{2x}y}. \]
+Аналогично, рассматривая $x$ как постоянную, будем иметь:
+\[ \frac{\partial z}{\partial y}=\frac1{\tg\dfrac xy}\cdot\frac1{\cos^2\dfrac xy}\Bigl(-\frac x{y^2}\Bigr)=-\frac{2x}{y^2\sin\dfrac{2x}y}. \]
+\end{examplebox}
+
+\begin{examplebox}
+Найти частные производные функции трех аргументов
+\[ u=x^3y^2z+2x-3y+z+5. \]
+
+\solution
+\begin{align*}
+\frac{\partial u}{\partial x}&=3x^2y^2z+2,\\
+\frac{\partial u}{\partial y}&=2x^3yz-3,\\
+\frac{\partial u}{\partial z}&=x^3y^2+1.
+\end{align*}
+\end{examplebox}
+
+\begin{theorybox}{2°. Теорема Эйлера}
+Функция $f(x,\,y)$ называется \textit{однородной} функцией измерения $n$, если для любого действительного множителя $k$ имеет место равенство
+\[ f(kx,\,ky)\equiv k^nf(x,\,y). \]
+Целая рациональная функция будет однородной, если все члены ее одного и того же измерения.
+
+Для однородной дифференцируемой функции измерения $n$ справедливо соотношение (\textit{теорема Эйлера}):
+\[ xf'_x(x,\,y)+yf'_y(x,\,y)=nf(x,\,y). \]
+\end{theorybox}
+
+% с. 178
+\problemshead
+\problemslead{Найти частные производные функций:}
+\begin{problemgrid}
+\gp{1801}{$z=x^3+y^3-3axy$.}
+\gp{1802}{$z=\dd\frac{x-y}{x+y}$.}
+\gp{1803}{$z=\dd\frac yx$.}
+\gp{1804}{$z=\sqrt{x^2-y^2}$.}
+\gp{1805}{$z=\dd\frac x{\sqrt{x^2+y^2}}$.}
+\gp{1806}{$z=\ln\bigl(x+\sqrt{x^2+y^2}\bigr)$.}
+\gp{1807}{$z=\arctg\dd\frac yx$.}
+\gp{1808}{$z=x^y$.}
+\gp{1809}{$z=e^{\sin\frac yx}$.}
+\gp{1810}{$z=\arcsin\sqrt{\dd\frac{x^2-y^2}{x^2+y^2}}$.}
+\gp{1811}{$z=\ln\sin\dd\frac{x+a}{\sqrt y}$.}
+\gp{1812}{$u=(xy)^z$.}
+\gp{1813}{$u=z^{xy}$.}
+\end{problemgrid}
+\begin{problemlist}
+\pr{1814} Найти $f'_x(2;\,1)$ и $f'_y(2;\,1)$, если $f(x,\,y)=\sqrt{xy+\dfrac xy}$.
+\pr{1815} Найти $f'_x(1;\,2;\,0)$, $f'_y(1;\,2;\,0)$, $f'_z(1;\,2;\,0)$, если
+\[ f(x,\,y,\,z)=\ln(xy+z). \]
+\end{problemlist}
+\problemslead{Проверить теорему Эйлера об однородных функциях (№№ 1816--1819):}
+\begin{problemgrid}
+\gp{1816}{$f(x,\,y)=Ax^2+2Bxy+Cy^2$.}
+\gp{1817}{$z=\dd\frac x{x^2+y^2}$.}
+\gp{1818}{$f(x,\,y)=\dd\frac{x+y}{\sqrt[3]{x^2+y^2}}$.}
+\gp{1819}{$f(x,\,y)=\ln\dd\frac yx$.}
+\end{problemgrid}
+\begin{problemlist}
+\pr{1820} Найти $\dfrac{\partial}{\partial x}\Bigl(\dfrac1r\Bigr)$, где $r=\sqrt{x^2+y^2+z^2}$.
+\pr{1821} Вычислить $\begin{vmatrix}\dfrac{\partial x}{\partial r} & \dfrac{\partial x}{\partial\varphi}\\[6pt] \dfrac{\partial y}{\partial r} & \dfrac{\partial y}{\partial\varphi}\end{vmatrix}$, если $x=r\cos\varphi$ и $y=r\sin\varphi$.
+\pr{1822} Показать, что $x\dfrac{\partial z}{\partial x}+y\dfrac{\partial z}{\partial y}=2$, если
+\[ z=\ln(x^2+xy+y^2). \]
+\pr{1823} Показать, что $x\dfrac{\partial z}{\partial x}+y\dfrac{\partial z}{\partial y}=xy+z$, если
+\[ z=xy+xe^{\frac yx}. \]
+\pr{1824} Показать, что $\dfrac{\partial u}{\partial x}+\dfrac{\partial u}{\partial y}+\dfrac{\partial u}{\partial z}=0$, если
+\[ u=(x-y)(y-z)(z-x). \]
+\pr{1825} Показать, что $\dfrac{\partial u}{\partial x}+\dfrac{\partial u}{\partial y}+\dfrac{\partial u}{\partial z}=1$, если
+\[ u=x+\frac{x-y}{y-z}. \]
+% с. 179
+\pr{1826} Найти $z=z(x,\,y)$, если
+\[ \frac{\partial z}{\partial y}=\frac x{x^2+y^2}. \]
+\pr{1827} Найти $z=z(x,\,y)$, зная, что
+\[ \frac{\partial z}{\partial x}=\frac{x^2+y^2}x\quad\text{и}\quad z(x,\,y)=\sin y\quad\text{при}\quad x=1. \]
+\pr{1828} Через точку $M(1;\,2;\,6)$ поверхности $z=2x^2+y^2$ проведены плоскости, параллельные координатным плоскостям $XOZ$ и $YOZ$. Определить, какие углы образуют с осями координат касательные к получившимся сечениям, проведенные в их общей точке $M$.
+\pr{1829} Площадь трапеции с основаниями $a$, $b$ и высотой $h$ равна $S=\dfrac12(a+b)h$. Найти $\dfrac{\partial S}{\partial a}$, $\dfrac{\partial S}{\partial b}$, $\dfrac{\partial S}{\partial h}$ и, пользуясь чертежом, выяснить их геометрический смысл.
+\pr{1830*} Показать, что функция
+\[ f(x,\,y)=\begin{cases}\dfrac{2xy}{x^2+y^2}, & \text{если } x^2+y^2\ne0,\\[6pt] 0, & \text{если } x=y=0,\end{cases} \]
+имеет частные производные $f'_x(x,\,y)$ и $f'_y(x,\,y)$ в точке $(0;\,0)$, хотя и разрывна в этой точке. Построить геометрический образ этой функции вблизи точки $(0;\,0)$.
+\end{problemlist}
+
+\bookparagraph{§ 4}{Полный дифференциал функции}
+
+\begin{theorybox}{1°. Полное приращение функции}
+\textit{Полным приращением} функции $z=f(x,\,y)$ называется разность
+\[ \Delta z=\Delta f(x,\,y)=f(x+\Delta x,\,y+\Delta y)-f(x,\,y). \]
+\end{theorybox}
+
+\begin{theorybox}{2°. Полный дифференциал функции}
+\textit{Полным дифференциалом} функции $z=f(x,\,y)$ называется главная часть полного приращения $\Delta z$, линейная относительно приращений аргументов $\Delta x$ и $\Delta y$.
+
+Разность между полным приращением и полным дифференциалом функции есть бесконечно малая высшего порядка по сравнению с $\rho=\sqrt{\Delta x^2+\Delta y^2}$.
+
+Функция заведомо имеет полный дифференциал в случае непрерывности ее частных производных. Если функция имеет полный дифференциал, то она называется \textit{дифференцируемой}. Дифференциалы независимых переменных, по определению, совпадают с их приращениями, т.\,е. $dx=\Delta x$ и $dy=\Delta y$. Полный дифференциал функции $z=f(x,\,y)$ вычисляется по формуле
+\[ dz=\frac{\partial z}{\partial x}\,dx+\frac{\partial z}{\partial y}\,dy. \]
+Аналогично, полный дифференциал функции трех аргументов $u=f(x,\,y,\,z)$ вычисляется по формуле
+\[ du=\frac{\partial u}{\partial x}\,dx+\frac{\partial u}{\partial y}\,dy+\frac{\partial u}{\partial z}\,dz. \]
+\end{theorybox}
+
+\begin{examplebox}
+Для функции
+\[ f(x,\,y)=x^2+xy-y^2 \]
+найти полное приращение и полный дифференциал.
+
+% с. 180
+\solution
+\begin{align*}
+f(x+\Delta x,\,y+\Delta y)&=(x+\Delta x)^2+(x+\Delta x)(y+\Delta y)-(y+\Delta y)^2;\\
+\Delta f(x,\,y)&=\bigl[(x+\Delta x)^2+(x+\Delta x)(y+\Delta y)-(y+\Delta y)^2\bigr]-(x^2+xy-y^2)=\\
+&=2x\cdot\Delta x+\Delta x^2+x\cdot\Delta y+y\cdot\Delta x+\Delta x\cdot\Delta y-2y\cdot\Delta y-\Delta y^2=\\
+&=\bigl[(2x+y)\,\Delta x+(x-2y)\,\Delta y\bigr]+(\Delta x^2+\Delta x\cdot\Delta y-\Delta y^2).
+\end{align*}
+Здесь выражение $df=(2x+y)\,\Delta x+(x-2y)\,\Delta y$ есть полный дифференциал функции, а $(\Delta x^2+\Delta x\cdot\Delta y-\Delta y^2)$ есть бесконечно малая высшего порядка по сравнению с бесконечно малой $\rho=\sqrt{\Delta x^2+\Delta y^2}$.
+\end{examplebox}
+
+\begin{examplebox}
+Найти полный дифференциал функции
+\[ z=\sqrt{x^2+y^2}. \]
+
+\solution
+\[ \frac{\partial z}{\partial x}=\frac x{\sqrt{x^2+y^2}};\quad\frac{\partial z}{\partial y}=\frac y{\sqrt{x^2+y^2}}. \]
+\[ dz=\frac x{\sqrt{x^2+y^2}}\,dx+\frac y{\sqrt{x^2+y^2}}\,dy=\frac{x\,dx+y\,dy}{\sqrt{x^2+y^2}}. \]
+\end{examplebox}
+
+\begin{theorybox}{3°. Применение полного дифференциала функции к приближенным вычислениям}
+При достаточно малых $|\Delta x|$ и $|\Delta y|$, а значит, при достаточно малом $\rho=\sqrt{\Delta x^2+\Delta y^2}$ для дифференцируемой функции $z=f(x,\,y)$ имеет место приближенное равенство $\Delta z\approx dz$ или
+\[ \Delta z\approx\frac{\partial z}{\partial x}\,\Delta x+\frac{\partial z}{\partial y}\,\Delta y. \]
+\end{theorybox}
+
+\begin{examplebox}
+Высота конуса $H=30$ \textit{см}, радиус основания $R=10$ \textit{см}. Как изменится объем конуса, если увеличить $H$ на 3 \textit{мм} и уменьшить $R$ на 1 \textit{мм}?
+
+\solution Объем конуса равен $V=\dfrac13\pi R^2H$. Изменение объема заменим приближенно дифференциалом
+\begin{align*}
+\Delta V\approx dV&=\frac13\pi\,(2RH\,dR+R^2\,dH)=\\
+&=\frac13\pi\,(-2\cdot10\cdot30\cdot0{,}1+100\cdot0{,}3)=-10\pi\approx-31{,}4\ \text{\textit{см}}^3.
+\end{align*}
+\end{examplebox}
+
+\begin{examplebox}
+Вычислить приближенно $1{,}02^{3{,}01}$.
+
+\solution Рассмотрим функцию $z=x^y$. Искомое число можно считать наращенным значением этой функции при $x=1$, $y=3$, $\Delta x=0{,}02$, $\Delta y=0{,}01$. Первоначальное значение функции $z=1^3=1$,
+\[ \Delta z\approx dz=yx^{y-1}\,\Delta x+x^y\ln x\,\Delta y=3\cdot1\cdot0{,}02+1\cdot\ln1\cdot0{,}01=0{,}06. \]
+Следовательно, $1{,}02^{3{,}01}\approx1+0{,}06=1{,}06$.
+\end{examplebox}
+
+\problemshead
+\begin{problemlist}
+\pr{1831} Для функции $f(x,\,y)=x^2y$ найти полное приращение и полный дифференциал в точке $(1;\,2)$; сравнить их, если:
+
+а) $\Delta x=1$, $\Delta y=2$; б) $\Delta x=0{,}1$, $\Delta y=0{,}2$.
+\pr{1832} Показать, что для функций $u$ и $v$ нескольких (например, двух) переменных справедливы обычные правила дифференцирования:
+
+а) $d(u+v)=du+dv$; б) $d(uv)=v\,du+u\,dv$;
+
+в) $d\Bigl(\dfrac uv\Bigr)=\dfrac{v\,du-u\,dv}{v^2}$.
+\end{problemlist}
+% с. 181
+\problemslead{Найти полные дифференциалы следующих функций:}
+\begin{problemgrid}
+\gp{1833}{$z=x^3+y^3-3xy$.}
+\gp{1834}{$z=x^2y^3$.}
+\gp{1835}{$z=\dd\frac{x^2-y^2}{x^2+y^2}$.}
+\gp{1836}{$z=\sin^2x+\cos^2y$.}
+\gp{1837}{$z=yx^y$.}
+\gp{1838}{$z=\ln(x^2+y^2)$.}
+\gp{1839}{$f(x,\,y)=\ln\Bigl(1+\dd\frac xy\Bigr)$.}
+\gp{1840}{$z=\arctg\dd\frac yx+\arctg\dd\frac xy$.}
+\gp{1841}{$z=\ln\tg\dd\frac yx$.}
+\gp{1842}{Найти $df(1;\,1)$, если $f(x,\,y)=\dd\frac x{y^2}$.}
+\gp{1843}{$u=xyz$.}
+\gp{1844}{$u=\sqrt{x^2+y^2+z^2}$.}
+\gp{1845}{$u=\Bigl(xy+\dd\frac xy\Bigr)^z$.}
+\gp{1846}{$u=\arctg\dd\frac{xy}{z^2}$.}
+\gp{1847}{Найти $df(3;\,4;\,5)$, если $f(x,\,y,\,z)=\dd\frac z{\sqrt{x^2+y^2}}$.}
+\end{problemgrid}
+\begin{problemlist}
+\pr{1848} Одна сторона прямоугольника $a=10$ \textit{см}, а другая $b=24$ \textit{см}. Как изменится диагональ $l$ прямоугольника, если сторону $a$ удлинить на 4 \textit{мм}, а сторону $b$ укоротить на 1 \textit{мм}? Найти приближенную величину изменения и сравнить с точной.
+\pr{1849} Закрытый ящик, имеющий наружные размеры 10 \textit{см}, 8 \textit{см} и 6 \textit{см}, сделан из фанеры толщиной в 2 \textit{мм}. Определить приближенно объем затраченного на ящик материала.
+\pr{1850*} Центральный угол кругового сектора, равный $80^\circ$, желают уменьшить на $1^\circ$. На сколько надо удлинить радиус сектора, чтобы площадь его осталась без изменения, если первоначальная длина радиуса равна 20 \textit{см}?
+\pr{1851} Вычислить приближенно:
+
+а) $(1{,}02)^3\cdot(0{,}97)^2$; б) $\sqrt{(4{,}05)^2+(2{,}93)^2}$;
+
+в) $\sin32^\circ\cdot\cos59^\circ$ (при переводе градусов в радианы и при вычислении $\sin60^\circ$ брать три значащие цифры; последний знак округлить).
+\pr{1852} Показать, что относительная ошибка произведения приближенно равна сумме относительных ошибок сомножителей.
+\pr{1853} При измерении на местности треугольника $ABC$ получены следующие данные: сторона $a=100$ \textit{м}${}\pm2$ \textit{м}, сторона $b=200$ \textit{м}${}\pm3$ \textit{м}, угол $C=60^\circ\pm1^\circ$. С какой степенью точности может быть вычислена сторона $c$?
+\pr{1854} Период $T$ колебания маятника вычисляется по формуле
+\[ T=2\pi\sqrt{\frac lg}, \]
+где $l$ --- длина маятника и $g$ --- ускорение силы тяжести. Найти погрешность в определении $T$, получаемую в результате небольших ошибок $\Delta l=\alpha$ и $\Delta g=\beta$ при измерении $l$ и $g$.
+% с. 182
+\pr{1855} Расстояние между точками $P_0(x_0,\,y_0)$ и $P(x,\,y)$ равно $\rho$, а угол, образованный вектором $\overrightarrow{P_0P}$ с осью $OX$, равен $\alpha$. На сколько изменится угол $\alpha$, если точка $P$, при неизменной точке $P_0$, займет положение $P_1(x+dx,\,y+dy)$?
+\end{problemlist}
+
+% с. 182
+\bookparagraph{§ 5}{Дифференцирование сложных функций}
+
+\begin{theorybox}{1°. Случай одной независимой переменной}
+Если $z=f(x,\,y)$ есть дифференцируемая функция аргументов $x$ и $y$, которые в свою очередь являются дифференцируемыми функциями независимой переменной $t$:
+\[ x=\varphi(t),\quad y=\psi(t), \]
+то производная сложной функции $z=f\,[\varphi(t),\,\psi(t)]$ может быть вычислена по формуле
+\[ \frac{dz}{dt}=\frac{\partial z}{\partial x}\,\frac{dx}{dt}+\frac{\partial z}{\partial y}\,\frac{dy}{dt}. \tag{1} \]
+В частности, если $t$ совпадает с одним из аргументов, например $x$, то «полная» производная функции $z$ по $x$ будет:
+\[ \frac{dz}{dx}=\frac{\partial z}{\partial x}+\frac{\partial z}{\partial y}\,\frac{dy}{dx}. \tag{2} \]
+\end{theorybox}
+
+\begin{examplebox}
+Найти $\dfrac{dz}{dt}$, если
+\[ z=e^{3x+2y},\quad \text{где}\quad x=\cos t,\quad y=t^2. \]
+\solution По формуле (1) имеем:
+\begin{align*}
+\frac{dz}{dt}&=e^{3x+2y}\cdot3\,(-\sin t)+e^{3x+2y}\cdot2\cdot2t=\\
+&=e^{3x+2y}\,(4t-3\sin t)=e^{3\cos t+2t^2}(4t-3\sin t).
+\end{align*}
+\end{examplebox}
+
+\begin{examplebox}
+Найти частную производную $\dfrac{\partial z}{\partial x}$ и полную производную $\dfrac{dz}{dx}$, если
+\[ z=e^{xy},\quad \text{где}\quad y=\varphi(x). \]
+\solution $\dfrac{\partial z}{\partial x}=ye^{xy}$. На основании формулы (2) получаем
+\[ \frac{dz}{dx}=ye^{xy}+xe^{xy}\,\varphi'(x). \]
+\end{examplebox}
+
+\begin{theorybox}{2°. Случай нескольких независимых переменных}
+Если $z$ есть сложная функция нескольких независимых переменных, например $z=f(x,\,y)$, где $x=\varphi(u,\,v)$, $y=\psi(u,\,v)$ ($u$ и $v$ --- независимые переменные; $f$, $\varphi$, $\psi$ --- дифференцируемые функции), то частные производные $z$ по $u$ и $v$ выражаются так:
+\[ \frac{\partial z}{\partial u}=\frac{\partial z}{\partial x}\,\frac{\partial x}{\partial u}+\frac{\partial z}{\partial y}\,\frac{\partial y}{\partial u} \tag{3} \]
+и
+\[ \frac{\partial z}{\partial v}=\frac{\partial z}{\partial x}\,\frac{\partial x}{\partial v}+\frac{\partial z}{\partial y}\,\frac{\partial y}{\partial v}. \tag{4} \]
+% с. 183
+Во всех рассмотренных случаях справедлива формула
+\[ dz=\frac{\partial z}{\partial x}\,dx+\frac{\partial z}{\partial y}\,dy \]
+\textit{(свойство инвариантности полного дифференциала).}
+\end{theorybox}
+
+\begin{examplebox}
+Найти $\dfrac{\partial z}{\partial u}$ и $\dfrac{\partial z}{\partial v}$, если
+\[ z=f(x,\,y),\quad \text{где}\quad x=uv,\quad y=\frac{u}{v}. \]
+\solution Применяя формулы (3) и (4), получим:
+\[ \frac{\partial z}{\partial u}=f_x'(x,\,y)\cdot v+f_y'(x,\,y)\,\frac1v \]
+и
+\[ \frac{\partial z}{\partial v}=f_x'(x,\,y)\,u-f_y'(x,\,y)\,\frac{u}{v^2}. \]
+\end{examplebox}
+
+\begin{examplebox}
+Показать, что функция $z=\varphi(x^2+y^2)$ удовлетворяет уравнению $y\dfrac{\partial z}{\partial x}-x\dfrac{\partial z}{\partial y}=0$.
+\solution Функция $\varphi$ зависит от $x$ и $y$ через промежуточный аргумент $x^2+y^2=t$, поэтому
+\[ \frac{\partial z}{\partial x}=\frac{dz}{dt}\,\frac{\partial t}{\partial x}=\varphi'(x^2+y^2)\,2x \]
+и
+\[ \frac{\partial z}{\partial y}=\frac{dz}{dt}\,\frac{\partial t}{\partial y}=\varphi'(x^2+y^2)\,2y. \]
+Подставив частные производные в левую часть уравнения, будем иметь:
+\begin{align*}
+y\frac{\partial z}{\partial x}-x\frac{\partial z}{\partial y}&=y\varphi'(x^2+y^2)\,2x-x\varphi'(x^2+y^2)\,2y=\\
+&=2xy\,\varphi'(x^2+y^2)-2xy\,\varphi'(x^2+y^2)\equiv0,
+\end{align*}
+т.~е. функция $z$ удовлетворяет данному уравнению.
+\end{examplebox}
+
+\begin{problemlist}
+\pr{1856} Найти $\dfrac{dz}{dt}$, если
+\[ z=\frac{x}{y},\quad \text{где}\quad x=e^t,\quad y=\ln t. \]
+\pr{1857} Найти $\dfrac{du}{dt}$, если
+\[ u=\ln\sin\frac{x}{\sqrt{y}},\quad \text{где}\quad x=3t^2,\quad y=\sqrt{t^2+1}. \]
+\pr{1858} Найти $\dfrac{du}{dt}$, если
+\[ u=xyz,\quad \text{где}\quad x=t^2+1,\quad y=\ln t,\quad z=\tg t. \]
+\pr{1859} Найти $\dfrac{du}{dt}$, если
+\[ u=\frac{z}{\sqrt{x^2+y^2}},\quad \text{где}\quad x=R\cos t,\quad y=R\sin t,\quad z=H. \]
+\pr{1860} Найти $\dfrac{dz}{dx}$, если
+\[ z=u^v,\quad \text{где}\quad u=\sin x,\quad v=\cos x. \]
+% с. 184
+\pr{1861} Найти $\dfrac{\partial z}{\partial x}$ и $\dfrac{dz}{dx}$, если
+\[ z=\arctg\frac{y}{x}\quad\text{и}\quad y=x^2. \]
+\pr{1862} Найти $\dfrac{\partial z}{\partial x}$ и $\dfrac{dz}{dx}$, если
+\[ z=x^y,\quad \text{где}\quad y=\varphi(x). \]
+\pr{1863} Найти $\dfrac{\partial z}{\partial x}$ и $\dfrac{\partial z}{\partial y}$, если
+\[ z=f(u,\,v),\quad \text{где}\quad u=x^2-y^2,\quad v=e^{xy}. \]
+\pr{1864} Найти $\dfrac{\partial z}{\partial u}$ и $\dfrac{\partial z}{\partial v}$, если
+\[ z=\arctg\frac{x}{y},\quad \text{где}\quad x=u\sin v,\quad y=u\cos v. \]
+\pr{1865} Найти $\dfrac{\partial z}{\partial x}$ и $\dfrac{\partial z}{\partial y}$, если
+\[ z=f(u),\quad \text{где}\quad u=xy+\frac{y}{x}. \]
+\pr{1866} Показать, что если
+\begin{gather*}
+u=\Phi(x^2+y^2+z^2),\quad \text{где}\quad x=R\cos\varphi\cos\psi,\\
+y=R\cos\varphi\sin\psi,\quad z=R\sin\varphi,
+\end{gather*}
+то
+\[ \frac{\partial u}{\partial\varphi}=0\quad\text{и}\quad\frac{\partial u}{\partial\psi}=0. \]
+\pr{1867} Найти $\dfrac{du}{dx}$, если
+\[ u=f(x,\,y,\,z),\quad \text{где}\quad y=\varphi(x),\quad z=\psi(x,\,y). \]
+\pr{1868} Показать, что если
+\[ z=f(x+ay), \]
+где $f$ --- дифференцируемая функция, то
+\[ \frac{\partial z}{\partial y}=a\,\frac{\partial z}{\partial x}. \]
+\pr{1869} Показать, что функция
+\[ w=f(u,\,v), \]
+где $u=x+at$, $v=y+bt$, удовлетворяет уравнению
+\[ \frac{\partial w}{\partial t}=a\,\frac{\partial w}{\partial x}+b\,\frac{\partial w}{\partial y}. \]
+% с. 185
+\pr{1870} Показать, что функция
+\[ z=y\varphi(x^2-y^2) \]
+удовлетворяет уравнению
+\[ \frac1x\frac{\partial z}{\partial x}+\frac1y\frac{\partial z}{\partial y}=\frac{z}{y^2}. \]
+\pr{1871} Показать, что функция
+\[ z=xy+x\varphi\left(\frac{y}{x}\right) \]
+удовлетворяет уравнению
+\[ x\frac{\partial z}{\partial x}+y\frac{\partial z}{\partial y}=xy+z. \]
+\pr{1872} Показать, что функция
+\[ z=e^y\varphi\left(ye^{\frac{x^2}{2y^2}}\right) \]
+удовлетворяет уравнению
+\[ (x^2-y^2)\frac{\partial z}{\partial x}+xy\frac{\partial z}{\partial y}=xyz. \]
+\pr{1873} Сторона прямоугольника $x=20$ \textit{м} возрастает со скоростью 5 \textit{м/сек}, другая сторона $y=30$ \textit{м} убывает со скоростью 4 \textit{м/сек}. С какой скоростью изменяются периметр и площадь прямоугольника?
+\pr{1874} Уравнения движения материальной точки
+\[ x=t,\quad y=t^2,\quad z=t^3. \]
+С какой скоростью возрастает расстояние этой точки от начала координат?
+\pr{1875} Два парохода, вышедшие одновременно из пункта $A$, движутся один на север, другой на северо-восток. Скорости движения пароходов: 20 \textit{км/час} и 40 \textit{км/час}. С какой скоростью возрастает расстояние между ними?
+\end{problemlist}
+
+\bookparagraph{§ 6}{Производная в данном направлении и градиент функции}
+
+\begin{theorybox}{1°. Производная функции в данном направлении}
+\textit{Производной} функции $z=f(x,\,y)$ \textit{в данном направлении} $\mathbf{l}=\overrightarrow{PP_1}$ называется
+\[ \frac{\partial z}{\partial l}=\lim_{P_1P\to0}\frac{f(P_1)-f(P)}{P_1P}, \]
+где $f(P)$ и $f(P_1)$ --- значения функции в точках $P$ и $P_1$. Если функция $z$ дифференцируема, то справедлива формула
+\[ \frac{\partial z}{\partial l}=\frac{\partial z}{\partial x}\cos\alpha+\frac{\partial z}{\partial y}\sin\alpha, \tag{1} \]
+где $\alpha$ --- угол, образованный вектором $\mathbf{l}$ с осью $OX$ (рис.~67).
+% с. 186
+
+Аналогично определяется производная в данном направлении $\mathbf{l}$ для функции трех аргументов $u=f(x,\,y,\,z)$. В этом случае
+\[ \frac{\partial u}{\partial l}=\frac{\partial u}{\partial x}\cos\alpha+\frac{\partial u}{\partial y}\cos\beta+\frac{\partial u}{\partial z}\cos\gamma, \tag{2} \]
+где $\alpha$, $\beta$, $\gamma$ --- углы между направлением $\mathbf{l}$ и соответствующими координатными осями. Производная в данном направлении характеризует скорость изменения функции в этом направлении.
+\end{theorybox}
+
+\begin{examplebox}
+Найти производную функции $z=2x^2-3y^2$ в точке $P(1;\,0)$ в направлении, составляющем с осью $OX$ угол в $120^\circ$.
+\begin{center}
+\begin{tikzpicture}[>={Stealth[length=2mm]}, font=\small, line cap=round, x=0.85cm, y=0.85cm]
+  \draw[->] (-0.4,0) -- (6.2,0) node[below] {$X$};
+  \draw[->] (0,-0.4) -- (0,4.2) node[left] {$Y$};
+  \node[below left] at (0,0) {$O$};
+  \coordinate (P) at (1.6,1.5);
+  \coordinate (P1) at (4.371,3.1);
+  \draw[dashed] (P) -- ++(3.4,0);
+  \draw[->, very thick] (P) -- (P1);
+  \fill (P) circle (1.5pt);
+  \draw (P1) circle (1.5pt);
+  \node[below left] at (P) {$P(x;y)$};
+  \node[above right] at (P1) {$P_1(x_1,y_1)$};
+  \node[above left] at (2.99,2.3) {$\mathbf{l}$};
+  \draw (P)++(1.0,0) arc (0:30:1.0);
+  \node at (3.05,1.8) {$\alpha$};
+\end{tikzpicture}
+\par\small Рис. 67.
+\end{center}
+\solution Найдем частные производные данной функции и их значения в точке $P$:
+\[ \frac{\partial z}{\partial x}=4x;\quad \left(\frac{\partial z}{\partial x}\right)_P=4;\qquad \frac{\partial z}{\partial y}=-6y;\quad \left(\frac{\partial z}{\partial y}\right)_P=0. \]
+Здесь
+\[ \cos\alpha=\cos120^\circ=-\frac12,\qquad \sin\alpha=\sin120^\circ=\frac{\sqrt3}{2}. \]
+Применяя формулу (1), получим:
+\[ \frac{\partial z}{\partial l}=4\left(-\frac12\right)+0\cdot\frac{\sqrt3}{2}=-2. \]
+Знак минус показывает, что функция в данной точке и в данном направлении убывает.
+\end{examplebox}
+
+\begin{theorybox}{2°. Градиент функции}
+\textit{Градиентом} функции $z=f(x,\,y)$ называется вектор, проекциями которого на координатные оси являются соответствующие частные производные данной функции:
+\[ \operatorname{grad}z=\frac{\partial z}{\partial x}\,\mathbf{i}+\frac{\partial z}{\partial y}\,\mathbf{j}. \tag{3} \]
+Производная данной функции в направлении $\mathbf{l}$ связана с градиентом функции следующей формулой:
+\[ \frac{\partial z}{\partial l}=\operatorname{пр}_{\mathbf{l}}\operatorname{grad}z, \]
+т.~е. производная в данном направлении равна проекции градиента функции на направление дифференцирования.
+
+Градиент функции в каждой точке направлен по нормали к соответствующей линии уровня функции. Направление градиента функции в данной точке есть направление наибольшей скорости возрастания функции в этой точке, т.~е. при $\mathbf{l}=\operatorname{grad}z$ производная $\dfrac{\partial z}{\partial l}$ принимает наибольшее значение, равное
+\[ \sqrt{\left(\frac{\partial z}{\partial x}\right)^2+\left(\frac{\partial z}{\partial y}\right)^2}. \]
+% с. 187
+Аналогично определяется градиент функции трех переменных $u=f(x,\,y,\,z)$:
+\[ \operatorname{grad}u=\frac{\partial u}{\partial x}\,\mathbf{i}+\frac{\partial u}{\partial y}\,\mathbf{j}+\frac{\partial u}{\partial z}\,\mathbf{k}. \tag{4} \]
+Градиент функции трех переменных в каждой точке направлен по нормали к поверхности уровня, проходящей через эту точку.
+\end{theorybox}
+
+\begin{examplebox}
+Найти и построить градиент функции $z=x^2y$ в точке $P(1;\,1)$.
+\solution Вычислим частные производные и их значения в точке $P$.
+\[ \frac{\partial z}{\partial x}=2xy;\quad \left(\frac{\partial z}{\partial x}\right)_P=2;\qquad \frac{\partial z}{\partial y}=x^2;\quad \left(\frac{\partial z}{\partial y}\right)_P=1. \]
+Следовательно, $\operatorname{grad}z=2\mathbf{i}+\mathbf{j}$ (рис.~68).
+\begin{center}
+\begin{tikzpicture}[>={Stealth[length=2mm]}, font=\small, line cap=round, x=0.85cm, y=0.85cm]
+  \draw[->] (-0.4,0) -- (4.4,0) node[below] {$X$};
+  \draw[->] (0,-0.4) -- (0,3.2) node[left] {$Y$};
+  \node[below left] at (0,0) {$O$};
+  \foreach \t in {1,2,3} { \draw (\t,0.08) -- (\t,-0.08) node[below] {$\t$}; }
+  \foreach \t in {1,2} { \draw (0.08,\t) -- (-0.08,\t) node[left] {$\t$}; }
+  \draw[dashed] (0,1) -- (3,1);
+  \draw[dashed] (0,2) -- (3,2);
+  \draw[dashed] (1,0) -- (1,2);
+  \draw[dashed] (3,0) -- (3,2);
+  \draw[->, very thick] (1,1) -- (3,2);
+  \fill (1,1) circle (1.5pt);
+  \node[below right] at (1,1) {$P$};
+\end{tikzpicture}
+\par\small Рис. 68.
+\end{center}
+\end{examplebox}
+
+\begin{problemlist}
+\pr{1876} Найти производную функции $z=x^2-xy-2y^2$ в точке $P(1;\,2)$ в направлении, составляющем с осью $OX$ угол в $60^\circ$.
+\pr{1877} Найти производную функции $z=x^3-2x^2y+xy^2+1$ в точке $M(1;\,2)$ в направлении, идущем от этой точки к точке $N(4;\,6)$.
+\pr{1878} Найти производную функции $z=\ln\sqrt{x^2+y^2}$ в точке $P(1;\,1)$ в направлении биссектрисы первого координатного угла.
+\pr{1879} Найти производную функции $u=x^2-3yz+5$ в точке $M(1;\,2;\,-1)$ в направлении, составляющем одинаковые углы со всеми координатными осями. % с. 187: в скане «M(1;. 2; —1)» — точка после «1;» это типографская крапинка (на 600 dpi — пятнышко, не знак); читаем M(1; 2; −1)
+\pr{1880} Найти производную функции $u=xy+yz+zx$ в точке $M(2;\,1;\,3)$ в направлении, идущем от этой точки к точке $N(5;\,5;\,15)$.
+\pr{1881} Найти производную функции $u=\ln(e^x+e^y+e^z)$ в начале координат в направлении, образующем с осями координат $OX$, $OY$, $OZ$ углы, соответственно, $\alpha$, $\beta$, $\gamma$.
+\pr{1882} Точка, в которой производная функции в любом направлении равна нулю, называется \textit{стационарной точкой} этой функции. Найти стационарные точки следующих функций:
+
+а) $z=x^2+xy+y^2-4x-2y$;
+
+б) $z=x^3+y^3-3xy$;
+
+в) $u=2y^2+z^2-xy-yz+2x$.
+\pr{1883} Показать, что производная функции $z=\dfrac{y^2}{x}$, взятая в любой точке эллипса $2x^2+y^2=C^2$ вдоль нормали к эллипсу, равна нулю.
+\pr{1884} Найти $\operatorname{grad}z$ в точке $(2;\,1)$, если
+\[ z=x^3+y^3-3xy. \]
+\pr{1885} Найти $\operatorname{grad}z$ в точке $(5;\,3)$, если
+\[ z=\sqrt{x^2-y^2}. \]
+\pr{1886} Найти $\operatorname{grad}u$ в точке $(1;\,2;\,3)$, если $u=xyz$.
+% с. 188
+\pr{1887} Найти величину и направление $\operatorname{grad}u$ в точке $(2;\,-2;\,1)$, если
+\[ u=x^2+y^2+z^2. \]
+\pr{1888} Найти угол между градиентами функции $z=\ln\dfrac{y}{x}$ в точках $A\left(\dfrac12;\,\dfrac14\right)$ и $B(1;\,1)$.
+\pr{1889} Найти величину наибольшего подъема поверхности
+\[ z=x^2+4y^2 \]
+в точке $(2;\,1;\,8)$.
+\pr{1890} Построить векторное поле градиента следующих функций:
+
+а) $z=x+y$;
+
+б) $z=xy$;
+
+в) $z=x^2+y^2$;
+
+г) $u=\dfrac{1}{\sqrt{x^2+y^2+z^2}}$.
+\end{problemlist}
+
+\bookparagraph{§ 7}{Производные и дифференциалы высших порядков}
+
+\begin{theorybox}{1°. Частные производные высших порядков}
+\textit{Частными производными второго порядка} функции $z=f(x,\,y)$ называются частные производные от ее частных производных первого порядка.
+
+Для производных второго порядка употребляются обозначения
+\begin{gather*}
+\frac{\partial}{\partial x}\left(\frac{\partial z}{\partial x}\right)=\frac{\partial^2z}{\partial x^2}=f_{xx}''(x,\,y);\\
+\frac{\partial}{\partial y}\left(\frac{\partial z}{\partial x}\right)=\frac{\partial^2z}{\partial x\,\partial y}=f_{xy}''(x,\,y)\ \text{и т. д.}
+\end{gather*}
+Аналогично определяются и обозначаются частные производные порядка выше второго.
+
+Если частные производные, подлежащие вычислению, непрерывны, то \textit{результат многократного дифференцирования не зависит от порядка дифференцирования.}
+\end{theorybox}
+
+\begin{examplebox}
+Найти частные производные второго порядка от функции
+\[ z=\arctg\frac{x}{y}. \]
+\solution Найдем сначала частные производные первого порядка:
+\begin{gather*}
+\frac{\partial z}{\partial x}=\frac{1}{1+\dfrac{x^2}{y^2}}\cdot\frac1y=\frac{y}{x^2+y^2},\\
+\frac{\partial z}{\partial y}=\frac{1}{1+\dfrac{x^2}{y^2}}\left(-\frac{x}{y^2}\right)=-\frac{x}{x^2+y^2}.
+\end{gather*}
+Теперь дифференцируем вторично:
+\begin{gather*}
+\frac{\partial^2z}{\partial x^2}=\frac{\partial}{\partial x}\left(\frac{y}{x^2+y^2}\right)=-\frac{2xy}{(x^2+y^2)^2},\\
+\frac{\partial^2z}{\partial y^2}=\frac{\partial}{\partial y}\left(-\frac{x}{x^2+y^2}\right)=\frac{2xy}{(x^2+y^2)^2},\\
+\frac{\partial^2z}{\partial x\,\partial y}=\frac{\partial}{\partial y}\left(\frac{y}{x^2+y^2}\right)=\frac{1\cdot(x^2+y^2)-2y\cdot y}{(x^2+y^2)^2}=\frac{x^2-y^2}{(x^2+y^2)^2}.
+\end{gather*}
+% с. 189
+Заметим, что так называемую «смешанную» частную производную можно найти и иначе, а именно:
+\[ \frac{\partial^2z}{\partial x\,\partial y}=\frac{\partial^2z}{\partial y\,\partial x}=\frac{\partial}{\partial x}\left(-\frac{x}{x^2+y^2}\right)=-\frac{1\cdot(x^2+y^2)-2x\cdot x}{(x^2+y^2)^2}=\frac{x^2-y^2}{(x^2+y^2)^2}. \]
+\end{examplebox}
+
+\begin{theorybox}{2°. Дифференциалы высших порядков}
+\textit{Дифференциалом второго порядка} функции $z=f(x,\,y)$ называется дифференциал от дифференциала (первого порядка) этой функции
+\[ d^2z=d\,(dz). \]
+Аналогично определяются дифференциалы функции $z$ порядка выше второго, например:
+\[ d^3z=d\,(d^2z) \]
+и, вообще,
+\[ d^nz=d\,(d^{n-1}z). \]
+Если $z=f(x,\,y)$, где $x$ и $y$ --- независимые переменные и функция $f$ имеет непрерывные частные производные второго порядка, то дифференциал 2-го порядка функции $z$ вычисляется по формуле
+\[ d^2z=\frac{\partial^2z}{\partial x^2}\,dx^2+2\,\frac{\partial^2z}{\partial x\,\partial y}\,dx\,dy+\frac{\partial^2z}{\partial y^2}\,dy^2. \tag{1} \]
+Вообще, при наличии соответствующих производных справедлива символическая формула
+\[ d^nz=\left(dx\,\frac{\partial}{\partial x}+dy\,\frac{\partial}{\partial y}\right)^nz, \]
+которая формально развертывается по биномиальному закону.
+
+Если $z=f(x,\,y)$, где аргументы $x$ и $y$ суть функции одного или нескольких независимых переменных, то
+\[ d^2z=\frac{\partial^2z}{\partial x^2}\,dx^2+2\,\frac{\partial^2z}{\partial x\,\partial y}\,dx\,dy+\frac{\partial^2z}{\partial y^2}\,dy^2+\frac{\partial z}{\partial x}\,d^2x+\frac{\partial z}{\partial y}\,d^2y. \tag{2} \]
+Если $x$ и $y$ --- независимые переменные, то $d^2x=0$, $d^2y=0$ и формула (2) становится тождественной формуле (1).
+\end{theorybox}
+
+\begin{examplebox}
+Найти полные дифференциалы 1-го и 2-го порядков функции
+\[ z=2x^2-3xy-y^2. \]
+\solution 1-й способ. Имеем:
+\[ \frac{\partial z}{\partial x}=4x-3y,\quad \frac{\partial z}{\partial y}=-3x-2y. \]
+Поэтому
+\[ dz=\frac{\partial z}{\partial x}\,dx+\frac{\partial z}{\partial y}\,dy=(4x-3y)\,dx-(3x+2y)\,dy. \]
+Далее,
+\[ \frac{\partial^2z}{\partial x^2}=4,\quad \frac{\partial^2z}{\partial x\,\partial y}=-3,\quad \frac{\partial^2z}{\partial y^2}=-2, \]
+откуда следует, что
+\[ d^2z=\frac{\partial^2z}{\partial x^2}\,dx^2+2\,\frac{\partial^2z}{\partial x\,\partial y}\,dx\,dy+\frac{\partial^2z}{\partial y^2}\,dy^2=4dx^2-6\,dx\,dy-2\,dy^2. \]
+2-й способ. Дифференцированием находим:
+\[ dz=4x\,dx-3\,(y\,dx+x\,dy)-2y\,dy=(4x-3y)\,dx-(3x+2y)\,dy. \]
+% с. 190
+Дифференцируя еще раз и помня, что $dx$ и $dy$ не зависят от $x$ и $y$, получим:
+\[ d^2z=(4dx-3dy)\,dx-(3dx+2dy)\,dy=4dx^2-6dx\,dy-2dy^2. \]
+\end{examplebox}
+
+\begin{problemlist}
+\pr{1891} Найти $\dfrac{\partial^2z}{\partial x^2}$, $\dfrac{\partial^2z}{\partial x\,\partial y}$, $\dfrac{\partial^2z}{\partial y^2}$, если
+\[ z=c\sqrt{\frac{x^2}{a^2}+\frac{y^2}{b^2}}. \]
+\pr{1892} Найти $\dfrac{\partial^2z}{\partial x^2}$, $\dfrac{\partial^2z}{\partial x\,\partial y}$, $\dfrac{\partial^2z}{\partial y^2}$, если
+\[ z=\ln(x^2+y). \]
+\pr{1893} Найти $\dfrac{\partial^2z}{\partial x\,\partial y}$, если
+\[ z=\sqrt{2xy+y^2}. \]
+\pr{1894} Найти $\dfrac{\partial^2z}{\partial x\,\partial y}$, если
+\[ z=\arctg\frac{x+y}{1-xy}. \]
+\pr{1895} Найти $\dfrac{\partial^2r}{\partial x^2}$, если
+\[ r=\sqrt{x^2+y^2+z^2}. \]
+\pr{1896} Найти все частные производные 2-го порядка функции
+\[ u=xy+yz+zx. \]
+\pr{1897} Найти $\dfrac{\partial^3u}{\partial x\,\partial y\,\partial z}$, если
+\[ u=x^{\alpha}y^{\beta}z^{\gamma}. \]
+\pr{1898} Найти $\dfrac{\partial^3z}{\partial x\,\partial y^2}$, если
+\[ z=\sin(xy). \]
+\pr{1899} Найти $f_{xx}''(0,\,0)$, $f_{xy}''(0,\,0)$, $f_{yy}''(0,\,0)$, если
+\[ f(x,\,y)=(1+x)^m(1+y)^n. \]
+\pr{1900} Показать, что $\dfrac{\partial^2z}{\partial x\,\partial y}=\dfrac{\partial^2z}{\partial y\,\partial x}$, если
+\[ z=\arcsin\sqrt{\frac{x-y}{x}}. \]
+\pr{1901} Показать, что $\dfrac{\partial^2z}{\partial x\,\partial y}=\dfrac{\partial^2z}{\partial y\,\partial x}$, если
+\[ z=x^y. \]
+\pr{1902*} Показать, что для функции
+\[ f(x,\,y)=xy\,\frac{x^2-y^2}{x^2+y^2} \]
+с добавочным условием $f(0,\,0)=0$ имеем
+\[ f_{xy}''(0,\,0)=-1,\quad f_{yx}''(0,\,0)=+1. \]
+% с. 191
+\pr{1903} Найти $\dfrac{\partial^2z}{\partial x^2}$, $\dfrac{\partial^2z}{\partial x\,\partial y}$, $\dfrac{\partial^2z}{\partial y^2}$, если
+\[ z=f(u,\,v), \]
+где $u=x^2+y^2$, $v=xy$.
+\pr{1904} Найти $\dfrac{\partial^2u}{\partial x^2}$, если
+\[ u=f(x,\,y,\,z),\quad \text{где}\quad z=\varphi(x,\,y). \]
+\pr{1905} Найти $\dfrac{\partial^2z}{\partial x^2}$, $\dfrac{\partial^2z}{\partial x\,\partial y}$, $\dfrac{\partial^2z}{\partial y^2}$, если
+\[ z=f(u,\,v),\quad \text{где}\quad u=\varphi(x,\,y),\quad v=\psi(x,\,y). \]
+\pr{1906} Показать, что функция
+\[ u=\arctg\frac{y}{x} \]
+удовлетворяет уравнению Лапласа
+\[ \frac{\partial^2u}{\partial x^2}+\frac{\partial^2u}{\partial y^2}=0. \]
+\pr{1907} Показать, что функция
+\[ u=\ln\frac1r, \]
+где $r=\sqrt{(x-a)^2+(y-b)^2}$, удовлетворяет уравнению Лапласа
+\[ \frac{\partial^2u}{\partial x^2}+\frac{\partial^2u}{\partial y^2}=0. \]
+\pr{1908} Показать, что функция
+\[ u(x,\,t)=A\sin(a\lambda t+\varphi)\sin\lambda x \]
+удовлетворяет уравнению колебаний струны
+\[ \frac{\partial^2u}{\partial t^2}=a^2\frac{\partial^2u}{\partial x^2}. \]
+% в книге так: во втором слагаемом числителя показателя стоит $(v-y_0)^2$ (опечатка книги, должно быть $y$)
+\pr{1909} Показать, что функция
+\[ u(x,\,y,\,z,\,t)=\frac{1}{(2a\sqrt{\pi t})^3}\,e^{-\frac{(x-x_0)^2+(v-y_0)^2+(z-z_0)^2}{4a^2t}} \]
+($x_0$, $y_0$, $z_0$, $a$ --- постоянные) удовлетворяет уравнению теплопроводности
+\[ \frac{\partial u}{\partial t}=a^2\left(\frac{\partial^2u}{\partial x^2}+\frac{\partial^2u}{\partial y^2}+\frac{\partial^2u}{\partial z^2}\right). \]
+\pr{1910} Показать, что функция
+\[ u=\varphi(x-at)+\psi(x+at), \]
+% с. 192
+где $\varphi$ и $\psi$ --- произвольные дважды дифференцируемые функции, удовлетворяет уравнению колебаний струны
+\[ \frac{\partial^2u}{\partial t^2}=a^2\frac{\partial^2u}{\partial x^2}. \]
+\pr{1911} Показать, что функция
+\[ z=x\varphi\left(\frac{y}{x}\right)+\psi\left(\frac{y}{x}\right) \]
+удовлетворяет уравнению
+\[ x^2\frac{\partial^2z}{\partial x^2}+2xy\,\frac{\partial^2z}{\partial x\,\partial y}+y^2\frac{\partial^2z}{\partial y^2}=0. \]
+\pr{1912} Показать, что функция
+\[ u=\varphi(xy)+\sqrt{xy}\,\psi\left(\frac{y}{x}\right) \]
+удовлетворяет уравнению
+\[ x^2\frac{\partial^2u}{\partial x^2}-y^2\frac{\partial^2u}{\partial y^2}=0. \]
+\pr{1913} Показать, что функция $z=f\,[x+\varphi(y)]$ удовлетворяет уравнению
+\[ \frac{\partial z}{\partial x}\,\frac{\partial^2z}{\partial x\,\partial y}=\frac{\partial z}{\partial y}\,\frac{\partial^2z}{\partial x^2}. \]
+\pr{1914} Найти $u=u(x,\,y)$, если
+\[ \frac{\partial^2u}{\partial x\,\partial y}=0. \]
+\pr{1915} Определить вид функции $u=u(x,\,y)$, удовлетворяющей уравнению
+\[ \frac{\partial^2u}{\partial x^2}=0. \]
+\pr{1916} Найти $d^2z$, если
+\[ z=e^{xy}. \]
+\pr{1917} Найти $d^2u$, если
+\[ u=xyz. \]
+\pr{1918} Найти $d^2z$, если
+\[ z=\varphi(t),\quad \text{где}\quad t=x^2+y^2. \]
+\pr{1919} Найти $dz$ и $d^2z$, если
+\[ z=u^v,\quad \text{где}\quad u=\frac{x}{y},\quad v=xy. \]
+\pr{1920} Найти $d^2z$, если
+\[ z=f(u,\,v),\quad \text{где}\quad u=ax,\quad v=by. \]
+% с. 193
+\pr{1921} Найти $d^2z$, если
+\[ z=f(u,\,v),\quad \text{где}\quad u=xe^y,\quad v=ye^x. \]
+\pr{1922} Найти $d^3z$, если
+\[ z=e^x\cos y. \]
+\pr{1923} Найдя дифференциал 3-го порядка функции
+\[ z=x\cos y+y\sin x, \]
+определить все частные производные 3-го порядка.
+\pr{1924} Найти $df(1,\,2)$ и $d^2f(1,\,2)$, если
+\[ f(x,\,y)=x^2+xy+y^2-4\ln x-10\ln y. \]
+\pr{1925} Найти $d^2f(0,\,0,\,0)$, если
+\[ f(x,\,y,\,z)=x^2+2y^2+3z^2-2xy+4xz+2yz. \]
+\end{problemlist}
+
+% с. 193
+\bookparagraph{§ 8}{Интегрирование полных дифференциалов}
+
+\begin{theorybox}{1°. Условие полного дифференциала}
+Для того чтобы выражение $P(x,\,y)\,dx+Q(x,\,y)\,dy$, где функции $P(x,\,y)$ и $Q(x,\,y)$ непрерывны в односвязной области $D$ вместе со своими частными производными первого порядка, представляло собой в области $D$ полный дифференциал некоторой функции $u(x,\,y)$, необходимо и достаточно выполнение условия
+\[ \frac{\partial Q}{\partial x}\equiv\frac{\partial P}{\partial y}\,. \]
+\end{theorybox}
+
+\begin{examplebox}
+Убедиться в том, что выражение
+\[ (2x+y)\,dx+(x+2y)\,dy \]
+есть полный дифференциал некоторой функции, и найти эту функцию.
+
+\solution В данном случае $P=2x+y$, $Q=x+2y$. Поэтому $\dfrac{\partial Q}{\partial x}=\dfrac{\partial P}{\partial y}=1$ и, следовательно,
+\[ (2x+y)\,dx+(x+2y)\,dy=du=\frac{\partial u}{\partial x}\,dx+\frac{\partial u}{\partial y}\,dy, \]
+где $u$ --- искомая функция.
+
+По условию $\dfrac{\partial u}{\partial x}=2x+y$, следовательно,
+\[ u=\int(2x+y)\,dx=x^2+xy+\varphi(y). \]
+Но, с другой стороны, $\dfrac{\partial u}{\partial y}=x+\varphi'(y)=x+2y$, откуда $\varphi'(y)=2y$, $\varphi(y)=y^2+C$ и
+\[ u=x^2+xy+y^2+C. \]
+Окончательно,
+\[ (2x+y)\,dx+(x+2y)\,dy=d\,(x^2+xy+y^2+C). \]
+\end{examplebox}
+
+\begin{theorybox}{2°. Случай трех переменных}
+Аналогично выражение
+\[ P(x,\,y,\,z)\,dx+Q(x,\,y,\,z)\,dy+R(x,\,y,\,z)\,dz, \]
+% с. 194
+где $P(x,\,y,\,z)$, $Q(x,\,y,\,z)$, $R(x,\,y,\,z)$ --- непрерывные, вместе со своими частными производными 1-го порядка, функции переменных $x$, $y$ и $z$, тогда и только тогда представляет собой полный дифференциал некоторой функции $u(x,\,y,\,z)$ в пространственно односвязной области $D$, когда в $D$ выполнены условия
+\[ \frac{\partial Q}{\partial x}\equiv\frac{\partial P}{\partial y}\,,\quad \frac{\partial R}{\partial y}\equiv\frac{\partial Q}{\partial z}\,,\quad \frac{\partial P}{\partial z}\equiv\frac{\partial R}{\partial x}\,. \]
+\end{theorybox}
+
+\begin{examplebox}
+Убедиться в том, что выражение
+\[ (3x^2+3y-1)\,dx+(z^2+3x)\,dy+(2yz+1)\,dz \]
+есть полный дифференциал некоторой функции, и найти эту функцию.
+
+\solution Здесь $P=3x^2+3y-1$, $Q=z^2+3x$, $R=2yz+1$. Устанавливаем, что
+\[ \frac{\partial Q}{\partial x}=\frac{\partial P}{\partial y}=3,\quad \frac{\partial R}{\partial y}=\frac{\partial Q}{\partial z}=2z,\quad \frac{\partial P}{\partial z}=\frac{\partial R}{\partial x}=0 \]
+и, следовательно,
+\[ (3x^2+3y-1)\,dx+(z^2+3x)\,dy+(2yz+1)\,dz=du=\frac{\partial u}{\partial x}\,dx+\frac{\partial u}{\partial y}\,dy+\frac{\partial u}{\partial z}\,dz, \]
+где $u$ --- искомая функция.
+
+Имеем:
+\[ \frac{\partial u}{\partial x}=3x^2+3y-1, \]
+значит,
+\[ u=\int(3x^2+3y-1)\,dx=x^3+3xy-x+\varphi(y,\,z). \]
+С другой стороны,
+\begin{align*}
+\frac{\partial u}{\partial y}&=3x+\frac{\partial\varphi}{\partial y}=z^2+3x,\\
+\frac{\partial u}{\partial z}&=\frac{\partial\varphi}{\partial z}=2yz+1,
+\end{align*}
+откуда $\dfrac{\partial\varphi}{\partial y}=z^2$ и $\dfrac{\partial\varphi}{\partial z}=2yz+1$. Задача сводится к отысканию функции двух переменных $\varphi(y,\,z)$, частные производные которой известны и выполнено условие полного дифференциала.
+
+Находим $\varphi$:
+\begin{align*}
+\varphi(y,\,z)&=\int z^2\,dy=yz^2+\psi(z),\\
+\frac{\partial\varphi}{\partial z}&=2yz+\psi'(z)=2yz+1,\\
+\psi'(z)=1,&\quad\psi(z)=z+C,
+\end{align*}
+т. е. $\varphi(y,\,z)=yz^2+z+C$. Окончательно получаем:
+\[ u=x^3+3xy-x+yz^2+z+C. \]
+\end{examplebox}
+
+\problemslead{Убедившись, что данные ниже выражения являются полными дифференциалами некоторых функций, найти эти функции.}
+\begin{problemlist}
+\pr{1926} $y\,dx+x\,dy$.
+\pr{1927} $(\cos x+3x^2y)\,dx+(x^3-y^2)\,dy$.
+% с. 195
+\pr{1928} $\dfrac{(x+2y)\,dx+y\,dy}{(x+y)^2}$.
+\pr{1929} $\dfrac{x+2y}{x^2+y^2}\,dx-\dfrac{2x-y}{x^2+y^2}\,dy$.
+\pr{1930} $\dfrac1y\,dx-\dfrac{x}{y^2}\,dy$.
+\pr{1931} $\dfrac{x}{\sqrt{x^2+y^2}}\,dx+\dfrac{y}{\sqrt{x^2+y^2}}\,dy$.
+\pr{1932} Определить постоянные $a$ и $b$ так, чтобы выражение
+\[ \frac{(ax^2+2xy+y^2)\,dx-(x^2+2xy+by^2)\,dy}{(x^2+y^2)^2} \]
+было полным дифференциалом некоторой функции $z$, и найти последнюю.
+\end{problemlist}
+
+\problemslead{Убедившись, что данные ниже выражения являются полными дифференциалами некоторых функций, найти эти функции.}
+\begin{problemlist}
+\pr{1933} $(2x+y+z)\,dx+(x+2y+z)\,dy+(x+y+2z)\,dz$.
+\pr{1934} $(3x^2+2y^2+3z)\,dx+(4xy+2y-z)\,dy+(3x-y-2)\,dz$.
+\pr{1935} $(2xyz-3y^2z+8xy^2+2)\,dx+{}$\\
+\hspace*{2em}${}+(x^2z-6xyz+8x^2y+1)\,dy+(x^2y-3xy^2+3)\,dz$.
+\pr{1936} $\Bigl(\dfrac1y-\dfrac{z}{x^2}\Bigr)dx+\Bigl(\dfrac1z-\dfrac{x}{y^2}\Bigr)dy+\Bigl(\dfrac1x-\dfrac{y}{z^2}\Bigr)dz$.
+\pr{1937} $\dfrac{x\,dx+y\,dy+z\,dz}{\sqrt{x^2+y^2+z^2}}$.
+\pr{1938*} Даны проекции силы на оси координат:
+\[ X=\frac{y}{(x+y)^2}\,,\quad Y=\frac{\lambda x}{(x+y)^2}\,, \]
+где $\lambda$ --- постоянная величина. Каков должен быть коэффициент $\lambda$, чтобы сила имела потенциал?
+\pr{1939} Какому условию должна удовлетворять функция $f(x,\,y)$, чтобы выражение
+\[ f(x,\,y)\,(dx+dy) \]
+было полным дифференциалом?
+\pr{1940} Найти функцию $u$, если
+\[ du=f(xy)\,(y\,dx+x\,dy). \]
+\end{problemlist}
+
+\bookparagraph{§ 9}{Дифференцирование неявных функций}
+
+\begin{theorybox}{1°. Случай одной независимой переменной}
+Если уравнение $f(x,\,y)=0$, где $f(x,\,y)$ --- дифференцируемая функция переменных $x$ и $y$, определяет $y$ как функцию от $x$, то производная этой неявно заданной функции при условии, что $f_y'(x,\,y)\ne0$, может быть найдена по формуле
+\[ \frac{dy}{dx}=-\frac{f_x'(x,\,y)}{f_y'(x,\,y)}\,. \tag{1} \]
+% с. 196
+Производные высших порядков находятся последовательным дифференцированием формулы (1).
+\end{theorybox}
+
+\begin{examplebox}
+Найти $\dfrac{dy}{dx}$ и $\dfrac{d^2y}{dx^2}$, если
+\[ (x^2+y^2)^3-3\,(x^2+y^2)+1=0. \]
+
+\solution Обозначая левую часть данного уравнения через $f(x,\,y)$, найдем частные производные
+\begin{align*}
+f_x'(x,\,y)&=3\,(x^2+y^2)^2\cdot2x-3\cdot2x=6x\,[(x^2+y^2)^2-1],\\
+f_y'(x,\,y)&=3\,(x^2+y^2)^2\cdot2y-3\cdot2y=6y\,[(x^2+y^2)^2-1].
+\end{align*}
+Отсюда, применяя формулу (1), получим:
+\[ \frac{dy}{dx}=-\frac{f_x'(x,\,y)}{f_y'(x,\,y)}=-\frac{6x\,[(x^2+y^2)^2-1]}{6y\,[(x^2+y^2)^2-1]}=-\frac{x}{y}\,. \]
+Чтобы найти вторую производную, продифференцируем по $x$ найденную первую производную, учитывая при этом, что $y$ есть функция $x$:
+\[ \frac{d^2y}{dx^2}=\frac{d}{dx}\Bigl(-\frac{x}{y}\Bigr)=-\frac{1\cdot y-x\dfrac{dy}{dx}}{y^2}=-\frac{y-x\Bigl(-\dfrac{x}{y}\Bigr)}{y^2}=-\frac{y^2+x^2}{y^3}\,. \]
+\end{examplebox}
+
+\begin{theorybox}{2°. Случай нескольких независимых переменных}
+Аналогично, если уравнение $F(x,\,y,\,z)=0$, где $F(x,\,y,\,z)$ --- дифференцируемая функция переменных $x$, $y$ и $z$, определяет $z$ как функцию независимых переменных $x$ и $y$ и $F_z'(x,\,y,\,z)\ne0$, то частные производные этой неявно заданной функции могут быть найдены по формулам:
+\[ \frac{\partial z}{\partial x}=-\frac{F_x'(x,\,y,\,z)}{F_z'(x,\,y,\,z)}\,,\quad \frac{\partial z}{\partial y}=-\frac{F_y'(x,\,y,\,z)}{F_z'(x,\,y,\,z)}\,. \tag{2} \]
+Другой способ нахождения производных функции $z$ следующий: дифференцируя уравнение $F(x,\,y,\,z)=0$, получим:
+\[ \frac{\partial F}{\partial x}\,dx+\frac{\partial F}{\partial y}\,dy+\frac{\partial F}{\partial z}\,dz=0. \]
+Отсюда можно определить $dz$, а следовательно, $\dfrac{\partial z}{\partial x}$ и $\dfrac{\partial z}{\partial y}$.
+\end{theorybox}
+
+\begin{examplebox}
+Найти $\dfrac{\partial z}{\partial x}$ и $\dfrac{\partial z}{\partial y}$, если
+\[ x^2-2y^2+3z^2-yz+y=0. \]
+
+\solution 1-й способ. Обозначая левую часть данного уравнения через $F(x,\,y,\,z)$, найдем частные производные
+\[ F_x'(x,\,y,\,z)=2x,\quad F_y'(x,\,y,\,z)=-4y-z+1,\quad F_z'(x,\,y,\,z)=6z-y. \]
+Применив формулы (2), получим:
+\[ \frac{\partial z}{\partial x}=-\frac{F_x'(x,\,y,\,z)}{F_z'(x,\,y,\,z)}=-\frac{2x}{6z-y}\,;\quad \frac{\partial z}{\partial y}=-\frac{F_y'(x,\,y,\,z)}{F_z'(x,\,y,\,z)}=-\frac{1-4y-z}{6z-y}\,. \]
+2-й способ. Дифференцируя данное уравнение, получим:
+\[ 2x\,dx-4y\,dy+6z\,dz-y\,dz-z\,dy+dy=0. \]
+% с. 197
+Отсюда определяем $dz$, т. е. полный дифференциал неявной функции:
+\[ dz=\frac{2x\,dx+(1-4y-z)\,dy}{y-6z}\,. \]
+Сравнивая с формулой $dz=\dfrac{\partial z}{\partial x}\,dx+\dfrac{\partial z}{\partial y}\,dy$, видим, что
+\[ \frac{\partial z}{\partial x}=\frac{2x}{y-6z}\,,\quad \frac{\partial z}{\partial y}=\frac{1-4y-z}{y-6z}\,. \]
+\end{examplebox}
+
+\begin{theorybox}{3°. Система неявных функций}
+Если система двух уравнений
+\[ \begin{cases} F(x,\,y,\,u,\,v)=0,\\ G(x,\,y,\,u,\,v)=0 \end{cases} \]
+определяет $u$ и $v$ как дифференцируемые функции переменных $x$ и $y$ и якобиан
+\[ \frac{D(F,\,G)}{D(u,\,v)}=\begin{vmatrix} \dfrac{\partial F}{\partial u} & \dfrac{\partial F}{\partial v}\\[2mm] \dfrac{\partial G}{\partial u} & \dfrac{\partial G}{\partial v} \end{vmatrix}\ne0, \]
+то дифференциалы этих функций (а следовательно, и их частные производные) могут быть найдены из системы уравнений
+\[ \begin{cases} \dfrac{\partial F}{\partial x}\,dx+\dfrac{\partial F}{\partial y}\,dy+\dfrac{\partial F}{\partial u}\,du+\dfrac{\partial F}{\partial v}\,dv=0,\\[2mm] \dfrac{\partial G}{\partial x}\,dx+\dfrac{\partial G}{\partial y}\,dy+\dfrac{\partial G}{\partial u}\,du+\dfrac{\partial G}{\partial v}\,dv=0. \end{cases} \tag{3} \]
+\end{theorybox}
+
+\begin{examplebox}
+Уравнения
+\[ u+v=x+y,\quad xu+yv=1 \]
+определяют $u$ и $v$ как функции от $x$ и $y$; найти $\dfrac{\partial u}{\partial x}$, $\dfrac{\partial u}{\partial y}$, $\dfrac{\partial v}{\partial x}$ и $\dfrac{\partial v}{\partial y}$.
+
+\solution 1-й способ. Дифференцируя оба уравнения по $x$, получим:
+\begin{align*}
+\frac{\partial u}{\partial x}+\frac{\partial v}{\partial x}&=1,\\
+u+x\frac{\partial u}{\partial x}+y\frac{\partial v}{\partial x}&=0,
+\end{align*}
+отсюда
+\[ \frac{\partial u}{\partial x}=-\frac{u+y}{x-y}\,,\quad \frac{\partial v}{\partial x}=\frac{u+x}{x-y}\,. \]
+Аналогичным образом найдем:
+\[ \frac{\partial u}{\partial y}=-\frac{v+y}{x-y}\,,\qquad \frac{\partial v}{\partial y}=\frac{v+x}{x-y}\,. \]
+2-й способ. Дифференцированием находим два уравнения, связывающие дифференциалы всех четырех переменных:
+\begin{align*}
+du+dv&=dx+dy,\\
+x\,du+u\,dx+y\,dv+v\,dy&=0.
+\end{align*}
+% с. 198
+Решив эту систему относительно дифференциалов $du$ и $dv$, получим:
+\[ du=-\frac{(u+y)\,dx+(v+y)\,dy}{x-y}\,,\qquad dv=\frac{(u+x)\,dx+(v+x)\,dy}{x-y}\,. \]
+Отсюда
+\begin{align*}
+\frac{\partial u}{\partial x}&=-\frac{u+y}{x-y}\,,\quad \frac{\partial u}{\partial y}=-\frac{v+y}{x-y}\,,\\
+\frac{\partial v}{\partial x}&=\frac{u+x}{x-y}\,,\quad \frac{\partial v}{\partial y}=\frac{v+x}{x-y}\,.
+\end{align*}
+\end{examplebox}
+
+\begin{theorybox}{4°. Параметрическое задание функции}
+Если дифференцируемая функция $z$ от переменных $x$ и $y$ задана параметрически уравнениями
+\[ x=x(u,\,v),\quad y=y(u,\,v),\quad z=z(u,\,v) \]
+и
+\[ \frac{D(x,\,y)}{D(u,\,v)}=\begin{vmatrix} \dfrac{\partial x}{\partial u} & \dfrac{\partial x}{\partial v}\\[2mm] \dfrac{\partial y}{\partial u} & \dfrac{\partial y}{\partial v} \end{vmatrix}\ne0, \]
+то дифференциал этой функции может быть найден из системы уравнений
+\[ \begin{cases} dx=\dfrac{\partial x}{\partial u}\,du+\dfrac{\partial x}{\partial v}\,dv,\\[2mm] dy=\dfrac{\partial y}{\partial u}\,du+\dfrac{\partial y}{\partial v}\,dv,\\[2mm] dz=\dfrac{\partial z}{\partial u}\,du+\dfrac{\partial z}{\partial v}\,dv. \end{cases} \tag{4} \]
+Зная дифференциал $dz=p\,dx+p\,dy$, находим частные производные $\dfrac{\partial z}{\partial x}=p$ и $\dfrac{\partial z}{\partial y}=q$. % в книге так (dz = p dx + p dy; 600 dpi)
+\end{theorybox}
+
+\begin{examplebox}
+Функция $z$ аргументов $x$ и $y$ задана уравнениями
+\[ x=u+v,\quad y=u^2+v^2,\quad z=u^3+v^3\quad(u\ne v). \]
+Найти $\dfrac{\partial z}{\partial x}$ и $\dfrac{\partial z}{\partial y}$.
+
+\solution 1-й способ. Дифференцированием находим три уравнения, связывающие дифференциалы всех пяти переменных:
+\[ \begin{cases} dx=du+dv,\\ dy=2u\,du+2v\,dv,\\ dz=3u^2\,du+3v^2\,dv. \end{cases} \]
+Из первых двух уравнений определим $du$ и $dv$:
+\[ du=\frac{2v\,dx-dy}{2\,(v-u)}\,,\quad dv=\frac{dy-2u\,dx}{2\,(v-u)}\,. \]
+Подставим в третье уравнение найденные выражения $du$ и $dv$:
+\[ dz=3u^2\,\frac{2v\,dx-dy}{2\,(v-u)}+3v^2\,\frac{dy-2u\,dx}{2\,(v-u)}= \]
+\[ =\frac{6uv\,(u-v)\,dx+3\,(v^2-u^2)\,dy}{2\,(v-u)}=-3uv\,dx+\frac32\,(u+v)\,dy. \]
+% с. 199
+Отсюда
+\[ \frac{\partial z}{\partial x}=-3uv,\quad \frac{\partial z}{\partial y}=\frac32\,(u+v). \]
+2-й способ. Из третьего данного уравнения можно найти:
+\[ \frac{\partial z}{\partial x}=3u^2\frac{\partial u}{\partial x}+3v^2\frac{\partial v}{\partial x};\quad \frac{\partial z}{\partial y}=3u^2\frac{\partial u}{\partial y}+3v^2\frac{\partial v}{\partial y}\,. \tag{5} \]
+Продифференцируем первые два уравнения сначала по $x$, затем по $y$:
+\[ \begin{cases} 1=\dfrac{\partial u}{\partial x}+\dfrac{\partial v}{\partial x}\,, & 0=\dfrac{\partial u}{\partial y}+\dfrac{\partial v}{\partial y}\,,\\[2mm] 0=2u\dfrac{\partial u}{\partial x}+2v\dfrac{\partial v}{\partial x}\,, & 1=2u\dfrac{\partial u}{\partial y}+2v\dfrac{\partial v}{\partial y}\,. \end{cases} \]
+Из первой системы найдем:
+\[ \frac{\partial u}{\partial x}+\frac{v}{v-u}\,,\quad \frac{\partial v}{\partial x}=\frac{u}{u-v}\,. \] % в книге так (знак «+» вместо «=»; 600 dpi)
+Из второй системы найдем:
+\[ \frac{\partial u}{\partial y}=\frac{1}{2\,(u-v)}\,,\quad \frac{\partial v}{\partial y}=\frac{1}{2\,(v-u)}\,. \]
+Подставляя выражения $\dfrac{\partial z}{\partial x}$ и $\dfrac{\partial z}{\partial y}$ в формулу (5), получим:
+\begin{align*}
+\frac{\partial z}{\partial x}&=3u^2\frac{v}{v-u}+3v^2\frac{u}{u-v}=-3uv,\\
+\frac{\partial z}{\partial y}&=3u^2\frac{1}{2\,(u-v)}+3v^2\,,\frac{1}{2\,(v-u)}=\frac32\,(u+v).
+\end{align*}
+\end{examplebox}
+
+\begin{problemlist}
+\pr{1941} Пусть $y$ есть функция $x$, определяемая уравнением
+\[ \frac{x^2}{a^2}+\frac{y^2}{b^2}=1. \]
+Найти $\dfrac{dy}{dx}$, $\dfrac{d^2y}{dx^2}$ и $\dfrac{d^3y}{dx^3}$.
+\pr{1942} Пусть $y$ есть функция, определяемая уравнением
+\[ x^2+y^2+2axy=0\quad(a>1). \]
+Показать, что $\dfrac{d^2y}{dx^2}=0$ и объяснить полученный результат.
+\pr{1943} Найти $\dfrac{dy}{dx}$, если $y=1+y^x$.
+\pr{1944} Найти $\dfrac{dy}{dx}$ и $\dfrac{d^2y}{dx^2}$, если $y=x+\ln y$.
+\pr{1945} Найти $\Bigl(\dfrac{dy}{dx}\Bigr)_{x=1}$ и $\Bigl(\dfrac{d^2y}{dx^2}\Bigr)_{x=1}$, если
+\[ x^2-2xy+y^2+x+y-2=0. \]
+Пользуясь полученными результатами, приближенно изобразить график данной кривой в окрестности точки $x=1$.
+% с. 200
+\pr{1946} Функция $y$ определяется уравнением
+\[ \ln\sqrt{x^2+y^2}=a\,\arctg\frac{y}{x}\qquad(a\ne0). \]
+Найти $\dfrac{dy}{dx}$ и $\dfrac{d^2y}{dx^2}$.
+\pr{1947} Найти $\dfrac{dy}{dx}$ и $\dfrac{d^2y}{dx^2}$, если
+\[ 1+xy-\ln\,(e^{xy}+e^{-xy})=0. \]
+\pr{1948} Функция $z$ переменных $x$ и $y$ задана уравнением
+\[ x^3+2y^3+z^3-3xyz-2y+3=0. \]
+Найти $\dfrac{\partial z}{\partial x}$ и $\dfrac{\partial z}{\partial y}$.
+\pr{1949} Найти $\dfrac{\partial z}{\partial x}$ и $\dfrac{\partial z}{\partial y}$, если
+\[ x\cos y+y\cos z+z\cos x=1. \]
+\pr{1950} Функция $z$ задана уравнением
+\[ x^2+y^2-z^2-xy=0. \]
+Найти $\dfrac{\partial z}{\partial x}$ и $\dfrac{\partial z}{\partial y}$ для системы значений $x=-1$, $y=0$, $z=1$.
+\pr{1951} Найти $\dfrac{\partial z}{\partial x}$, $\dfrac{\partial z}{\partial y}$, $\dfrac{\partial^2z}{\partial x^2}$, $\dfrac{\partial^2z}{\partial x\,\partial y}$, $\dfrac{\partial^2z}{\partial y^2}$, если $\dfrac{x^2}{a^2}+\dfrac{y^2}{b^2}+\dfrac{z^2}{c^2}=1$.
+\pr{1952} $f(x,\,y,\,z)=0$. Показать, что $\dfrac{\partial x}{\partial y}\cdot\dfrac{\partial y}{\partial z}\cdot\dfrac{\partial z}{\partial x}=-1$.
+\pr{1953} $z=\varphi(x,\,y)$, где $y$ есть функция $x$, определяемая уравнением $\psi(x,\,y)=0$. Найти $\dfrac{dz}{dx}$.
+\pr{1954} Найти $dz$ и $d^2z$, если
+\[ x^2+y^2+z^2=a^2. \]
+\pr{1955} Пусть $z$ есть функция переменных $x$ и $y$, определяемая уравнением
+\[ 2x^2+2y^2+z^2-8xz-z+8=0. \]
+Найти $dz$ и $d^2z$ для системы значений $x=2$, $y=0$, $z=1$.
+\pr{1956} Найти $dz$ и $d^2z$, если $\ln z=x+y+z-1$. Чему равны производные 1-го и 2-го порядков функции $z$?
+\pr{1957} Пусть функция $z$ определяется уравнением
+\[ x^2+y^2+z^2=\varphi(ax+by+cz), \]
+где $\varphi$ --- произвольная дифференцируемая функция и $a$, $b$, $c$ --- постоянные. Показать, что
+\[ (cy-bz)\frac{\partial z}{\partial x}+(az-cx)\frac{\partial z}{\partial y}=bx-ay. \]
+% с. 201
+\pr{1958} Показать, что функция $z$, определяемая уравнением
+\[ F(x-az,\ y-bz)=0, \]
+где $F$ --- произвольная дифференцируемая функция своих аргументов, удовлетворяет уравнению
+\[ a\frac{\partial z}{\partial x}+b\frac{\partial z}{\partial y}=1. \]
+\pr{1959} $F\Bigl(\dfrac{x}{z},\ \dfrac{y}{z}\Bigr)=0$. Показать, что $x\dfrac{\partial z}{\partial x}+y\dfrac{\partial z}{\partial y}=z$.
+\pr{1960} Показать, что функция $z$, определяемая уравнением $y=x\varphi(z)+\psi(z)$, удовлетворяет уравнению
+\[ \frac{\partial^2z}{\partial x^2}\Bigl(\frac{\partial z}{\partial y}\Bigr)^2-2\frac{\partial z}{\partial x}\frac{\partial z}{\partial y}\frac{\partial^2z}{\partial x\,\partial y}+\frac{\partial^2z}{\partial y^2}\Bigl(\frac{\partial z}{\partial x}\Bigr)^2=0. \]
+\pr{1961} Функции $y$ и $z$ независимой переменной $x$ заданы системой уравнений $x^2+y^2-z^2=0$, $x^2+2y^2+3z^2=4$. Найти $\dfrac{dy}{dx}$, $\dfrac{dz}{dx}$, $\dfrac{d^2y}{dx^2}$, $\dfrac{d^2z}{dx^2}$ при $x=1$, $y=0$, $z=1$.
+\pr{1962} Функции $y$ и $z$ независимой переменной $x$ заданы системой уравнений
+\[ xyz=a,\quad x+y+z=b. \]
+Найти $dy$, $dz$, $d^2y$, $d^2z$.
+\pr{1963} Функции $u$ и $v$ независимых переменных $x$ и $y$ заданы неявно системой уравнений
+\[ u=x+y,\quad uv=y. \]
+Вычислить
+\[ \frac{\partial u}{\partial x},\ \frac{\partial u}{\partial y},\ \frac{\partial^2u}{\partial x^2},\ \frac{\partial^2u}{\partial x\,\partial y},\ \frac{\partial^2u}{\partial y^2},\ \frac{\partial v}{\partial x},\ \frac{\partial v}{\partial y},\ \frac{\partial^2v}{\partial x^2},\ \frac{\partial^2v}{\partial x\,\partial y},\ \frac{\partial^2v}{\partial y^2}\quad\text{при }x=0,\ y=1. \]
+\pr{1964} Функции $u$ и $v$ независимых переменных $x$ и $y$ заданы неявно системой уравнений
+\[ u+v=x,\quad u-yv=0. \]
+Найти $du$, $dv$, $d^2u$, $d^2v$.
+\pr{1965} Функции $u$ и $v$ переменных $x$ и $y$ заданы неявно системой уравнений
+\[ x=\varphi(u,\,v),\quad y=\psi(u,\,v). \]
+Найти $\dfrac{\partial u}{\partial x}$, $\dfrac{\partial u}{\partial y}$, $\dfrac{\partial v}{\partial x}$, $\dfrac{\partial v}{\partial y}$.
+\pr{1966} а) Найти $\dfrac{\partial z}{\partial x}$ и $\dfrac{\partial z}{\partial y}$, если $x=u\cos v$, $y=u\sin v$, $z=cv$.\par
+б) Найти $\dfrac{\partial z}{\partial x}$ и $\dfrac{\partial z}{\partial y}$, если $x=u+v$, $y=u-v$, $z=uv$.\par
+в) Найти $dz$, если $x=e^{u+v}$, $y=e^{u-v}$, $z=uv$.
+% с. 202
+\pr{1967} $z=F(r,\,\varphi)$, где $r$ и $\varphi$ --- функции переменных $x$ и $y$, определяемые системой уравнений
+\[ x=r\cos\varphi,\quad y=r\sin\varphi. \]
+Найти $\dfrac{\partial z}{\partial x}$ и $\dfrac{\partial z}{\partial y}$.
+\pr{1968} Рассматривая $z$ как функцию $x$ и $y$, найти $\dfrac{\partial z}{\partial x}$ и $\dfrac{\partial z}{\partial y}$, если
+\[ x=a\cos\varphi\cos\psi,\quad y=b\sin\varphi\cos\psi,\quad z=c\sin\psi. \]
+\end{problemlist}
+
+% с. 202
+\bookparagraph{§ 10}{Замена переменных}
+
+При замене переменных в дифференциальных выражениях входящие в них производные следует выразить через производные по новым переменным, используя правила дифференцирования сложных функций.
+
+\begin{theorybox}{1°. Замена переменных в выражениях, содержащих обыкновенные производные}
+\end{theorybox}
+
+\begin{examplebox}
+Преобразовать уравнение
+\[ x^2\frac{d^2y}{dx^2}+2x\frac{dy}{dx}+\frac{a^2}{x^2}\,y=0, \]
+полагая $x=\dfrac1t$.
+
+\solution Выразим производные от $y$ по $x$ через производные от $y$ по $t$. Имеем:
+\[ \frac{dy}{dx}=\frac{\dfrac{dy}{dt}}{\dfrac{dx}{dt}}=\frac{\dfrac{dy}{dt}}{-\dfrac1{t^2}}=-t^2\frac{dy}{dt}, \]
+\[ \frac{d^2y}{dx^2}=\frac{d}{dx}\left(\frac{dy}{dx}\right)=\frac{\dfrac{d}{dt}\left(\dfrac{dy}{dx}\right)}{\dfrac{dx}{dt}}=-\left(2t\frac{dy}{dt}+t^2\frac{d^2y}{dt^2}\right)(-t^2)=2t^3\frac{dy}{dt}+t^4\frac{d^2y}{dt^2}. \]
+Подставляя найденные выражения производных в данное уравнение и заменяя $x$ через $\dfrac1t$, получим:
+\[ \frac1{t^2}\cdot t^3\left(2\frac{dy}{dt}+t\frac{d^2y}{dt^2}\right)+2\cdot\frac1t\left(-t^2\frac{dy}{dt}\right)+a^2t^2y=0 \]
+или
+\[ \frac{d^2y}{dt^2}+a^2y=0. \]
+\end{examplebox}
+
+\begin{examplebox}
+Преобразовать уравнение
+\[ x\frac{d^2y}{dx^2}+\left(\frac{dy}{dx}\right)^3-\frac{dy}{dx}=0, \]
+приняв $y$ за аргумент, а $x$ за функцию.
+
+% с. 203
+\solution Выразим производные от $y$ по $x$ через производные от $x$ по $y$
+\[ \frac{dy}{dx}=\frac{1}{\dfrac{dx}{dy}}\,; \]
+\[ \frac{d^2y}{dx^2}=\frac{d}{dx}\left(\frac1{\dfrac{dx}{dy}}\right)=\frac{d}{dy}\left(\frac1{\dfrac{dx}{dy}}\right)\frac{dy}{dx}=-\frac{\dfrac{d^2x}{dy^2}}{\left(\dfrac{dx}{dy}\right)^2}\cdot\frac1{\dfrac{dx}{dy}}=-\frac{\dfrac{d^2x}{dy^2}}{\left(\dfrac{dx}{dy}\right)^3}. \]
+Подставив эти выражения производных в данное уравнение, будем иметь:
+\[ x\left[-\frac{\dfrac{d^2x}{dy^2}}{\left(\dfrac{dx}{dy}\right)^3}\right]+\frac1{\left(\dfrac{dx}{dy}\right)^3}-\frac1{\dfrac{dx}{dy}}=0, \]
+или, окончательно,
+\[ x\frac{d^2x}{dy^2}-1+\left(\frac{dx}{dy}\right)^2=0. \]
+\end{examplebox}
+
+\begin{examplebox}
+Преобразовать уравнение
+\[ \frac{dy}{dx}=\frac{x+y}{x-y}, \]
+перейдя к полярным координатам
+\[ x=r\cos\varphi,\quad y=r\sin\varphi. \tag{1} \]
+
+\solution Рассматривая $r$ как функцию $\varphi$, из формул (1) получим:
+\[ dx=\cos\varphi\,dr-r\sin\varphi\,d\varphi,\quad dy=\sin\varphi\,dr+r\cos\varphi\,d\varphi, \]
+отсюда
+\[ \frac{dy}{dx}=\frac{\sin\varphi\,dr+r\cos\varphi\,d\varphi}{\cos\varphi\,dr-r\sin\varphi\,d\varphi}=\frac{\sin\varphi\dfrac{dr}{d\varphi}+r\cos\varphi}{\cos\varphi\dfrac{dr}{d\varphi}-r\sin\varphi}. \]
+Подставляя в данное уравнение выражения для $x$, $y$ и $\dfrac{dy}{dx}$, будем иметь:
+\[ \frac{\sin\varphi\dfrac{dr}{d\varphi}+r\cos\varphi}{\cos\varphi\dfrac{dr}{d\varphi}-r\sin\varphi}=\frac{r\cos\varphi+r\sin\varphi}{r\cos\varphi-r\sin\varphi}, \]
+или, после упрощений,
+\[ \frac{dr}{d\varphi}=r. \]
+\end{examplebox}
+
+\begin{theorybox}{2°. Замена переменных в выражениях, содержащих частные производные}
+\end{theorybox}
+
+\begin{examplebox}
+Уравнение колебаний струны
+\[ \frac{\partial^2u}{\partial t^2}=a^2\frac{\partial^2u}{\partial x^2}\qquad(a\ne0) \]
+% с. 204
+преобразовать к новым независимым переменным $\alpha$ и $\beta$, где $\alpha=x-at$, $\beta=x+at$.
+
+\solution Выразим частные производные от $u$ по $x$ и $t$ через частные производные от $u$ по $\alpha$ и $\beta$. Применяя формулы дифференцирования сложной функции
+\[ \frac{\partial u}{\partial t}=\frac{\partial u}{\partial\alpha}\frac{\partial\alpha}{\partial t}+\frac{\partial u}{\partial\beta}\frac{\partial\beta}{\partial t},\quad \frac{\partial u}{\partial x}=\frac{\partial u}{\partial\alpha}\frac{\partial\alpha}{\partial x}+\frac{\partial u}{\partial\beta}\frac{\partial\beta}{\partial x}, \]
+получим:
+\[ \frac{\partial u}{\partial t}=\frac{\partial u}{\partial\alpha}(-a)+\frac{\partial u}{\partial\beta}\,a=a\left(\frac{\partial u}{\partial\beta}-\frac{\partial u}{\partial\alpha}\right), \]
+\[ \frac{\partial u}{\partial x}=\frac{\partial u}{\partial\alpha}\cdot1+\frac{\partial u}{\partial\beta}\cdot1=\frac{\partial u}{\partial\alpha}+\frac{\partial u}{\partial\beta}. \]
+Дифференцируем вторично, применяя те же формулы:
+\begin{align*}
+\frac{\partial^2u}{\partial t^2}&=\frac{\partial}{\partial t}\left(\frac{\partial u}{\partial t}\right)=\frac{\partial}{\partial\alpha}\left(\frac{\partial u}{\partial t}\right)\frac{\partial\alpha}{\partial t}+\frac{\partial}{\partial\beta}\left(\frac{\partial u}{\partial t}\right)\frac{\partial\beta}{\partial t}=\\
+&=a\left(\frac{\partial^2u}{\partial\alpha\,\partial\beta}-\frac{\partial^2u}{\partial\alpha^2}\right)(-a)+a\left(\frac{\partial^2u}{\partial\beta^2}-\frac{\partial^2u}{\partial\alpha\,\partial\beta}\right)a=\\
+&=a^2\left(\frac{\partial^2u}{\partial\alpha^2}-2\frac{\partial^2u}{\partial\alpha\,\partial\beta}+\frac{\partial^2u}{\partial\beta^2}\right);\\
+\frac{\partial^2u}{\partial x^2}&=\frac{\partial}{\partial x}\left(\frac{\partial u}{\partial x}\right)=\frac{\partial}{\partial\alpha}\left(\frac{\partial u}{\partial x}\right)\frac{\partial\alpha}{\partial x}+\frac{\partial}{\partial\beta}\left(\frac{\partial u}{\partial x}\right)\frac{\partial\beta}{\partial x}=\\
+&=\left(\frac{\partial^2u}{\partial\alpha^2}+\frac{\partial^2u}{\partial\alpha\,\partial\beta}\right)\cdot1+\left(\frac{\partial^2u}{\partial\alpha\,\partial\beta}+\frac{\partial^2u}{\partial\beta^2}\right)\cdot1=\\
+&=\frac{\partial^2u}{\partial\alpha^2}+2\frac{\partial^2u}{\partial\alpha\,\partial\beta}+\frac{\partial^2u}{\partial\beta^2}.
+\end{align*}
+Подставив в данное уравнение, будем иметь:
+\[ a^2\left(\frac{\partial^2u}{\partial\alpha^2}-2\frac{\partial^2u}{\partial\alpha\,\partial\beta}+\frac{\partial^2u}{\partial\beta^2}\right)=a^2\left(\frac{\partial^2u}{\partial\alpha^2}+2\frac{\partial^2u}{\partial\alpha\,\partial\beta}+\frac{\partial^2u}{\partial\beta^2}\right) \]
+или
+\[ \frac{\partial^2u}{\partial\alpha\,\partial\beta}=0. \]
+\end{examplebox}
+
+\begin{examplebox}
+Преобразовать уравнение $x^2\dfrac{\partial z}{\partial x}+y^2\dfrac{\partial z}{\partial y}+z^2$, приняв за новые независимые переменные $u=x$, $v=\dfrac1y-\dfrac1x$ и за новую функцию $w=\dfrac1z-\dfrac1x$.
+
+\solution Выразим частные производные $\dfrac{\partial z}{\partial x}$ и $\dfrac{\partial z}{\partial y}$ через частные производные $\dfrac{\partial w}{\partial u}$ и $\dfrac{\partial w}{\partial v}$. Для этого продифференцируем данные соотношения между старыми и новыми переменными
+\[ du=dx,\quad dv=\frac{dx}{x^2}-\frac{dy}{y^2},\quad dw=\frac{dx}{x^2}-\frac{dz}{z^2}. \]
+% с. 205
+С другой стороны,
+\[ dw=\frac{\partial w}{\partial u}\,du+\frac{\partial w}{\partial v}\,dv. \]
+Поэтому
+\[ \frac{\partial w}{\partial u}\,du+\frac{\partial w}{\partial v}\,dv=\frac{dx}{x^2}-\frac{dz}{z^2} \]
+или
+\[ \frac{\partial w}{\partial u}\,dx+\frac{\partial w}{\partial v}\left(\frac{dx}{x^2}-\frac{dy}{y^2}\right)=\frac{dx}{x^2}-\frac{dz}{z^2}. \]
+Отсюда
+\[ dz=z^2\left(\frac1{x^2}-\frac{\partial w}{\partial u}-\frac1{x^2}\frac{\partial w}{\partial v}\right)dx+\frac{z^2}{y^2}\frac{\partial w}{\partial v}\,dy \]
+и, следовательно,
+\[ \frac{\partial z}{\partial x}=z^2\left(\frac1{x^2}-\frac{\partial w}{\partial u}-\frac1{x^2}\frac{\partial w}{\partial v}\right) \]
+и
+\[ \frac{\partial z}{\partial y}=\frac{z^2}{y^2}\frac{\partial w}{\partial v}. \]
+Подставляя эти выражения в данное уравнение, получим:
+\[ x^2z^2\left(\frac1{x^2}-\frac{\partial w}{\partial u}-\frac1{x^2}\frac{\partial w}{\partial v}\right)+z^2\frac{\partial w}{\partial v}=z^2 \]
+или
+\[ \frac{\partial w}{\partial u}=0. \]
+\end{examplebox}
+
+\problemshead
+\begin{problemlist}
+\pr{1969} Преобразовать уравнение
+\[ x^2\frac{d^2y}{dx^2}+2x\frac{dy}{dx}+y=0, \]
+полагая $x=e^t$.
+\pr{1970} Преобразовать уравнение
+\[ (1-x^2)\frac{d^2y}{dx^2}-x\frac{dy}{dx}=0, \]
+полагая $x=\cos t$.
+\pr{1971} Преобразовать следующие уравнения, приняв за аргумент $y$:
+\par\smallskip
+а) $\dfrac{d^2y}{dx^2}+2y\left(\dfrac{dy}{dx}\right)^2=0$,
+\par\smallskip
+б) $\dfrac{dy}{dx}\dfrac{d^3y}{dx^3}-3\left(\dfrac{d^2y}{dx^2}\right)^2=0$.
+\pr{1972} Тангенс угла $\mu$, образованного касательной $MT$ и радиусом-вектором $OM$ точки касания (рис.~69), выражается следующим образом:
+\[ \tg\mu=\frac{y'-\dfrac yx}{1+\dfrac yx\,y'}. \]
+Преобразовать это выражение, перейдя к полярным координатам: $x=r\cos\varphi$, $y=r\sin\varphi$.
+\begin{center}
+\begin{tikzpicture}[>={Stealth[length=2mm]}, font=\small, line cap=round, x=0.85cm, y=0.85cm]
+  \coordinate (O) at (0,0);
+  \coordinate (M) at (2.8,2.0);
+  \coordinate (C) at (5.6,0.9);
+  \coordinate (T) at (2.005,0);
+  \draw[->] (-0.2,0) -- (5.6,0) node[below] {$X$};
+  \draw[->] (0,-0.6) -- (0,4.4) node[left] {$Y$};
+  \node[below left] at (O) {$O$};
+  \draw[very thick] ([shift={(190:3)}]C) arc[start angle=190, end angle=100, radius=3];
+  \draw (T) -- (3.24,3.1);
+  \draw[very thick, ->] (O) -- (M);
+  \draw[->] (0.7,0) arc[start angle=0, end angle=35.5, radius=0.7];
+  \node at (1.0,0.28) {$\varphi$};
+  \node[above left] at (1.4,1.0) {$r$};
+  \node[below] at (T) {$T$};
+  \node[above left] at (M) {$M$};
+  \draw[->] ([shift={(35.5:0.9)}]M) arc[start angle=35.5, end angle=68.3, radius=0.9];
+  \node at (3.65,2.9) {$\mu$};
+  \filldraw[fill=white] (M) circle (1.2pt);
+\end{tikzpicture}
+\par\small Рис. 69.
+\end{center}
+% с. 206
+\pr{1973} Формулу кривизны линии
+\[ K=\frac{y''}{[1+(y')^2]^{3/2}} \]
+выразить в полярных координатах $x=r\cos\varphi$, $y=r\sin\varphi$.
+\pr{1974} Преобразовать к новым независимым переменным $u$ и $v$ уравнение
+\[ y\frac{\partial z}{\partial x}-x\frac{\partial z}{\partial y}=0, \]
+если $u=x$, $v=x^2+y^2$.
+\pr{1975} Преобразовать к новым независимым переменным $u$ и $v$ уравнение
+\[ x\frac{\partial z}{\partial x}+y\frac{\partial z}{\partial y}-z=0, \]
+если $u=x$, $v=\dfrac yx$.
+\pr{1976} Уравнение Лапласа
+\[ \frac{\partial^2u}{\partial x^2}+\frac{\partial^2u}{\partial y^2}=0 \]
+преобразовать к полярным координатам $r$ и $\varphi$, полагая
+\[ x=r\cos\varphi,\quad y=r\sin\varphi. \]
+\pr{1977} Преобразовать уравнение
+\[ x^2\frac{\partial^2z}{\partial x^2}-y^2\frac{\partial^2z}{\partial y^2}=0, \]
+полагая $u=xy$ и $v=\dfrac xy$.
+\pr{1978} Преобразовать уравнение
+\[ y\frac{\partial z}{\partial x}-x\frac{\partial z}{\partial y}=(y-x)\,z, \]
+введя новые независимые переменные
+\[ u=x^2+y^2,\quad v=\frac1x+\frac1y \]
+и новую функцию $w=\ln z-(x+y)$.
+\pr{1979} Преобразовать уравнение
+\[ \frac{\partial^2z}{\partial x^2}-2\frac{\partial^2z}{\partial x\,\partial y}+\frac{\partial^2z}{\partial y^2}=0, \]
+приняв за новые независимые переменные $u=x+y$, $v=\dfrac yx$ и за новую функцию $w=\dfrac zx$.
+% с. 207
+\pr{1980} Преобразовать уравнение
+\[ \frac{\partial^2z}{\partial x^2}+2\frac{\partial^2z}{\partial x\,\partial y}+\frac{\partial^2z}{\partial y^2}=0, \]
+полагая $u=x+y$, $v=x-y$, $w=xy-z$, где $w=w(u,\,v)$.
+\end{problemlist}
+
+\bookparagraph{§ 11}{Касательная плоскость и нормаль к поверхности}
+
+\begin{theorybox}{1°. Уравнения касательной плоскости и нормали для случая явного задания поверхности}
+\textit{Касательной плоскостью} к поверхности в точке $M$ (точка касания) называется плоскость, в которой лежат все касательные в точке $M$ к различным кривым, проведенным на поверхности через эту точку.
+
+\textit{Нормалью} к поверхности называется перпендикуляр к касательной плоскости в точке касания.
+
+Если уравнение поверхности в декартовой системе координат задано в явной форме $z=f(x,\,y)$, где $f(x,\,y)$ --- дифференцируемая функция, то уравнение касательной плоскости в точке $M(x_0,\,y_0,\,z_0)$ поверхности есть
+\[ Z-z_0=f_x'(x_0,\,y_0)(X-x_0)+f_y'(x_0,\,y_0)(Y-y_0). \tag{1} \]
+Здесь $z_0=f(x_0,\,y_0)$, а $X$, $Y$, $Z$ --- текущие координаты точки касательной плоскости.
+
+Уравнения нормали имеют вид
+\[ \frac{X-x_0}{f_x'(x_0,\,y_0)}=\frac{Y-y_0}{f_y'(x_0,\,y_0)}=\frac{Z-z_0}{-1}, \tag{2} \]
+где $X$, $Y$, $Z$ --- текущие координаты точки нормали.
+\end{theorybox}
+
+\begin{examplebox}
+Написать уравнения касательной плоскости и нормали к поверхности $z=\dfrac{x^2}2-y^2$ в ее точке $M\,(2;\,-1;\,1)$.
+
+\solution Найдем частные производные данной функции и их значения в точке $M$
+\[ \frac{\partial z}{\partial x}=x,\quad \left(\frac{\partial z}{\partial x}\right)_M=2, \qquad \frac{\partial z}{\partial y}=-2y,\quad \left(\frac{\partial z}{\partial y}\right)_M=2. \]
+Отсюда, применяя формулы (1) и (2), будем иметь: $z-1=2(x-2)+2(y+1)$ или $2x+2y-z-1=0$ --- уравнение касательной плоскости и $\dfrac{x-2}2=\dfrac{y+1}2=\dfrac{z-1}{-1}$ --- уравнения нормали.
+\end{examplebox}
+
+\begin{theorybox}{2°. Уравнения касательной плоскости и нормали для случая неявного задания поверхности}
+В том случае, когда уравнение гладкой поверхности задано в неявной форме
+\[ F(x,\,y,\,z)=0 \]
+и $F(x_0,\,y_0,\,z_0)=0$, соответствующие уравнения будут иметь вид
+\[ F_x'(x_0,\,y_0,\,z_0)(X-x_0)+F_y'(x_0,\,y_0,\,z_0)(Y-y_0)+F_z'(x_0,\,y_0,\,z_0)(Z-z_0)=0 \tag{3} \]
+% с. 208
+--- уравнение касательной плоскости и
+\[ \frac{X-x_0}{F_x'(x_0,\,y_0,\,z_0)}=\frac{Y-y_0}{F_y'(x_0,\,y_0,\,z_0)}=\frac{Z-z_0}{F_z'(x_0,\,y_0,\,z_0)} \tag{4} \]
+--- уравнения нормали.
+\end{theorybox}
+
+\begin{examplebox}
+Написать уравнения касательной плоскости и нормали к поверхности $3xyz-z^3=a^3$ в точке, для которой $x=0$, $y=a$.
+
+\solution Найдем аппликату точки касания, подставив $x=0$, $y=a$ в уравнение поверхности: $-z^3=a^3$, откуда $z=-a$. Таким образом, точка касания есть $M\,(0,\,a,\,-a)$.
+
+Обозначив через $F(x,\,y,\,z)$ левую часть уравнения, найдем частные производные и их значения в точке $M$:
+\[ F_x'=3yz,\quad (F_x')_M=-3a^2, \]
+\[ F_y'=3xz,\quad (F_y')_M=0, \]
+\[ F_z'=3xy-3z^2,\quad (F_z')_M=-3a^2. \]
+Применяя формулы (3) и (4), получим:
+\[ -3a^2(x-0)+0\,(y-a)-3a^2(z+a)=0 \]
+или $x+z+a=0$ --- уравнение касательной плоскости,
+\[ \frac{x-0}{-3a^2}=\frac{y-a}0=\frac{z+a}{-3a^2} \]
+или $\dfrac x1=\dfrac{y-a}0=\dfrac{z+a}1$ --- уравнения нормали.
+\end{examplebox}
+
+\problemshead
+\begin{problemlist}
+\pr{1981} Написать уравнение касательной плоскости и уравнения нормали к следующим поверхностям в указанных точках:
+\par\smallskip
+а) к параболоиду вращения $z=x^2+y^2$ в точке $(1;\,-2;\,5)$;
+\par\smallskip
+б) к конусу $\dfrac{x^2}{16}+\dfrac{y^2}9-\dfrac{z^2}8=0$ в точке $(4;\,3;\,4)$;
+\par\smallskip
+в) к сфере $x^2+y^2+z^2=2Rz$ в точке $(R\cos\alpha;\ R\sin\alpha;\ R)$.
+\pr{1982} В каких точках эллипсоида
+\[ \frac{x^2}{a^2}+\frac{y^2}{b^2}+\frac{z^2}{c^2}=1 \]
+нормаль к нему образует равные углы с осями координат?
+\pr{1983} Через точку $M(3;\,4;\,12)$ сферы $x^2+y^2+z^2=169$ проведены плоскости, перпендикулярные к осям $OX$ и $OY$. Написать уравнение плоскости, проходящей через касательные к получившимся сечениям в их общей точке $M$.
+\pr{1984} Показать, что уравнение касательной плоскости к центральной поверхности 2-го порядка
+\[ ax^2+by^2+cz^2=k \]
+в ее точке $M(x_0,\,y_0,\,z_0)$ имеет вид
+\[ ax_0x+by_0y+cz_0z=k. \]
+% с. 209
+\pr{1985} К поверхности $x^2+2y^2+3z^2=21$ провести касательные плоскости, параллельные плоскости $x+4y+6z=0$.
+\pr{1986} К эллипсоиду $\dfrac{x^2}{a^2}+\dfrac{y^2}{b^2}+\dfrac{z^2}{c^2}=1$ провести касательные плоскости, отсекающие на координатных осях равные по величине отрезки.
+\pr{1987} На поверхности $x^2+y^2-z^2-2x=0$ найти точки, в которых касательные плоскости параллельны координатным плоскостям.
+\pr{1988} Доказать, что касательные плоскости к поверхности $xyz=m^3$ образуют с плоскостями координат тетраэдр постоянного объема.
+\pr{1989} Показать, что касательные плоскости к поверхности $\sqrt x+\sqrt y+\sqrt z=\sqrt a$ отсекают на осях координат отрезки, сумма которых постоянна.
+\pr{1990} Показать, что конус $\dfrac{x^2}{a^2}+\dfrac{y^2}{b^2}=\dfrac{z^2}{c^2}$ и сфера
+\[ x^2+y^2+\left(z-\frac{b^2+c^2}{c}\right)^2=\frac{b^2}{c^2}\,(b^2+c^2) \]
+касаются друг друга в точках $(0,\ \pm b,\ c)$.
+\pr{1991} \textit{Углом между двумя поверхностями} в точке их пересечения называется угол между касательными плоскостями, проведенными к данным поверхностям, в рассматриваемой точке.
+
+Под каким углом пересекаются цилиндр $x^2+y^2=R^2$ и сфера $(x-R)^2+y^2+z^2=R^2$ в точке $M\left(\dfrac R2,\ \dfrac{R\sqrt3}2,\ 0\right)$?
+\pr{1992} Поверхности называются \textit{ортогональными}, если они пересекаются под прямым углом в каждой точке линии их пересечения.
+
+Показать, что поверхности $x^2+y^2+z^2=r^2$ (сфера), $y=x\tg\varphi$ (плоскость) и $z^2=(x^2+y^2)\tg^2\psi$ (конус), являющиеся координатными поверхностями сферических координат $r$, $\varphi$, $\psi$, взаимно ортогональны.
+\pr{1993} Показать, что все плоскости, касательные к конической поверхности $z=xf\left(\dfrac yx\right)$ в ее точке $M(x_0,\,y_0,\,z_0)$, где $x_0\ne0$, проходят через начало координат.
+\pr{1994*} Найти проекции эллипсоида
+\[ x^2+y^2+z^2-xy-1=0 \]
+на координатные плоскости.
+\pr{1995} Доказать, что нормаль в любой точке поверхности вращения $z=f(\sqrt{x^2+y^2})$ $(f'\ne0)$ пересекает ось вращения.
+\end{problemlist}
+
+% с. 210
+\bookparagraph{§ 12}{Формула Тейлора для функции нескольких переменных}
+
+Пусть функция $f(x,\,y)$ имеет в окрестности точки $(a,\,b)$ непрерывные частные производные всех порядков до $(n+1)$-го включительно. Тогда в рассматриваемой окрестности справедлива \textit{формула Тейлора}:
+\begin{multline}
+f(x,\,y)=f(a,\,b)+\frac1{1!}\,[f_x'(a,\,b)(x-a)+f_y'(a,\,b)(y-b)]+\\
++\frac1{2!}\,[f_{xx}''(a,\,b)(x-a)^2+2f_{xy}''(a,\,b)(x-a)(y-b)+f_{yy}''(a,\,b)(y-b)^2]+\dots\\
+\dots+\frac1{n!}\left[(x-a)\frac{\partial}{\partial x}+(y-b)\frac{\partial}{\partial y}\right]^n f(a,\,b)+R_n(x,\,y),
+\tag{1}
+\end{multline}
+где
+\[ R_n(x,\,y)=\frac1{(n+1)!}\left[(x-a)\frac{\partial}{\partial x}+(y-b)\frac{\partial}{dy}\right]^{n+1}f\,[a+\theta(x-a),\ b+\theta(y-b)]\quad(0<\theta<1). \] % в книге так: в знаменателе «dy» вместо «∂y»
+В других обозначениях:
+\begin{multline}
+f(x+h,\,y+k)=f(x,\,y)+\frac1{1!}\,[hf_x'(x,\,y)+kf_y'(x,\,y)]+\frac1{2!}\,[h^2f_{xx}''(x,\,y)+\\
++2hkf_{xy}''(x,\,y)+k^2f_{yy}''(x,\,y)]+\dots+\frac1{n!}\left(h\frac{\partial}{\partial x}+k\frac{\partial}{\partial y}\right)^n f(x,\,y)+\\
++\frac1{(n+1)!}\left(h\frac{\partial}{\partial x}+k\frac{\partial}{\partial y}\right)^{n+1}f(x+\theta h;\ y+\theta k),
+\tag{2}
+\end{multline}
+или
+\begin{multline}
+\Delta f(x,\,y)=df(x,\,y)+\frac1{2!}\,d^2f(x,\,y)+\dots\\
+\dots+\frac1{n!}\,d^nf(x,\,y)+\frac1{(n+1)!}\,d^{n+1}f(x+\theta h;\ y+\theta k).
+\tag{3}
+\end{multline}
+Частный случай формулы (1) при $a=b=0$ называется \textit{формулой Маклорена}.
+
+Аналогичные формулы справедливы для функции трех и большего числа переменных.
+
+\begin{examplebox}
+Найти приращение, получаемое функцией $f(x,\,y)=x^3-2y^3+3xy$ при переходе от значений $x=1$, $y=2$ к значениям $x_1=1+h$, $y_1=2+k$.
+
+\solution Искомое приращение можно найти, применяя формулу (2). Вычислим предварительно последовательные частные производные и их значения в данной точке $(1,\,2)$:
+\begin{align*}
+f_x'(x,\,y)&=3x^2+3y, & f_x'(1;\ 2)&=3\cdot1+3\cdot2=9,\\
+f_y'(x,\,y)&=-6y^2+3x, & f_y'(1;\ 2)&=-6\cdot4+3\cdot1=-21,\\
+f_{xx}''(x,\,y)&=6x, & f_{xx}''(1;\ 2)&=6\cdot1=6,\\
+f_{xy}''(x,\,y)&=3, & f_{xy}''(1;\ 2)&=3,\\
+f_{yy}''(x,\,y)&=-12y, & f_{yy}''(1;\ 2)&=-12\cdot2=-24,\\
+f_{xxx}'''(x,\,y)&=6, & f_{xxx}'''(1;\ 2)&=6,\\
+f_{xxy}'''(x,\,y)&=0, & f_{xxy}'''(1;\ 2)&=0,\\
+f_{xyy}'''(x,\,y)&=0, & f_{xyy}'''(1;\ 2)&=0,\\
+f_{yyy}'''(x,\,y)&=-12, & f_{yyy}'''(1;\ 2)&=-12.
+\end{align*}
+% с. 211
+Все дальнейшие производные тождественно равны нулю. Подставляя найденные результаты в формулу (2), получим:
+\begin{multline*}
+\Delta f(x,\,y)=f(1+h,\,2+k)-f(1,\,2)=h\cdot9+k\,(-21)+{}\\
++\frac1{2!}\,[h^2\cdot6+2hk\cdot3+k^2(-24)]+\frac1{3!}\,[h^3\cdot6+3h^2k\cdot0+3hk^2\cdot0+k^3(-12)]=\\
+=9h-21k+3h^2+3hk-12k^2+h^3-2k^3.
+\end{multline*}
+\end{examplebox}
+
+\begin{problemlist}
+\pr{1996} Разложить $f(x+h,\,y+k)$ по целым положительным степеням $h$ и $k$, если
+\[ f(x,\,y)=ax^2+2bxy+cy^2. \]
+\pr{1997} Функцию $f(x,\,y)=-x^2+2xy+3y^2-6x-2y-4$ разложить по формуле Тейлора в окрестности точки $(-2;\ 1)$.
+\pr{1998} Найти приращение, получаемое функцией $f(x,\,y)=x^2y$ при переходе от значений $x=1$, $y=1$ к значениям
+\[ x_1=1+h,\quad y_1=1+k. \]
+\pr{1999} Функцию $f(x,\,y,\,z)=x^2+y^2+z^2+2xy-yz-4x-3y-z+4$ разложить по формуле Тейлора в окрестности точки $(1;\ 1;\ 1)$.
+\pr{2000} Разложить $f(x+h,\,y+k,\,z+l)$ по целым положительным степеням $h$, $k$ и $l$, если
+\[ f(x,\,y,\,z)=x^2+y^2+z^2-2xy-2xz-2yz. \]
+\pr{2001} Разложить по формуле Маклорена до членов 3-го порядка включительно функцию
+\[ f(x,\,y)=e^x\sin y. \]
+\pr{2002} Разложить по формуле Маклорена до членов 4-го порядка включительно функцию
+\[ f(x,\,y)=\cos x\cos y. \]
+\pr{2003} Разложить по формуле Тейлора в окрестности точки $(1;\ 1)$ до членов 2-го порядка включительно функцию
+\[ f(x,\,y)=y^x. \]
+\pr{2004} Разложить по формуле Тейлора в окрестности точки $(1;\ -1)$ до членов 3-го порядка включительно функцию
+\[ f(x,\,y)=e^{x+y}. \]
+\pr{2005} Вывести приближенные формулы с точностью до членов 2-го порядка относительно величин $\alpha$ и $\beta$ для выражений
+\par\smallskip
+а) $\arctg\dfrac{1+\alpha}{1-\beta}$; \quad б) $\sqrt{\dfrac{(1+\alpha)^m+(1+\beta)^n}2}$,
+\par\smallskip
+если $|\alpha|$ и $|\beta|$ малы по сравнению с 1.
+\pr{2006*} Используя формулы Тейлора до членов 2-го порядка, вычислить приближенно
+\par\smallskip
+а) $\sqrt{1{,}03}$, $\sqrt[3]{0{,}98}$; б) $(0,\,95)^{2{,}01}$.
+% с. 212
+\pr{2007} Пусть $z$ есть та неявная функция от $x$ и $y$, определяемая уравнением $z^3-2xz+y=0$, которая принимает значение $z=1$ при $x=1$ и $y=1$. Написать несколько членов разложения функции $z$ по возрастающим степеням разностей $x-1$ и $y-1$.
+\end{problemlist}
+
+% с. 212
+\bookparagraph{§ 13}{Экстремум функции нескольких переменных}
+
+\begin{theorybox}{1°. Определение экстремума функции}
+Говорят, что функция $f(x,\,y)$ имеет \textit{максимум (минимум)} $f(a,\,b)$ в точке $P(a,\,b)$, если для всех отличных от $P$ точек $P'(x;\,y)$ в достаточно малой окрестности точки $P$ выполнено неравенство $f(a,\,b)>f(x,\,y)$ (или соответственно $f(a,\,b)<f(x,\,y)$). Максимум или минимум функции называется ее \textit{экстремумом}. Аналогично определяется экстремум функции трех и большего числа переменных.
+\end{theorybox}
+
+\begin{theorybox}{2°. Необходимые условия экстремума}
+Точки, в которых дифференцируемая функция $f(x,\,y)$ может достигать экстремума (так называемые \textit{стационарные точки}), находятся путем решения системы уравнений
+\[ f'_x(x,\,y)=0,\quad f'_y(x,\,y)=0 \tag{1} \]
+(\textit{необходимые условия} экстремума). Система (1) эквивалентна одному уравнению $df(x,\,y)=0$. В общем случае в точке экстремума $P(a,\,b)$ функции $f(x,\,y)$ или $df(a,\,b)=0$, или $df(a,\,b)$ не существует.
+\end{theorybox}
+
+\begin{theorybox}{3°. Достаточные условия экстремума}
+Пусть $P(a,\,b)$ --- стационарная точка функции $f(x,\,y)$, т.\,е. $df(a,\,b)=0$. Тогда: а) если $d^2f(a,\,b)<0$ при $dx^2+dy^2>0$, то $f(a,\,b)$ есть \textit{максимум} функции $f(x,\,y)$; б) если $d^2f(a,\,b)>0$ при $dx^2+dy^2>0$, то $f(a,\,b)$ есть \textit{минимум} функции $f(x,\,y)$; в) если $d^2f(a,\,b)$ меняет знак, то $f(a,\,b)$ не является экстремумом функции $f(x,\,y)$.
+
+Приведенные условия эквивалентны следующим: пусть $f'_x(a,\,b)=f'_y(a,\,b)=0$ и $A=f''_{xx}(a,\,b)$, $B=f''_{xy}(a,\,b)$, $C=f''_{yy}(a,\,b)$. Составим \textit{дискриминант}
+\[ \Delta=AC-B^2. \]
+Тогда: 1) если $\Delta>0$, то функция имеет экстремум в точке $P(a,\,b)$, а именно максимум, если $A<0$ (или $C<0$), и минимум, если $A>0$ (или $C>0$); 2) если $\Delta<0$, то экстремума в точке $P(a,\,b)$ нет; 3) если $\Delta=0$, то вопрос о наличии экстремума функции в точке $P(a,\,b)$ остается открытым (требуется дальнейшее исследование).
+\end{theorybox}
+
+\begin{theorybox}{4°. Случай функции многих переменных}
+Для функции трех и большего числа переменных необходимые условия существования экстремума аналогичны условиям 1°, (1), а достаточные условия аналогичны условиям 3°, а), б), в). % в книге так: «1°» (по смыслу 2°)
+\end{theorybox}
+
+\begin{examplebox}
+Исследовать на экстремум функцию
+\[ z=x^3+3xy^2-15x-12y. \]
+\solution Найдем частные производные и составим систему уравнений (1):
+\[ \frac{\partial z}{\partial x}=3x^2+3y^2-15=0,\quad \frac{\partial z}{\partial y}=6xy-12=0 \]
+или
+\[ \left\{\begin{aligned} x^2+y^2-5&=0,\\ xy-2&=0. \end{aligned}\right. \]
+Решая систему, получим четыре стационарные точки:
+\[ P_1(1;\,2);\quad P_2(2;\,1);\quad P_3(-1;\,-2);\quad P_4(-2,\,-1). \]
+% с. 213
+Найдем производные 2-го порядка
+\[ \frac{\partial^2 z}{\partial x^2}=6x,\quad \frac{\partial^2 z}{\partial x\,\partial y}=6y,\quad \frac{\partial^2 z}{\partial y^2}=6x \]
+и составим дискриминант $\Delta=AC-B^2$ для каждой стационарной точки.
+
+1) Для точки $P_1$: $A=\left(\dfrac{\partial^2 z}{\partial x^2}\right)_{P_1}=6$, $B=\left(\dfrac{\partial^2 z}{\partial x\,\partial y}\right)_{P_1}=12$, $C=\left(\dfrac{\partial^2 z}{\partial y^2}\right)_{P_1}=6$, $\Delta=AC-B^2=36-144<0$. Значит, в точке $P_1$ экстремума нет.
+
+2) Для точки $P_2$: $A=12$, $B=6$, $C=12$; $\Delta=144-36>0$, $A>0$. В точке $P_2$ функция имеет минимум. Минимум этот равен значению функции при $x=2$, $y=1$:
+\[ z_{\min}=8+6-30-12=-28. \]
+
+3) Для точки $P_3$: $A=-6$, $B=-12$, $C=-6$; $\Delta=36-144<0$. Экстремума нет.
+
+4) Для точки $P_4$: $A=-12$, $B=-6$, $C=-12$; $\Delta=144-36>0$, $A<0$. В точке $P_4$ функция имеет максимум, равный $z_{\max}=-8-6+30+12=28$.
+\end{examplebox}
+
+\begin{theorybox}{5°. Условный экстремум}
+В простейшем случае \textit{условным экстремумом} функции $f(x,\,y)$ называется максимум или минимум этой функции, достигнутый при условии, что ее аргументы связаны уравнением $\varphi(x,\,y)=0$ (\textit{уравнение связи}). Чтобы найти условный экстремум функции $f(x,\,y)$ при наличии соотношения $\varphi(x,\,y)=0$, составляют так называемую \textit{функцию Лагранжа}
+\[ F(x,\,y)=f(x,\,y)+\lambda\cdot\varphi(x,\,y), \]
+где $\lambda$ --- неопределенный постоянный множитель, и ищут обычный экстремум этой вспомогательной функции. Необходимые условия экстремума сводятся к системе трех уравнений
+\[ \left\{\begin{aligned}
+\frac{\partial F}{\partial x}&=\frac{\partial f}{\partial x}+\lambda\frac{\partial\varphi}{\partial x}=0,\\
+\frac{\partial F}{\partial y}&=\frac{\partial f}{\partial y}+\lambda\frac{\partial\varphi}{\partial y}=0,\\
+\varphi(x,\,y)&=0
+\end{aligned}\right. \tag{2} \]
+с тремя неизвестными $x$, $y$, $\lambda$, из которой можно, вообще говоря, определить эти неизвестные.
+
+Вопрос о существовании и характере условного экстремума решается на основании изучения знака второго дифференциала функции Лагранжа
+\[ d^2F(x,\,y)=\frac{\partial^2F}{\partial x^2}\,dx^2+2\,\frac{\partial^2F}{\partial x\,\partial y}\,dx\,dy+\frac{\partial^2F}{\partial y^2}\,dy^2 \]
+для испытуемой системы значений $x$, $y$, $\lambda$, полученной из (2) при условии, что $dx$ и $dy$ связаны уравнением
+\[ \frac{\partial\varphi}{\partial x}\,dx+\frac{\partial\varphi}{\partial y}\,dy=0\quad (dx^2+dy^2\ne0). \]
+А именно, функция $f(x,\,y)$ имеет условный максимум, если $d^2F<0$, и условный минимум, если $d^2F>0$. В частности, если дискриминант $\Delta$ для функции $F(x,\,y)$ в стационарной точке положителен, то в этой точке имеется условный максимум функции $f(x,\,y)$, если $A<0$ (или $C<0$), и условный минимум, если $A>0$ (или $C>0$).
+
+Аналогично находится условный экстремум функции трех или большего числа переменных при наличии одного или нескольких уравнений связи (число которых, однако, должно быть меньше числа переменных). Здесь приходится вводить в функцию Лагранжа столько неопределенных множителей, сколько имеется уравнений связи.
+\end{theorybox}
+
+% с. 214
+\begin{examplebox}
+Найти экстремум функции
+\[ z=6-4x-3y \]
+при условии, что переменные $x$ и $y$ удовлетворяют уравнению
+\[ x^2+y^2=1. \]
+\solution Геометрически задача сводится к нахождению наибольшего и наименьшего значений аппликаты $z$ плоскости $z=6-4x-3y$ для точек пересечения ее с цилиндром $x^2+y^2=1$.
+
+Составляем функцию Лагранжа
+\[ F(x,\,y)=6-4x-3y+\lambda\,(x^2+y^2-1). \]
+Имеем $\dfrac{\partial F}{\partial x}=-4+2\lambda x$, $\dfrac{\partial F}{\partial y}=-3+2\lambda y$. Необходимые условия дают систему уравнений
+\[ \left\{\begin{aligned} -4+2\lambda x&=0,\\ -3+2\lambda y&=0,\\ x^2+y^2&=1, \end{aligned}\right. \]
+решая которую, найдем:
+\[ \lambda_1=\frac52,\quad x_1=\frac45,\quad y_1=\frac35 \]
+и
+\[ \lambda_2=-\frac52,\quad x_2=-\frac45,\quad y_2=-\frac35, \]
+Так как
+\[ \frac{\partial^2F}{\partial x^2}=2\lambda,\quad \frac{\partial^2F}{\partial x\,\partial y}=0,\quad \frac{\partial^2F}{\partial y^2}=2\lambda, \]
+то
+\[ d^2F=2\lambda\,(dx^2+dy^2). \]
+Если $\lambda=\dfrac52$, $x=\dfrac45$ и $y=\dfrac35$, то $d^2F>0$, и, следовательно, в этой точке функция имеет условный минимум. Если $\lambda=-\dfrac52$, $x=-\dfrac45$ и $y=-\dfrac35$, то $d^2F<0$, и, следовательно, в этой точке функция имеет условный максимум. Таким образом,
+\[ z_{\max}=6+\frac{16}5+\frac95=11, \]
+\[ z_{\min}=6-\frac{16}5-\frac95=1. \]
+\end{examplebox}
+
+\begin{theorybox}{6°. Наибольшее и наименьшее значения функции}
+Функция, дифференцируемая в ограниченной замкнутой области, достигает своего наибольшего (наименьшего) значения или в стационарной точке или в точке границы области.
+\end{theorybox}
+
+\begin{examplebox}
+Определить наибольшее и наименьшее значения функции
+\[ z=x^2+y^2-xy+x+y \]
+в области
+\[ x\le0,\quad y\le0,\quad x+y\ge-3. \]
+% с. 215
+\solution Указанная область есть треугольник (рис.~70).
+
+\begin{center}
+\begin{tikzpicture}[>={Stealth[length=2mm]}, font=\small, line cap=round, x=1.1cm, y=1.1cm]
+  \fill[pattern=north east lines, pattern color=black!70] (-3,0) -- (0,0) -- (0,-3) -- cycle;
+  \draw[->] (-3.7,0) -- (0.9,0) node[right] {$x$};
+  \draw[->] (0,-3.7) -- (0,0.7) node[left] {$y$};
+  \draw[thick] (-3.5,0.5) -- (0.5,-3.5);
+  \draw[thick] (-3,0) -- (0,0) -- (0,-3);
+  \foreach \p in {(-3,0),(0,-3),(-0.5,0),(0,-0.5),(-1.5,-1.5)} \filldraw[fill=white] \p circle (1.4pt);
+  \node[above left] at (-3,0) {$(-3;\,0)$};
+  \node[above left] at (-0.5,0.02) {$\left(-\frac12;\,0\right)$};
+  \node[right] at (0.05,-0.5) {$\left(0;\,-\frac12\right)$};
+  \node[below left] at (-1.5,-1.5) {$\left(-\frac32;\,-\frac32\right)$};
+  \node[right] at (0.05,-3) {$(0;\,-3)$};
+  \node at (-0.75,-0.75) {$M$};
+\end{tikzpicture}
+\par\small Рис. 70.
+\end{center}
+
+1) Найдем стационарные точки:
+\[ \left\{\begin{aligned} z'_x&=2x-y+1=0,\\ z'_y&=2y-x+1=0; \end{aligned}\right. \]
+отсюда $x=-1$, $y=-1$; получаем точку $M(-1;\,-1)$.
+
+В точке $M$ значение функции $z_M=-1$. Исследование на экстремум --- не обязательно.
+
+2) Исследуем функцию на границах области.
+
+При $x=0$ имеем $z=y^2+y$, и задача сводится к отысканию наибольшего и наименьшего значений этой функции одного аргумента на отрезке $-3\le y\le0$. Проведя исследование, найдем, что $(z_{\text{наиб}})_{x=0}=6$ в точке $(0;\,-3)$; $(z_{\text{наим}})_{x=0}=-\dfrac14$ в точке $\left(0;\,-\dfrac12\right)$.
+
+При $y=0$ получаем $z=x^2+x$. Аналогично найдем, что $(z_{\text{наиб}})_{y=0}=6$ в точке $(-3;\,0)$; $(z_{\text{наим}})_{y=0}=-\dfrac14$ в точке $\left(-\dfrac12;\,0\right)$.
+
+При $x+y=-3$ или $y=-3-x$ будем иметь $z=3x^2+9x+6$. Аналогичным образом найдем, что $(z_{\text{наим}})_{x+y=-3}=-\dfrac34$ в точке $\left(-\dfrac32;\,-\dfrac32\right)$; $(z_{\text{наиб}})_{x+y=-3}=6$ совпадает с $(z_{\text{наиб}})_{x=0}$ и $(z_{\text{наиб}})_{y=0}$. На прямой $x+y=-3$ можно было бы исследовать функцию на условный экстремум, не приводя к функции одного аргумента.
+
+3) Сопоставляя все полученные значения функции $z$, заключаем, что $z_{\text{наиб}}=6$ в точках $(0;\,-3)$ и $(-3;\,0)$; $z_{\text{наим}}=-1$ в стационарной точке $M$.
+\end{examplebox}
+
+\problemshead
+\problemslead{Исследовать на экстремум следующие функции двух переменных:}
+\begin{problemgrid}
+\gp{2008}{$z=(x-1)^2+2y^2.$}
+\gp{2009}{$z=(x-1)^2-2y^2.$}
+\gp{2010}{$z=x^2+xy+y^2-2x-y.$}
+\gp{2011}{$z=x^3y^2(6-x-y)\quad(x>0,\ y>0).$}
+\gp{2012}{$z=x^4+y^4-2x^2+4xy-2y^2.$}
+\gp{2013}{$z=xy\sqrt{1-\dfrac{x^2}{a^2}-\dfrac{y^2}{b^2}}.$}
+\gp{2014}{$z=1-(x^2+y^2)^{2/3}.$}
+\gp{2015}{$z=(x^2+y^2)\,e^{-(x^2+y^2)}.$}
+\gp{2016}{$z=\dfrac{1+x-y}{\sqrt{1+x^2+y^2}}.$}
+\gp{2016.1}{$z=\dfrac8x+\dfrac xy+y\quad(x>0,\ y>0).$}
+\gp{2016.2}{$z=e^{x-y}(x^2-2y^2).$}
+\end{problemgrid}
+\problemslead{Найти экстремумы функций трех переменных:}
+\begin{problemgrid}
+\gp{2017}{$u=x^2+y^2+z^2-xy+x-2z.$}
+\gp{2018}{$u=x+\dfrac{y^2}{4x}+\dfrac{z^2}{y}+\dfrac2z\quad(x>0,\ y>0,\ z>0).$}
+\end{problemgrid}
+% с. 216
+\problemslead{Найти экстремумы функций $z$, заданных неявно:}
+\begin{problemgrid}
+\gp{2019*}{$x^2+y^2+z^2-2x+4y-6z-11=0.$}
+\gp{2020}{$x^3-y^2-3x+4y+z^2+z-8=0.$}
+\end{problemgrid}
+\problemslead{Определить условные экстремумы функций:}
+\begin{problemgrid}
+\gp{2021}{$z=xy$ при $x+y=1.$}
+\gp{2022}{$z=x+2y$ при $x^2+y^2=5.$}
+\gp{2023}{$z=x^2+y^2$ при $\dfrac x2+\dfrac y3=1.$}
+\gp{2024}{$z=\cos^2x+\cos^2y$ при $y-x=\dfrac\pi4.$}
+\gp{2025}{$u=x-2y+2z$ при $x^2+y^2+z^2=9.$}
+\gp{2026}{$u=x^2+y^2+z^2$ при $\dfrac{x^2}{a^2}+\dfrac{y^2}{b^2}+\dfrac{z^2}{c^2}=1\ (a>b>c>0).$}
+\gp{2027}{$u=xy^2z^3$ при $x+y+z=12\quad(x>0,\ y>0,\ z>0).$}
+\gp{2028}{$u=xyz$ при условиях: $x+y+z=5$, $xy+yz+zx=8.$}
+\end{problemgrid}
+\begin{problemlist}
+\pr{2029} Доказать неравенство
+\[ \frac{x+y+z}3\ge\sqrt[3]{xyz}, \]
+если $x\ge0$, $y\ge0$, $z\ge0$.
+
+\textit{Указание.} Искать максимум функции $u=xyz$ при условии $x+y+z=S$.
+\pr{2030} Определить наибольшее значение функции $z=1+x+2y$ в областях: а) $x\ge0$, $y\ge0$, $x+y\le1$; б) $x\ge0$, $y\le0$, $x-y\le1$.
+\pr{2031} Определить наибольшие и наименьшие значения функций а) $z=x^2y$ и б) $z=x^2-y^2$ в области $x^2+y^2\le1$.
+\pr{2032} Определить наибольшее и наименьшее значения функции $z=\sin x+\sin y+\sin(x+y)$ в области $0\le x\le\dfrac\pi2$, $0\le y\le\dfrac\pi2$.
+\pr{2033} Определить наибольшее и наименьшее значения функции $z=x^3+y^3-3xy$ в области $0\le x\le2$, $-1\le y\le2$.
+\end{problemlist}
+
+\bookparagraph{§ 14}{Задачи на отыскание наибольших и наименьших значений функций}
+
+\begin{examplebox}
+Положительное число $a$ требуется разбить на три неотрицательных слагаемых так, чтобы их произведение было наибольшим.
+
+\solution Пусть искомые слагаемые будут $x$, $y$, $a-x-y$. Ищем максимум функции $f(x,\,y)=xy(a-x-y)$.
+
+По смыслу задачи функция $f(x,\,y)$ рассматривается внутри замкнутого треугольника $x\ge0$, $y\ge0$, $x+y\le a$ (рис.~71).
+
+Решая систему
+\[ \left\{\begin{aligned} f'_x(x,\,y)&=y(a-2x-y)=0,\\ f'_y(x,\,y)&=x(a-x-2y)=0, \end{aligned}\right. \]
+% с. 217
+получим для внутренности треугольника единственную стационарную точку $\left(\dfrac a3;\,\dfrac a3\right)$. Для нее проверяем выполнение достаточных условий. Имеем
+\[ f''_{xx}(x,\,y)=-2y,\quad f''_{xy}(x,\,y)=a-2x-2y,\quad f''_{yy}(x,\,y)=-2x. \]
+Следовательно,
+\[ A=f''_{xx}\left(\frac a3,\,\frac a3\right)=-\frac23a,\quad B=f''_{xy}\left(\frac a3,\,\frac a3\right)=-\frac13a,\quad C=f''_{yy}\left(\frac a3,\,\frac a3\right)=-\frac23a\ \text{и} \]
+\[ \Delta=AC-B^2>0,\quad A<0. \]
+
+\begin{center}
+\begin{tikzpicture}[>={Stealth[length=2mm]}, font=\small, line cap=round, x=1cm, y=1cm]
+  \draw[->] (0,-0.5) -- (0,3.8) node[left] {$Y$};
+  \draw[->] (-0.5,0) -- (4.2,0) node[below] {$X$};
+  \draw[thick] (-0.3,3.3) -- (3.3,-0.3);
+  \node[below left] at (0,0) {$O$};
+  \filldraw[fill=white] (0,3) circle (1.4pt) node[right=3pt] {$(0,a)$};
+  \filldraw[fill=white] (3,0) circle (1.4pt) node[below=3pt] {$(a,0)$};
+  \filldraw (1,1) circle (1.4pt) node[above right] {$\left(\frac a3;\,\frac a3\right)$};
+\end{tikzpicture}
+\par\small Рис. 71.
+\end{center}
+
+Итак, в точке $\left(\dfrac a3;\,\dfrac a3\right)$ функция достигает максимума. Так как на контуре треугольника функция $f(x,\,y)=0$, то этот максимум будет наибольшим значением функции; т.\,е. произведение будет наибольшим, если $x=y=a-x-y=\dfrac a3$; причем наибольшее значение произведения равно $\dfrac{a^3}{27}$.
+
+\textit{Примечание.} Задачу можно было решать методами условного экстремума, отыскивая максимум функции $u=xyz$ при условии $x+y+z=a$.
+\end{examplebox}
+
+\problemshead
+\begin{problemlist}
+\pr{2034} Из всех прямоугольных параллелепипедов, имеющих данный объем $V$, найти тот, полная поверхность которого наименьшая.
+\pr{2035} При каких размерах открытая прямоугольная ванна данной вместимости $V$ имеет наименьшую поверхность?
+\pr{2036} Из всех треугольников данного периметра $2p$ найти тот, который имеет наибольшую площадь.
+\pr{2037} Найти прямоугольный параллелепипед с данной площадью поверхности $S$, имеющий наибольший объем.
+\pr{2038} Представить положительное число $a$ в виде произведения четырех положительных сомножителей так, чтобы их сумма была наименьшей.
+\pr{2039} На плоскости $XOY$ найти точку $M(x,\,y)$, сумма квадратов расстояний которой от трех прямых: $x=0$, $y=0$, $x-y+1=0$, была бы наименьшей.
+\pr{2040} Найти треугольник данного периметра $2p$, который при вращении около одной из своих сторон образует тело наибольшего объема.
+\pr{2041} На плоскости даны три материальные точки $P_1(x_1,\,y_1)$, $P_2(x_2,\,y_2)$, $P_3(x_3,\,y_3)$ с массами $m_1$, $m_2$, $m_3$. При каком положении точки $P(x,\,y)$ квадратичный момент (момент инерции) данной системы точек относительно точки $P$ (т.\,е. сумма $m_1P_1P^2+m_2P_2P^2+m_3P_3P^2$) будет наименьшим?
+\pr{2042} Через точку $M(a,\,b,\,c)$ провести плоскость, образующую с плоскостями координат тетраэдр наименьшего объема.
+\pr{2043} В эллипсоид вписать прямоугольный параллелепипед наибольшего объема.
+% с. 218
+\pr{2044} Определить наружные размеры открытого прямоугольного ящика с заданной толщиной стенок $\delta$ и емкостью (внутренней) $V$ так, чтобы на его изготовление было затрачено наименьшее количество материала.
+\pr{2045} В какой точке эллипса
+\[ \frac{x^2}{a^2}+\frac{y^2}{b^2}=1 \]
+касательная к нему образует с осями координат треугольник наименьшей площади?
+\pr{2046*} Найти оси эллипса
+\[ 5x^2+8xy+5y^2=9. \]
+\pr{2047} В данный шар вписать цилиндр с наибольшей полной поверхностью.
+\pr{2048} Русла двух рек (в пределах некоторой области) приближенно представляют параболу $y=x^2$ и прямую $x-y-2=0$. Требуется соединить данные реки прямолинейным каналом наименьшей длины. Через какие точки его провести?
+\pr{2049} Найти кратчайшее расстояние от точки $M(1,\,2,\,3)$ до прямой
+\[ \frac x1=\frac y{-3}=\frac z2. \]
+\pr{2050*} Точки $A$ и $B$ расположены в различных оптических средах, отделенных одна от другой прямой линией (рис.~72). Скорость распространения света в первой среде равна $v_1$, во второй --- $v_2$. Пользуясь «принципом Ферма», согласно которому световой луч распространяется вдоль той линии $AMB$, для прохождения которой требуется минимум времени, вывести закон преломления светового луча.
+
+\begin{center}
+\begin{minipage}{0.48\linewidth}\centering
+\begin{tikzpicture}[>={Stealth[length=2mm]}, font=\small, line cap=round, x=0.9cm, y=0.9cm]
+  \draw (-2.9,0) -- (2.2,0);
+  \draw[dashed] (0,-2.7) -- (0,2.4);
+  \coordinate (A) at (-2.2,2.2);
+  \coordinate (M) at (0,0);
+  \coordinate (B) at (1.2,-2.4);
+  \draw[dashed] (A) -- (-2.2,0);
+  \draw[dashed] (B) -- (1.2,0);
+  \draw[very thick] (A) -- (M);
+  \draw[very thick] (M) -- (B);
+  \draw[very thick,->] (A) -- (-0.99,0.99);
+  \draw[very thick,->] (M) -- (0.66,-1.32);
+  \node[above] at (A) {$A$};
+  \node[below right] at (B) {$B$};
+  \node[above right] at (M) {$M$};
+  \node[above left] at (-2.2,0) {$A_1$};
+  \node[above right] at (1.2,0) {$B_1$};
+  \node[left] at (-2.2,1.1) {$a$};
+  \node[right] at (1.2,-1.2) {$b$};
+  \draw[<->] (-2.2,-0.35) -- (1.2,-0.35);
+  \node[below] at (-0.5,-0.35) {$c$};
+  \draw (0,1.0) arc[start angle=90, end angle=135, radius=1.0];
+  \node at (-0.3,1.25) {$\alpha$};
+  \draw (0,-0.8) arc[start angle=270, end angle=297, radius=0.8];
+  \node at (0.22,-1.05) {$\beta$};
+\end{tikzpicture}
+\par\small Рис. 72.
+\end{minipage}\hfill
+\begin{minipage}{0.48\linewidth}\centering
+\begin{tikzpicture}[>={Stealth[length=2mm]}, font=\small, line cap=round, x=0.9cm, y=0.9cm]
+  \draw (-2.9,0) -- (3.3,0);
+  \draw[dashed] (0,-1.1) -- (0,2.0);
+  \coordinate (A) at (-2.2,1.5);
+  \coordinate (M) at (0,0);
+  \coordinate (B) at (2.93,2.0);
+  \draw[dashed] (A) -- (-2.2,0);
+  \draw[dashed] (B) -- (2.93,0);
+  \draw[very thick] (A) -- (M) -- (B);
+  \draw[very thick,->] (A) -- (-0.99,0.825);
+  \draw[very thick,->] (M) -- (1.61,1.1);
+  \node[above] at (A) {$A$};
+  \node[above] at (B) {$B$};
+  \node[below right] at (M) {$M$};
+  \node[below left] at (-2.2,0) {$A_1$};
+  \node[below right] at (2.93,0) {$B_1$};
+  \node[left] at (-2.2,0.75) {$a$};
+  \node[right] at (2.93,1.0) {$b$};
+  \draw[<->] (-2.2,-0.35) -- (2.93,-0.35);
+  \node[below] at (0.35,-0.35) {$c$};
+  \draw (-0.55,0.4) arc[start angle=143, end angle=90, radius=0.7];
+  \node at (-0.7,0.9) {$\alpha$};
+  \draw (0,0.7) arc[start angle=90, end angle=34, radius=0.7];
+  \node at (0.5,0.9) {$\beta$};
+\end{tikzpicture}
+\par\small Рис. 73.
+\end{minipage}
+\end{center}
+\pr{2051} Пользуясь «принципом Ферма», вывести закон отражения светового луча от плоскости в однородной среде (рис.~73).
+\pr{2052*} Если в электрической цепи, имеющей сопротивление $R$, течет ток $I$, то количество тепла, выделяющееся в единицу времени, пропорционально $I^2R$. Определить, как следует разветвить ток $I$ на токи $I_1$, $I_2$, $I_3$ при помощи трех проводов, сопротивления которых $R_1$, $R_2$, $R_3$, чтобы выделение тепла было наименьшим?
+\end{problemlist}
+
+% с. 219
+\bookparagraph{§ 15}{Особые точки плоских кривых}
+
+\begin{theorybox}{1°. Определение особой точки}
+Точка $M(x_0,\,y_0)$ плоской кривой $f(x,\,y)=0$ называется \textit{особой точкой}, если ее координаты одновременно удовлетворяют трем уравнениям:
+\[ f(x_0,\,y_0)=0,\quad f'_x(x_0,\,y_0)=0,\quad f'_y(x_0,\,y_0)=0. \]
+\end{theorybox}
+
+\begin{theorybox}{2°. Основные типы особых точек}
+Пусть в особой точке $M(x_0,\,y_0)$ производные 2-го порядка
+\begin{align*}
+A&=f''_{xx}(x_0,\,y_0),\\
+B&=f''_{xy}(x_0,\,y_0),\\
+C&=f''_{yy}(x_0,\,y_0)
+\end{align*}
+не все равны нулю и
+\[ \Delta=AC-B^2, \]
+тогда:
+
+а) если $\Delta>0$, то $M$ --- \textit{изолированная точка} (рис.~74);
+
+б) если $\Delta<0$, то $M$ --- \textit{узел} \textit{(двойная точка)} (рис.~75);
+
+в) если $\Delta=0$, то $M$ --- или \textit{точка возврата} 1-го рода (рис.~76) или 2-го рода (рис.~77), или \textit{изолированная точка}, или \textit{точка самоприкосновения} (рис.~78).
+
+\begin{center}
+\begin{tikzpicture}[>={Stealth[length=2mm]}, font=\small, line cap=round, x=0.85cm, y=0.85cm]
+  \draw[very thick, domain=-1.5:1.5, samples=60, smooth, variable=\t] plot ({-0.5*sin(deg(1.6*\t))}, {\t});
+  \filldraw[fill=white] (1.6,0.3) circle (1.4pt);
+  \node[above] at (1.6,0.3) {$M$};
+  \begin{scope}[xshift=4.6cm]
+    \draw[domain=-1.6:1.6, samples=80, smooth, very thick, variable=\t] plot ({\t*\t*\t-\t}, {2*(1-\t*\t)});
+    \draw (-1.2,-2.4) -- (1.2,2.4);
+    \draw (-1.2,2.4) -- (1.2,-2.4);
+    \filldraw[fill=white] (0,0) circle (1.4pt);
+    \node[right] at (0.1,0.1) {$M$};
+  \end{scope}
+\end{tikzpicture}
+\par\small Рис. 74.\hspace{4.2cm}Рис. 75.
+\end{center}
+
+При решении задач этого раздела предполагается обязательным построение кривых.
+\end{theorybox}
+
+\begin{center}
+\begin{tikzpicture}[>={Stealth[length=2mm]}, font=\small, line cap=round, x=1cm, y=1cm]
+  % Рис. 76: y^2 = x^3
+  \begin{scope}
+    \draw (-0.2,0) -- (3.2,0);
+    \draw[very thick, domain=0:1.3, samples=40, smooth, variable=\t] plot ({\t*\t}, {0.8*\t*\t*\t});
+    \draw[very thick, domain=0:1.3, samples=40, smooth, variable=\t] plot ({\t*\t}, {-0.8*\t*\t*\t});
+    \filldraw[fill=white] (0,0) circle (1.4pt);
+    \node[above left] at (0,0) {$M$};
+  \end{scope}
+  % Рис. 77: y = x^2 \pm x^{5/2}
+  \begin{scope}[xshift=4.3cm]
+    \draw (-0.2,0) -- (3.2,0);
+    \draw[very thick, domain=0.001:0.95, samples=40, smooth, variable=\t] plot ({2.5*\t}, {1.5*(\t^2+\t^2.5)});
+    \draw[very thick, domain=0.001:0.95, samples=40, smooth, variable=\t] plot ({2.5*\t}, {1.5*(\t^2-\t^2.5)});
+    \filldraw[fill=white] (0,0) circle (1.4pt);
+    \node[above left] at (0,0) {$M$};
+  \end{scope}
+  % Рис. 78: y^2 = x^4
+  \begin{scope}[xshift=9.2cm]
+    \draw[->] (-1.8,0) -- (1.9,0) node[below] {$X$};
+    \draw[->] (0,-1.2) -- (0,1.4) node[left] {$Y$};
+    \draw[very thick, domain=-1.6:1.6, samples=40, smooth, variable=\t] plot ({\t}, {0.5*\t*\t});
+    \draw[very thick, domain=-1.6:1.6, samples=40, smooth, variable=\t] plot ({\t}, {-0.5*\t*\t});
+    \filldraw[fill=white] (0,0) circle (1.4pt);
+    \node[below left] at (0,0) {$O$};
+  \end{scope}
+\end{tikzpicture}
+\par\small Рис. 76.\hspace{3.3cm}Рис. 77.\hspace{3.3cm}Рис. 78.
+\end{center}
+
+\begin{examplebox}
+Показать, что кривая $y^2=ax^2+x^3$ имеет: узел, если $a>0$; изолированную точку, если $a<0$; точку возврата 1-го рода, если $a=0$.
+
+\solution Здесь $f(x,\,y)=ax^2+x^3-y^2$. Найдем частные производные и приравняем их нулю
+\[ f'_x(x,\,y)=2ax+3x^2=0,\quad f'_y(x,\,y)=-2y=0. \]
+Эта система имеет два решения: $O(0;\,0)$ и $N\left(-\dfrac23a;\,0\right)$, но координаты точки $N$ не удовлетворяют уравнению данной кривой. Значит, имеется единственная особая точка $O(0;\,0)$.
+% с. 220
+
+Найдем вторые производные и их значения в точке $O$:
+\begin{align*}
+f''_{xx}(x,\,y)&=2a+6x, & A&=2a,\\
+f''_{xy}(x,\,y)&=0, & B&=0,\\
+f''_{yy}(x,\,y)&=-2, & C&=-2,
+\end{align*}
+\[ \Delta=AC-B^2=-4a. \]
+Следовательно,
+
+если $a>0$, то $\Delta<0$ и точка $O$ --- узел (рис.~79);
+
+если $a<0$, то $\Delta>0$ и точка $O$ --- изолированная точка (рис.~80);
+
+если $a=0$, то $\Delta=0$. Уравнение кривой в этом случае будет $y^2=x^3$ или $y=\pm\sqrt{x^3}$, где $x\ge0$; кривая симметрична относительно оси $OX$, являющейся касательной. Следовательно, точка $M$ --- точка возврата 1-го рода (рис.~81). % в книге так: $M$ вместо $O$
+
+\begin{center}
+\begin{tikzpicture}[>={Stealth[length=2mm]}, font=\small, line cap=round, x=1cm, y=1cm]
+  % Рис. 79: y^2 = x^2 + x^3 (a = 1)
+  \begin{scope}
+    \draw[->] (-1.6,0) -- (2.2,0) node[below] {$X$};
+    \draw[->] (0,-2.6) -- (0,2.6) node[left] {$Y$};
+    \draw[very thick, domain=-1.55:1.55, samples=100, smooth, variable=\t] plot ({1.3*(\t*\t-1)}, {1.3*\t*(\t*\t-1)});
+    \node[below left] at (0,0) {$O$};
+    \node at (1.5,1.2) {$a>0$};
+  \end{scope}
+  % Рис. 80: y^2 = x^3 - x^2 (a = -1)
+  \begin{scope}[xshift=4.5cm]
+    \draw[->] (-1.0,0) -- (3.2,0) node[below] {$X$};
+    \draw[->] (0,-2.6) -- (0,2.6) node[left] {$Y$};
+    \draw[very thick, domain=1:2.4, samples=60, smooth, variable=\t] plot ({1.2*\t-0.2}, {1.2*\t*sqrt(\t-1)});
+    \draw[very thick, domain=1:2.4, samples=60, smooth, variable=\t] plot ({1.2*\t-0.2}, {-1.2*\t*sqrt(\t-1)});
+    \filldraw[fill=white] (0,0) circle (1.4pt);
+    \node[below left] at (0,0) {$O$};
+    \node at (2.4,1.5) {$a<0$};
+  \end{scope}
+  % Рис. 81: y^2 = x^3 (a = 0)
+  \begin{scope}[xshift=9.3cm]
+    \draw[->] (-0.9,0) -- (2.2,0) node[below] {$X$};
+    \draw[->] (0,-2.6) -- (0,2.6) node[left] {$Y$};
+    \draw[very thick, domain=0:1.6, samples=60, smooth, variable=\t] plot ({\t}, {\t^1.5});
+    \draw[very thick, domain=0:1.6, samples=60, smooth, variable=\t] plot ({\t}, {-\t^1.5});
+    \draw[dashed] (0,1) -- (1,1) -- (1,-1) -- (0,-1);
+    \node[below left] at (0,0) {$O$};
+    \node at (1.6,1.6) {$a=0$};
+  \end{scope}
+\end{tikzpicture}
+\par\small Рис. 79.\hspace{3.3cm}Рис. 80.\hspace{3.3cm}Рис. 81.
+\end{center}
+\end{examplebox}
+
+\problemslead{Выяснить характер особых точек кривых:}
+\begin{problemgrid}
+\gp{2053}{$y^2=-x^2+x^4.$}
+\gp{2054}{$(y-x^2)^2=x^5.$}
+\gp{2055}{$a^4y^2=a^2x^4-x^6.$}
+\gp{2056}{$x^2y^2-x^2-y^2=0.$}
+\gp{2057}{$x^3+y^3-3axy=0$ \textit{(декартов лист)}.}
+\gp{2058}{$y^2(a-x)=x^3$ \textit{(циссоида)}.}
+\gp{2059}{$(x^2+y^2)^2=a^2(x^2-y^2)$ \textit{(лемниската)}.}
+\gp{2060}{$(a+x)y^2=(a-x)x^2$ \textit{(строфоида)}.}
+\end{problemgrid}
+\begin{problemlist}
+\pr{2061} $(x^2+y^2)(x-a)^2=b^2x^2$ $(a>0,\ b>0)$ \textit{(конхоида)}. Рассмотреть три случая:
+\[ 1)\ a>b,\qquad 2)\ a=b,\qquad 3)\ a<b. \]
+\pr{2062} Выяснить изменение характера особой точки кривой $y^2=(x-a)(x-b)(x-c)$ в зависимости от значений $a$, $b$, $c$ ($a\le b\le c$ вещественны).
+\end{problemlist}
+
+% с. 221
+\bookparagraph{§ 16}{Огибающая}
+
+\begin{theorybox}{1°. Определение огибающей}
+\textit{Огибающей семейства плоских кривых} называется кривая (или совокупность нескольких кривых), которая касается всех линий данного семейства, причем в каждой своей точке касается какой-нибудь линии рассматриваемого семейства.
+\end{theorybox}
+
+\begin{theorybox}{2°. Уравнения огибающей}
+Если зависящее от одного переменного параметра $\alpha$ семейство кривых
+\[ f(x,\,y,\,\alpha)=0 \]
+имеет огибающую, то параметрические уравнения последней определяются из системы уравнений
+\[ \begin{cases} f(x,\,y,\,\alpha)=0,\\ f'_\alpha(x,\,y,\,\alpha)=0. \end{cases} \tag{1} \]
+Исключая из системы (1) параметр $\alpha$, получим уравнение вида
+\[ D(x,\,y)=0. \tag{2} \]
+
+Следует отметить, что формально получаемая кривая (2) (так называемая \textit{«дискриминантная кривая»}) наряду с огибающей, если таковая имеется, может содержать геометрическое место особых точек данного семейства, не входящее в состав огибающей этого семейства.
+
+При решении задач этого параграфа рекомендуется делать чертежи.
+\end{theorybox}
+
+\begin{examplebox}
+Найти огибающую семейства прямых
+\[ x\cos\alpha+y\sin\alpha-p=0 \quad (p=\mathrm{const},\ p>0). \]
+
+\solution Данное семейство прямых зависит от параметра $\alpha$. Составим систему уравнений (1)
+\[ \begin{cases} x\cos\alpha+y\sin\alpha-p=0,\\ -x\sin\alpha+y\cos\alpha=0. \end{cases} \]
+Решив систему относительно $x$ и $y$, получим параметрические уравнения огибающей
+\[ x=p\cos\alpha,\qquad y=p\sin\alpha. \]
+Возводя оба уравнения в квадрат и складывая, исключим параметр $\alpha$:
+\[ x^2+y^2=p^2. \]
+Таким образом, огибающей данного семейства прямых служит окружность радиуса $p$ с центром в начале координат. Данное же семейство прямых есть семейство касательных к этой окружности (рис.~82).
+\begin{center}
+\begin{tikzpicture}[>={Stealth[length=2mm]}, font=\small, line cap=round, x=0.85cm, y=0.85cm]
+  \def\p{2.2}
+  \draw[->] (-3.6,0) -- (3.9,0) node[below] {$X$};
+  \draw[->] (0,-3.3) -- (0,3.4) node[left] {$Y$};
+  \node[below left] at (0,0) {$O$};
+  \draw[very thick] (0,0) circle (\p);
+  \foreach \a in {80,40,-25,-80,-125,160} {
+    \draw ({\p*cos(\a)-2.0*sin(\a)},{\p*sin(\a)+2.0*cos(\a)}) -- ({\p*cos(\a)+2.0*sin(\a)},{\p*sin(\a)-2.0*cos(\a)});
+  }
+  \draw[dashed] (0,0) -- (\p,0);
+  \node[above] at (1.1,0) {$p$};
+\end{tikzpicture}
+\par\small Рис. 82.
+\end{center}
+\end{examplebox}
+
+\problemshead
+\begin{problemlist}
+\pr{2063} Найти огибающую семейства окружностей
+\[ (x-a)^2+y^2=\frac{a^2}{2}\,. \]
+\pr{2064} Найти огибающую семейства прямых
+\[ y=kx+\frac{p}{2k} \]
+($k$ --- параметр, $p=\mathrm{const}$).
+% с. 222
+\pr{2065} Найти огибающую семейства окружностей одинакового радиуса $R$, центры которых находятся на оси $OX$.
+\pr{2066} Найти кривую, которую огибает отрезок длины $l$, когда его концы скользят по осям координат.
+\pr{2067} Найти огибающую семейства прямых, образующих с осями координат треугольник постоянной площади $S$.
+\pr{2068} Найти огибающую эллипсов постоянной площади $S$, оси симметрии которых совпадают.
+\pr{2069} Исследовать характер «дискриминантных кривых» семейств следующих линий ($C$ --- параметр):
+
+а) кубических парабол $y=(x-C)^3$;
+
+б) полукубических парабол $y^2=(x-C)^3$; % в книге так: вместо минуса в скобке напечатан искажённый знак (похож на «÷»)
+
+в) парабол Нейля $y^3=(x-C)^2$;
+
+г) строфоид $(a+x)(y-C)^2=x^2(a-x)$.
+\pr{2070} Уравнение траектории движения снаряда, выпущенного из точки $O$ с начальной скоростью $v_0$ под углом $\alpha$ к горизонту (без учета сопротивления воздуха), будет
+\[ y=x\tg\alpha-\frac{gx^2}{2v_0^2\cos^2\alpha}\,. \]
+Принимая угол $\alpha$ за параметр, найти огибающую всех траекторий снаряда, расположенных в одной и той же вертикальной плоскости («\textit{парабола безопасности}») (рис.~83).
+\begin{center}
+\begin{tikzpicture}[>={Stealth[length=2mm]}, font=\small, line cap=round, x=0.85cm, y=0.85cm]
+  % v0^2/g = 4: траектория y = x tg a - x^2/(8 cos^2 a); огибающая y = 2 - x^2/8
+  \draw[->] (-4.6,0) -- (4.6,0) node[below] {$X$};
+  \draw[->] (0,0) -- (0,2.6) node[left] {$Y$};
+  \node[below left] at (0,0) {$O$};
+  \draw[very thick, domain=-4:4, samples=60, smooth] plot (\x,{2-\x*\x/8});
+  \foreach \a in {25,50,70} {
+    \pgfmathsetmacro{\R}{4*sin(2*\a)}
+    \draw[domain=0:\R, samples=40, smooth] plot (\x,{\x*tan(\a)-\x*\x/(8*cos(\a)*cos(\a))});
+    \draw[domain=0:\R, samples=40, smooth] plot (-\x,{\x*tan(\a)-\x*\x/(8*cos(\a)*cos(\a))});
+  }
+  \draw[->, thick] (0,0) -- (40:3.4) node[above right] {$v_0$};
+  \draw[->] (1.0,0) arc[start angle=0, end angle=40, radius=1.0];
+  \node at (1.35,0.3) {$\alpha$};
+\end{tikzpicture}
+\par\small Рис. 83.
+\end{center}
+\end{problemlist}
+
+\bookparagraph{§ 17}{Длина дуги пространственной кривой}
+
+\textit{Дифференциал дуги} пространственной кривой в прямоугольных декартовых координатах равен
+\[ ds=\sqrt{dx^2+dy^2+dz^2}, \]
+где $x,\,y,\,z$ --- текущие координаты точки кривой.
+
+Если
+\[ x=x(t),\quad y=y(t),\quad z=z(t) \]
+--- параметрические уравнения пространственной кривой, то длина дуги участка ее от $t=t_1$ до $t=t_2$ равна
+\[ s=\int_{t_1}^{t_2}\sqrt{\left(\frac{dx}{dt}\right)^2+\left(\frac{dy}{dt}\right)^2+\left(\frac{dz}{dt}\right)^2}\,dt. \]
+
+\problemslead{В задачах 2071--2076 найти длину дуги кривой:}
+\begin{problemlist}
+\pr{2071} $x=t$, $y=t^2$, $z=\dfrac{2t^3}{3}$ от $t=0$ до $t=2$.
+\pr{2072} $x=2\cos t$, $y=2\sin t$, $z=\dfrac{3}{\pi}\,t$ от $t=0$ до $t=\pi$.
+% с. 223
+\pr{2073} $x=e^t\cos t$, $y=e^t\sin t$, $z=e^t$ от $t=0$ до произвольного $t$.
+\pr{2074} $y=\dfrac{x^2}{2}$, $z=\dfrac{x^3}{6}$ от $x=0$ до $x=6$.
+\pr{2075} $x^2=3y$, $2xy=9z$ от точки $O(0;\;0;\;0)$ до точки $M(3;\;3;\;2)$.
+\pr{2076} $y=a\arcsin\dfrac{x}{a}$, $z=\dfrac{a}{4}\ln\dfrac{a+x}{a-x}$ от точки $O(0;\;0;\;0)$ до точки $M(x_0,\,y_0,\,z_0)$.
+\end{problemlist}
+
+\begin{problemlist}
+\pr{2077} Положение точки для любого момента $t$ $(t>0)$ определяется уравнениями
+\[ x=2t,\quad y=\ln t,\quad z=t^2. \]
+Найти среднюю скорость движения между моментами $t=1$ и $t=10$.
+\end{problemlist}
+
+\bookparagraph{§ 18}{Вектор-функции скалярного аргумента}
+
+\begin{theorybox}{1°. Производная вектор-функции скалярного аргумента}
+\textit{Вектор-функция} $\vv a=\vv a(t)$ может быть определена путем задания трех скалярных функций $a_x(t)$, $a_y(t)$ и $a_z(t)$ --- ее проекций на координатные оси:
+\[ \vv a=a_x(t)\,\vv i+a_y(t)\,\vv j+a_z(t)\,\vv k. \]
+% в книге так: во второй проекции подстрочный знак напечатан похожим на «v» (a_v), набрано a_y
+Производная вектор-функции $\vv a=\vv a(t)$ по скалярному аргументу $t$ есть новая вектор-функция, определяемая равенством
+\[ \frac{d\vv a}{dt}=\lim_{\Delta t\to0}\frac{\vv a(t+\Delta t)-\vv a(t)}{\Delta t}=\frac{da_x(t)}{dt}\,\vv i+\frac{da_y(t)}{dt}\,\vv j+\frac{da_z(t)}{dt}\,\vv k. \]
+Модуль производной вектор-функции равен
+\[ \left|\frac{d\vv a}{dt}\right|=\sqrt{\left(\frac{da_x}{dt}\right)^2+\left(\frac{da_y}{dt}\right)^2+\left(\frac{da_z}{dt}\right)^2}. \]
+Конец переменного радиуса-вектора $\vv r=\vv r(t)$ описывает в пространстве кривую
+\[ \vv r=x(t)\,\vv i+y(t)\,\vv j+z(t)\,\vv k, \]
+называемую \textit{годографом} вектора $\vv r$.
+
+Производная $\dfrac{d\vv r}{dt}$ представляет собой вектор, касательный к годографу в соответствующей точке, причем
+\[ \left|\frac{d\vv r}{dt}\right|=\frac{ds}{dt}, \]
+где $s$ --- длина дуги годографа, отсчитываемая от некоторой начальной точки. В частности, $\left|\dfrac{d\vv r}{ds}\right|=1$.
+
+Если параметр $t$ есть время, то $\dfrac{d\vv r}{dt}=\vv v$ --- \textit{еектор скороста} конца вектора $\vv r$, а $\dfrac{d^2\vv r}{dt^2}=\dfrac{d\vv v}{dt}=\vv w$ --- \textit{вектор ускорения} конца вектора $\vv r$.
+% в книге так: «еектор скороста»
+\end{theorybox}
+
+% с. 224
+\begin{theorybox}{2°. Основные правила дифференцирования вектор-функции скалярного аргумента}
+\begin{enumerate}
+\item[1)] $\dfrac{d}{dt}(\vv a+\vv b-\vv c)=\dfrac{d\vv a}{dt}+\dfrac{d\vv b}{dt}-\dfrac{d\vv c}{dt}$;
+\item[2)] $\dfrac{d}{dt}(m\vv a)=m\dfrac{d\vv a}{dt}$, где $m$ --- постоянный скаляр;
+\item[3)] $\dfrac{d}{dt}(\varphi\vv a)=\dfrac{d\varphi}{dt}\,\vv a+\varphi\dfrac{d\vv a}{dt}$, где $\varphi(t)$ --- скалярная функция от $t$;
+\item[4)] $\dfrac{d}{dt}(\vv a\vv b)=\dfrac{d\vv a}{dt}\,\vv b+\vv a\dfrac{d\vv b}{dt}$;
+\item[5)] $\dfrac{d}{dt}(\vv a\times\vv b)=\dfrac{d\vv a}{dt}\times\vv b+\vv a\times\dfrac{d\vv b}{dt}$;
+\item[6)] $\dfrac{d}{dt}\,\vv a[\varphi(t)]=\dfrac{d\vv a}{d\varphi}\cdot\dfrac{d\varphi}{dt}$;
+\item[7)] $\vv a\dfrac{d\vv a}{dt}=0$, если $|\vv a|=\mathrm{const}$.
+\end{enumerate}
+\end{theorybox}
+
+\begin{examplebox}
+Радиус-вектор движущейся точки в любой момент времени задан уравнением
+\[ \vv r=\vv i-4t^2\vv j+3t^2\vv k. \tag{1} \]
+Определить траекторию движения, скорость и ускорение движения.
+
+\solution Из уравнения (1) имеем:
+\[ x=1,\quad y=-4t^2,\quad z=3t^2. \]
+Исключая время $t$, находим, что траектория движения есть прямая линия
+\[ \frac{x-1}{0}=\frac{y}{-4}=\frac{z}{3}\,. \]
+Из уравнения (1), дифференцируя, находим скорость движения
+\[ \frac{d\vv r}{dt}=-8t\,\vv j+6t\,\vv k \]
+и ускорение движения
+\[ \frac{d^2\vv r}{dt^2}=-8\vv j+6\vv k. \]
+Величина скорости равна
+\[ \left|\frac{d\vv r}{dt}\right|=\sqrt{(-8t)^2+(6t)^2}=10\,|t|. \]
+Отметим, что ускорение постоянно и имеет величину
+\[ \left|\frac{d^2\vv r}{dt^2}\right|=\sqrt{(-8)^2+6^2}=10. \]
+\end{examplebox}
+
+\begin{problemlist}
+\pr{2078} Показать, что векторное уравнение $\vv r-\vv r_1=(\vv r_2-\vv r_1)\,t$, где $\vv r_1$ и $\vv r_2$ --- радиусы-векторы двух данных точек, является уравнением прямой.
+\pr{2079} Определить, какие линии являются годографами следующих вектор-функций:
+
+\begin{tabular}{@{}l@{\qquad}l@{}}
+а) $\vv r=\vv a t+\vv c$; & в) $\vv r=\vv a\cos t+\vv b\sin t$; \\[4pt]
+б) $\vv r=\vv a t^2+\vv b t$; & г) $\vv r=\vv a\ch t+\vv b\sh t$,
+\end{tabular}
+
+где $\vv a$, $\vv b$ и $\vv c$ --- постоянные векторы, причем векторы $\vv a$ и $\vv b$ перпендикулярны друг другу.
+% с. 225
+\pr{2080} Найти производную вектор-функцию от функции $\vv a(t)=a(t)\,\vv a^0(t)$, где $a(t)$ --- скалярная функция, а $\vv a^0(t)$ --- единичный вектор, в случаях, когда вектор $\vv a(t)$ изменяется: 1) только по длине, 2) только по направлению, 3) по длине и по направлению (общий случай). Выяснить геометрический смысл полученных результатов.
+\pr{2081} Пользуясь правилами дифференцирования вектор-функции по скалярному аргументу, вывести формулу для дифференцирования смешанного произведения трех вектор-функций $\vv a$, $\vv b$ и $\vv c$.
+\pr{2082} Найти производную по параметру $t$ объема параллелепипеда, построенного на трех векторах:
+\[ \begin{aligned} \vv a&=\vv i+t\vv j+t^2\vv k;\\ \vv b&=2t\vv i-\vv j+t^3\vv k;\\ \vv c&=-t^2\vv i+t^3\vv j+\vv k. \end{aligned} \]
+\pr{2083} Уравнение движения
+\[ \vv r=3\vv i\cos t+4\vv j\sin t, \]
+где $t$ --- время. Определить траекторию движения, скорость и ускорение движения. Построить траекторию движения и векторы скорости и ускорения для моментов $t=0$, $t=\dfrac{\pi}{4}$ и $t=\dfrac{\pi}{2}$.
+\pr{2084} Уравнение движения
+\[ \vv r=2\vv i\cos t+2\vv j\sin t+3\vv k t. \]
+Определить траекторию движения, скорость и ускорение движения. Чему равны величины скорости и ускорения движения и каковы их направления для моментов $t=0$ и $t=\dfrac{\pi}{2}$?
+\pr{2085} Уравнение движения
+\[ \vv r=\vv i\cos\alpha\cos\omega t+\vv j\sin\alpha\cos\omega t+\vv k\sin\omega t, \]
+где $\alpha$ и $\omega$ --- постоянные и $t$ --- время. Определить траекторию движения, величины и направления скорости и ускорения движения.
+\pr{2086} Уравнение движения снаряда (без учета сопротивления воздуха)
+\[ \vv r=\vv v_0 t-\frac{gt^2}{2}\,\vv k, \]
+где $\vv v_0\{v_{0x},\,v_{0y},\,v_{0z}\}$ --- начальная скорость. Найти скорость и ускорение в любой момент времени.
+\pr{2087} Доказать, что если точка движется по параболе $y=\dfrac{x^2}{a}$, $z=0$ таким образом, что проекция скорости на ось $OX$ остается постоянной $\left(\dfrac{dx}{dt}=\mathrm{const}\right)$, то и ускорение остается постоянным.
+% с. 226
+\pr{2088} Точка, находящаяся на нарезке винта, завинчиваемого в балку, описывает винтовую линию
+\[ x=a\cos\theta,\quad y=a\sin\theta,\quad z=h\theta, \]
+где $\theta$ --- угол поворота винта, $a$ --- радиус винта, а $h$ --- высота подъема при повороте на один радиан. Определить скорость движения точки.
+\pr{2089} Найти скорость точки на окружности колеса радиуса $a$, вращающегося с постоянной угловой скоростью $\omega$ так, что его центр при этом движется прямолинейно с постоянной скоростью $v_0$.
+\end{problemlist}
+
+\bookparagraph{§ 19}{Естественный трехгранник пространственной кривой}
+
+Во всякой неособой точке $M(x,\,y,\,z)$ пространственной кривой $\vv r=\vv r(t)$ можно построить \textit{естественный трехгранник (триэдр)}, состоящий из трех взаимно перпендикулярных плоскостей (рис.~84):
+
+1) \textit{соприкасающейся} плоскости $MM_1M_2$ --- содержащей векторы $\dfrac{d\vv r}{dt}$ и $\dfrac{d^2\vv r}{dt^2}$;
+
+2) \textit{нормальной} плоскости $MM_2M_3$ --- перпендикулярной к вектору $\dfrac{d\vv r}{dt}$ и
+
+3) \textit{спрямляющей} плоскости $MM_1M_3$ --- перпендикулярной к двум первым плоскостям.
+
+\begin{center}
+\begin{tikzpicture}[>={Stealth[length=2mm]}, font=\small, line cap=round, x=0.9cm, y=0.9cm]
+  \coordinate (M) at (0,0);
+  \coordinate (O) at (-3.2,-0.9);
+  \coordinate (M1) at (0.5,-4.2);
+  \coordinate (M2) at (3.6,0);
+  \coordinate (M3) at (0,5.2);
+  \coordinate (B) at (0,4.4);
+  \coordinate (N) at (3.2,0);
+  \coordinate (T) at (0.45,-3.6);
+  % рёбра трёхгранника
+  \draw (M) -- (M3);
+  \draw (M) -- (M2);
+  \draw (M) -- (M1);
+  % дуги плоскостей
+  \draw (B) to[bend left=18] (N);
+  \draw (N) to[bend left=10] (T);
+  \draw (B) to[bend right=12] (M);
+  \draw (M) to[bend left=15] (T);
+  \draw (M) to[bend right=15] (N);
+  \draw[->, thick] (M) -- (0,1.5) node[left] {$\symbfit{\beta}$};
+  \draw[->, thick] (M) -- (1.3,0) node[above left] {$\symbfit{\nu}$};
+  \draw[->, thick] (M) -- (0.2,-1.6) node[left] {$\symbfit{\tau}$};
+  \draw[->, thick] (O) -- (M) node[pos=0.5, above left] {$\vv r$};
+  \draw[->, thick] (M) -- (2.0,-0.9) node[right] {\scriptsize $\dfrac{d^2\vv r}{dt^2}$};
+  \draw[->, thick] (M) -- (T) node[pos=0.8, left] {\scriptsize $\vv T=\dfrac{d\vv r}{dt}$};
+  \node[left] at (O) {$O$};
+  \node[left] at (M) {$M$};
+  \node[above right] at (M3) {$M_3$};
+  \node[left] at (B) {$B$};
+  \node[above right] at (M2) {$M_2$};
+  \node[below right] at (N) {$N$};
+  \node[below right] at (M1) {$M_1$};
+  \node[font=\scriptsize\itshape, align=center] at (-2.0,3.2) {спрямляющая\\плоскость};
+  \node[font=\scriptsize\itshape, align=center] at (2.9,3.4) {нормальная\\плоскость};
+  \node[font=\scriptsize\itshape, align=center] at (3.4,-2.4) {соприкасающаяся\\плоскость};
+\end{tikzpicture}
+\par\small Рис. 84.
+\end{center}
+
+В пересечении получаются три прямые: 1) \textit{касательная} $MM_1$; 2) \textit{главная нормаль} $MM_2$; 3) \textit{бинормаль} $MM_3$, определяемые соответственно векторами:
+
+1) $\vv T=\dfrac{d\vv r}{dt}$ (\textit{вектор касательной});
+
+2) $\vv B=\dfrac{d\vv r}{dt}\times\dfrac{d^2\vv r}{dt^2}$ (\textit{вектор бинормали});
+
+3) $\vv N=\vv B\times\vv T$ (\textit{вектор главной нормали}).
+
+Соответствующие единичные векторы
+\[ \symbfit{\tau}=\frac{\vv T}{|\vv T|};\quad \symbfit{\beta}=\frac{\vv B}{|\vv B|};\quad \symbfit{\nu}=\frac{\vv N}{|\vv N|} \]
+могут быть вычислены по формулам
+\[ \symbfit{\tau}=\frac{d\vv r}{ds};\quad \symbfit{\nu}=\frac{\dfrac{d\symbfit{\tau}}{ds}}{\left|\dfrac{d\symbfit{\tau}}{ds}\right|};\quad \symbfit{\beta}=\symbfit{\tau}\times\symbfit{\nu}. \]
+
+Если $X$, $Y$, $Z$ --- текущие координаты точки касательной, то уравнения касательной в точке $M(x,\,y,\,z)$ имеют вид
+\[ \frac{X-x}{T_x}=\frac{Y-y}{T_y}=\frac{Z-z}{T_z}\,, \tag{1} \]
+% с. 227
+где $T_x=\dfrac{dx}{dt}$, $T_y=\dfrac{dy}{dt}$, $T_z=\dfrac{dz}{dt}$; из условия перпендикулярности прямой и плоскости получаем уравнение нормальной плоскости
+\[ T_x(X-x)+T_y(Y-y)+T_z(Z-z)=0. \tag{2} \]
+Заменяя в уравнениях (1) и (2) $T_x$, $T_y$, $T_z$ на $B_x$, $B_y$, $B_z$ и $N_x$, $N_y$, $N_z$, получим уравнения бинормали и главной нормали и, соответственно, соприкасающейся плоскости и спрямляющей плоскости.
+
+\begin{examplebox}
+Найти основные единичные векторы $\symbfit{\tau}$, $\symbfit{\nu}$ и $\symbfit{\beta}$ кривой
+\[ x=t,\quad y=t^2,\quad z=t^3 \]
+в точке $t=1$.
+
+Написать уравнения касательной, главной нормали и бинормали в этой точке.
+
+\solution Имеем:
+\[ \vv r=t\vv i+t^2\vv j+t^3\vv k \]
+и
+\[ \begin{aligned} \frac{d\vv r}{dt}&=\vv i+2t\vv j+3t^2\vv k,\\ \frac{d^2\vv r}{dt^2}&=2\vv j+6t\vv k. \end{aligned} \]
+Отсюда при $t=1$ получим:
+\[ \vv T=\frac{d\vv r}{dt}=\vv i+2\vv j+3\vv k; \]
+\[ \vv B=\frac{d\vv r}{dt}\times\frac{d^2\vv r}{dt^2}=\begin{vmatrix}\vv i&\vv j&\vv k\\1&2&3\\0&2&6\end{vmatrix}=6\vv i-6\vv j+2\vv k; \]
+\[ \vv N=\vv B\times\vv T=\begin{vmatrix}\vv i&\vv j&\vv k\\6&-6&2\\1&2&3\end{vmatrix}=-22\vv i-16\vv j+18\vv k. \]
+Следовательно,
+\[ \symbfit{\tau}=\frac{\vv i+2\vv j+3\vv k}{\sqrt{14}}\,,\quad \symbfit{\beta}=\frac{3\vv i-3\vv j+\vv k}{\sqrt{19}}\,,\quad \symbfit{\nu}=\frac{-11\vv i-8\vv j+9\vv k}{\sqrt{266}}\,. \]
+Так как при $t=1$ имеем $x=1$, $y=1$, $z=1$, то
+\[ \frac{x-1}{1}=\frac{y-1}{2}=\frac{z-1}{3} \]
+--- уравнения касательной,
+\[ \frac{x-1}{3}=\frac{y-1}{-3}=\frac{z-1}{1} \]
+--- уравнения бинормали и
+\[ \frac{x-1}{-11}=\frac{y-1}{-8}=\frac{z-1}{9} \]
+--- уравнения главной нормали.
+\end{examplebox}
+
+Если пространственная кривая задана как пересечение двух поверхностей
+\[ F(x,\,y,\,z)=0,\quad G(x,\,y,\,z)=0, \]
+то вместо векторов $\dfrac{d\vv r}{dt}$ и $\dfrac{d^2\vv r}{dt^2}$ можно брать векторы $d\vv r\{dx,\,dy,\,dz\}$ и
+% с. 228
+$d^2\vv r\{d^2x,\,d^2y,\,d^2z\}$, причем одну из переменных $x$, $y$, $z$ можно считать независимой и полагать ее второй дифференциал равным нулю.
+
+\begin{examplebox}
+Написать уравнение соприкасающейся плоскости окружности
+\[ x^2+y^2+z^2=6,\quad x+y+z=0 \tag{3} \]
+в точке ее $M(1;\;1;\;-2)$.
+
+\solution Дифференцируя систему (3), считая $x$ независимой переменной, будем иметь:
+\[ \begin{aligned} x\,dx+y\,dy+z\,dz&=0,\\ dx+dy+dz&=0 \end{aligned} \]
+и
+\[ \begin{aligned} dx^2+dy^2+y\,d^2y+dz^2+z\,d^2z&=0,\\ d^2y+d^2z&=0. \end{aligned} \]
+Полагая $x=1$, $y=1$, $z=-2$, получим:
+\[ dy=-dx;\quad dz=0; \]
+\[ d^2y=-\frac{2}{3}\,dx^2;\quad d^2z=\frac{2}{3}\,dx^2. \]
+Следовательно, соприкасающаяся плоскость определяется векторами
+\[ \{dx,\,-dx,\,0\}\quad\text{и}\quad\left\{0,\;-\frac{2}{3}\,dx^2,\;\frac{2}{3}\,dx^2\right\} \]
+или
+\[ \{1,\,-1,\,0\}\quad\text{и}\quad\{0,\,-1,\,1\}. \]
+Отсюда нормальный вектор соприкасающейся плоскости есть
+\[ \vv B=\begin{vmatrix}\vv i&\vv j&\vv k\\1&-1&0\\0&-1&1\end{vmatrix}=-\vv i-\vv j-\vv k \]
+и, следовательно, ее уравнение
+\[ -1\,(x-1)-(y-1)-(z+2)=0, \]
+т. е.
+\[ x+y+z=0, \]
+что и должно быть, так как наша кривая расположена в этой плоскости.
+\end{examplebox}
+
+\begin{problemlist}
+\pr{2090} Найти основные единичные векторы $\symbfit{\tau}$, $\symbfit{\nu}$, $\symbfit{\beta}$ кривой
+\[ x=1-\cos t,\quad y=\sin t,\quad z=t \]
+в точке $t=\dfrac{\pi}{2}$.
+\pr{2091} Найти единичные векторы касательной и главной нормали конической спирали
+\[ \vv r=e^t(\vv i\cos t+\vv j\sin t+\vv k) \]
+в произвольной точке. Определить углы, составляемые этими прямыми с осью $OZ$.
+\pr{2092} Найти основные единичные векторы $\symbfit{\tau}$, $\symbfit{\nu}$, $\symbfit{\beta}$ кривой
+\[ y=x^2,\quad z=2x \]
+в точке $x=2$.
+\pr{2093} Для винтовой линии
+\[ x=a\cos t,\quad y=a\sin t,\quad z=bt \]
+% с. 229
+написать уравнения прямых, составляющих ребра естественного трехгранника в произвольной точке линии. Определить направляющие косинусы касательной и главной нормали.
+\pr{2094} Написать уравнения плоскостей, образующих естественный трехгранник кривой
+\[ x^2+y^2+z^2=6,\quad x^2-y^2+z^2=4 \]
+в точке ее $M(1;\;1;\;2)$.
+\pr{2095} Составить уравнения касательной, нормальной плоскости и соприкасающейся плоскости кривой
+\[ x=t,\quad y=t^2,\quad z=t^3 \text{ в точке } M(2;\;4;\;8). \]
+\pr{2096} Составить уравнения касательной, главной нормали и бинормали в произвольной точке кривой
+\[ x=\frac{t^4}{4}\,,\quad y=\frac{t^3}{3}\,,\quad z=\frac{t^2}{2}\,. \]
+Найти точки, в которых касательная к этой кривой будет параллельна плоскости $x+3y+2z-10=0$.
+\pr{2097} Составить уравнения касательной, соприкасающейся плоскости, главной нормали и бинормали кривой
+\[ x=t,\quad y=-t,\quad z=\frac{t^2}{2} \]
+в точке $t=2$. Вычислить направляющие косинусы бинормали в этой точке.
+\pr{2098} Написать уравнения касательной и нормальной плоскости к следующим кривым:
+
+а) $x=R\cos^2 t$, $y=R\sin t\cos t$, $z=R\sin t$ при $t=\dfrac{\pi}{4}$;
+
+б) $z=x^2+y^2$, $x=y$ в точке $(1;\;1;\;2)$;
+
+в) $x^2+y^2+z^2=25$, $x+z=5$ в точке $(2;\;2\sqrt{3};\;3)$.
+\pr{2099} Найти уравнение нормальной плоскости к кривой $z=x^2-y^2$, $y=x$ в начале координат.
+\pr{2100} Найти уравнение соприкасающейся плоскости к кривой $x=e^t$, $y=e^{-t}$, $z=t\sqrt{2}$ в точке $t=0$.
+\pr{2101} Найти уравнения соприкасающейся плоскости к кривым:
+
+а) $x^2+y^2+z^2=9$, $x^2-y^2=3$ в точке $(2;\;1;\;2)$;
+
+б) $x^2=4y$, $x^3=24z$ в точке $(6;\;9;\;9)$;
+
+в) $x^2+z^2=a^2$, $y^2+z^2=b^2$ в любой точке кривой $(x_0,\,y_0,\,z_0)$.
+\pr{2102} Составить уравнения соприкасающейся плоскости, главной нормали и бинормали к кривой
+\[ y^2=x,\quad x^2=z \text{ в точке } (1;\;1;\;1). \]
+% с. 230
+\pr{2103} Составить уравнения соприкасающейся плоскости, главной нормали и бинормали к конической винтовой линии $x=t\cos t$, $y=t\sin t$, $z=bt$ в начале координат. Найти единичные векторы касательной, главной нормали и бинормали в начале координат.
+\end{problemlist}
+
+\bookparagraph{§ 20}{Кривизна и кручение пространственной кривой}
+
+\begin{theorybox}{1°. Кривизна}
+Под \textit{кривизной} кривой в точке $M$ понимается число
+\[ K=\frac{1}{R}=\lim_{\Delta s\to0}\frac{\varphi}{\Delta s}\,, \]
+где $\varphi$ --- угол поворота касательной (\textit{угол смежности}) на участке кривой $\smile\!MN$, $\Delta s$ --- длина дуги этого участка кривой. $R$ называется \textit{радиусом кривизны}. Если кривая задана уравнением $\vv r=\vv r(s)$, где $s$ --- длина дуги, то
+\[ \frac{1}{R}=\left|\frac{d^2\vv r}{ds^2}\right|. \]
+Для случая общего параметрического задания кривой имеем:
+\[ \frac{1}{R}=\frac{\left|\dfrac{d\vv r}{dt}\times\dfrac{d^2\vv r}{dt^2}\right|}{\left|\dfrac{d\vv r}{dt}\right|^3}\,. \tag{1} \]
+\end{theorybox}
+
+\begin{theorybox}{2°. Кручение}
+Под \textit{кручением} (\textit{второй кривизной}) кривой в точке $M$ понимается число
+\[ T=\frac{1}{\varrho}=\lim_{\Delta s\to0}\frac{\theta}{\Delta s}\,, \]
+где $\theta$ --- угол поворота бинормали (\textit{угол смежности второго рода}) на участке кривой $\smile\!MN$. Величина $\varrho$ называется \textit{радиусом кручения} или \textit{радиусом второй кривизны}. Если $\vv r=\vv r(s)$, то
+\[ \frac{1}{\varrho}=\mp\left|\frac{d\symbfit{\beta}}{ds}\right|=\frac{\dfrac{d\vv r}{ds}\ \dfrac{d^2\vv r}{ds^2}\ \dfrac{d^3\vv r}{ds^3}}{\left(\dfrac{d^2\vv r}{ds^2}\right)^2}\,, \]
+где знак минус берется в том случае, когда векторы $\dfrac{d\symbfit{\beta}}{ds}$ и $\symbfit{\nu}$ имеют одинаковое направление, и знак плюс --- в противоположном случае.
+
+Если $\vv r=\vv r(t)$, где $t$ --- произвольный параметр, то
+\[ \frac{1}{\varrho}=\frac{\dfrac{d\vv r}{dt}\ \dfrac{d^2\vv r}{dt^2}\ \dfrac{d^3\vv r}{dt^3}}{\left(\dfrac{d\vv r}{dt}\times\dfrac{d^2\vv r}{dt^2}\right)^2}\,. \tag{2} \]
+\end{theorybox}
+
+\begin{examplebox}
+Найти кривизну и кручение винтовой линии
+\[ \vv r=\vv i\,a\cos t+\vv j\,a\sin t+\vv k\,bt\quad(a>0). \]
+
+\solution Имеем:
+% с. 231
+\[ \begin{aligned}
+\frac{d\vv r}{dt}&=-\vv i\,a\sin t+\vv j\,a\cos t+\vv k b,\\
+\frac{d^2\vv r}{dt^2}&=-\vv i\,a\cos t-\vv j\,a\sin t,\\
+\frac{d^3\vv r}{dt^3}&=-\vv i\,a\sin t-\vv j\,a\cos t.
+\end{aligned} \]
+Отсюда
+\[ \frac{d\vv r}{dt}\times\frac{d^2\vv r}{dt^2}=\begin{vmatrix}\vv i&\vv j&\vv k\\-a\sin t&a\cos t&b\\-a\cos t&-a\sin t&0\end{vmatrix}=\vv i\,ab\sin t-\vv j\,ab\cos t+a^2\vv k \]
+и
+\[ \frac{d\vv r}{dt}\ \frac{d^2\vv r}{dt^2}\ \frac{d^3\vv r}{dt^3}=\begin{vmatrix}-a\sin t&a\cos t&b\\-a\cos t&-a\sin t&0\\a\sin t&-a\cos t&0\end{vmatrix}=a^2b. \]
+Следовательно, на основании формул (1) и (2) получим:
+\[ \frac{1}{R}=\frac{a\sqrt{a^2+b^2}}{(a^2+b^2)^{3/2}}=\frac{a}{a^2+b^2} \]
+и
+\[ \frac{1}{\varrho}=\frac{a^2b}{a^2(a^2+b^2)}=\frac{b}{a^2+b^2}\,, \]
+т. е. для винтовой линии кривизна и кручение постоянны.
+\end{examplebox}
+
+\begin{theorybox}{3°. Формулы Френе}
+\[ \frac{d\symbfit{\tau}}{ds}=\frac{\symbfit{\nu}}{R}\,,\quad \frac{d\symbfit{\nu}}{ds}=-\frac{\symbfit{\tau}}{R}+\frac{\symbfit{\beta}}{\varrho}\,,\quad \frac{d\symbfit{\beta}}{ds}=-\frac{\symbfit{\nu}}{\varrho}\,. \]
+\end{theorybox}
+
+\begin{problemlist}
+\pr{2104} Доказать, что если кривизна во всех точках линии равна нулю, то линия --- прямая.
+\pr{2105} Доказать, что если кручение во всех точках кривой равно нулю, то кривая --- плоская.
+\pr{2106} Показать, что кривая
+\[ x=1+3t+2t^2,\quad y=2-2t+5t^2,\quad z=1-t^2 \]
+% с. 231: показатель у t в z смазан, но по 1200 dpi это «2», тот же знак, что в x и y
+--- плоская; найти плоскость, в которой она лежит.
+\pr{2107} Вычислить кривизну линий:
+
+а) $x=\cos t$, $y=\sin t$, $z=\ch t$ при $t=0$;
+
+б) $x^2-y^2+z^2=1$, $y^2-2x+z=0$ в точке $(1;\;1;\;1)$.
+\pr{2108} Вычислить кривизну и кручение в любой точке кривых:
+
+а) $x=e^t\cos t$, $y=e^t\sin t$, $z=e^t$;
+
+б) $x=a\ch t$, $y=a\sh t$, $z=at$ (\textit{гиперболическая винтовая линия}).
+\pr{2109} Найти радиусы кривизны и кручения в произвольной точке $(x,\,y,\,z)$ линий:
+
+а) $x^2=2ay$, $x^3=6a^2z$;
+
+б) $x^3=3p^2y$, $2xz=p^2$.
+% с. 232
+\pr{2110} Доказать, что тангенциальная и нормальная составляющие вектора ускорения $\vv w$ выражаются формулами
+\[ \vv w_{\tau}=\frac{dv}{dt}\,\symbfit{\tau},\quad \vv w_{\nu}=\frac{v^2}{R}\,\symbfit{\nu}, \]
+где $v$ --- скорость, $R$ --- радиус кривизны траектории, $\symbfit{\tau}$ и $\symbfit{\nu}$ --- единичные векторы касательной и главной нормали к кривой.
+\pr{2111} По винтовой линии $\vv r=\vv i\,a\cos t+\vv j\,a\sin t+bt\vv k$ движется равномерно точка со скоростью $v$. Вычислить ее ускорение $\vv w$.
+\pr{2112} Уравнение движения есть
+\[ \vv r=t\vv i+t^2\vv j+t^3\vv k. \]
+Определить в моменты времени $t=0$ и $t=1$: 1) кривизну траектории и 2) тангенциальную и нормальную составляющие вектора ускорения движения.
+\end{problemlist}
+
+\end{document}
