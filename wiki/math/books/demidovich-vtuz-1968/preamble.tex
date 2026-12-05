@@ -1,0 +1,53 @@
+% Shared preamble for the transcription of Demidovich et al.,
+% "Zadachi i uprazhneniya po matematicheskomu analizu dlya vtuzov" (6th ed., 1968).
+% Engine: XeLaTeX.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[top=22mm,bottom=22mm,left=24mm,right=24mm]{geometry}
+
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{array,booktabs}
+\usepackage{fontspec}
+\usepackage[provide=*]{babel}
+\babelprovide[import,main]{russian}
+\babelfont{rm}{PT Serif}
+
+\usepackage{unicode-math}
+\setmathfont{STIX Two Math}
+
+\babelfont{sf}{PT Sans}
+
+\usepackage{tikz}
+\usetikzlibrary{patterns,arrows.meta}
+
+% tcolorbox is installed in the user tree (~/Library/texmf), not in TeX Live basic.
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{needspace}
+
+\input{layout}
+
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0pt}
+\sloppy
+
+% Operator names as printed in the book (Russian notation).
+\DeclareMathOperator{\tg}{tg}
+\DeclareMathOperator{\ctg}{ctg}
+\DeclareMathOperator{\arctg}{arctg}
+\DeclareMathOperator{\arcctg}{arcctg}
+\DeclareMathOperator{\cosec}{cosec}
+\DeclareMathOperator{\sh}{sh}
+\DeclareMathOperator{\ch}{ch}
+\let\th\relax
+\DeclareMathOperator{\th}{th}
+\DeclareMathOperator{\cth}{cth}
+\let\lg\relax
+\DeclareMathOperator{\lg}{lg}
+\let\lim\relax
+\DeclareMathOperator*{\lim}{lim}
+
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dd}[1]{\displaystyle #1}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}

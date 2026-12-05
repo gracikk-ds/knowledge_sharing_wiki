@@ -1,0 +1,206 @@
+% Visual layout of the transcription: section headings, theory blocks,
+% worked examples and problem lists. Loaded from preamble.tex.
+
+\definecolor{theoryaccent}{RGB}{52,101,164}
+\definecolor{theoryback}{RGB}{239,244,251}
+\definecolor{exampleaccent}{RGB}{196,122,36}
+\definecolor{exampleback}{RGB}{253,247,237}
+\definecolor{problemaccent}{RGB}{40,72,120}
+\definecolor{rulegray}{RGB}{185,185,185}
+
+% Chapter heading of the book: \chapterheading{Глава II}{Дифференцирование функций}.
+\newcommand{\chapterheading}[2]{%
+  \par\noindent{\sffamily\bfseries\large\color{theoryaccent}\MakeUppercase{#1}}\par
+  \smallskip
+  \noindent{\sffamily\bfseries\Huge #2}\par
+  \bigskip}
+
+% Section heading of the book, e.g. \bookparagraph{§ 3}{Пределы}.
+\newcommand{\bookparagraph}[2]{%
+  \par\bigskip\Needspace{10\baselineskip}%
+  {\raggedright\noindent\sffamily\bfseries\LARGE #1.\ #2\par}%
+  \nobreak\smallskip
+  \noindent{\color{theoryaccent}\rule{\linewidth}{1.2pt}}\par
+  \nobreak\medskip}
+
+% Heading inside a theory or example block.
+\newcommand{\blockhead}[2]{{\sffamily\bfseries\color{#1}#2}\par\smallskip}
+
+\tcbset{
+  sidebar/.style={
+    enhanced, breakable, parbox=false,
+    boxrule=0pt, leftrule=3pt, arc=0pt, outer arc=0pt,
+    left=12pt, right=12pt, top=8pt, bottom=8pt,
+    before skip=14pt plus 3pt, after skip=14pt plus 3pt,
+  },
+}
+
+% Paragraphs inside blocks: no indent, a small gap instead.
+\newcommand{\blockparagraphs}{\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}}
+
+% A block starts on a new page unless its heading and first lines fit.
+\newcommand{\blockstart}{\par\Needspace{6\baselineskip}}
+
+% Theory: \begin{theorybox}{1°. Предел последовательности} ... \end{theorybox}.
+\newtcolorbox{theoryframe}[1]{
+  sidebar, colback=theoryback, colframe=theoryaccent,
+  before upper={\blockparagraphs\blockhead{theoryaccent}{#1}},
+}
+
+\newenvironment{theorybox}[1]
+  {\blockstart\begin{theoryframe}{#1}}
+  {\end{theoryframe}}
+
+% Method note between groups of problems: \begin{methodbox}{замена переменной}.
+\newenvironment{methodbox}[1]
+  {\begin{theorybox}{Приём: #1}}
+  {\end{theorybox}}
+
+\newcounter{example}
+
+\newtcolorbox{exampleframe}{
+  sidebar, colback=exampleback, colframe=exampleaccent,
+  before upper={\blockparagraphs\blockhead{exampleaccent}{Пример \theexample}},
+}
+
+% Worked example, numbered automatically: \begin{examplebox} ... \end{examplebox}.
+\newenvironment{examplebox}
+  {\blockstart\refstepcounter{example}\begin{exampleframe}}
+  {\end{exampleframe}}
+
+\newcommand{\solution}{\par{\bfseries\itshape\color{exampleaccent}Решение.}\ }
+
+% Problems ------------------------------------------------------------------
+
+\newlength{\probindent}
+\setlength{\probindent}{2.9em}
+\newlength{\problabelsep}
+\setlength{\problabelsep}{0.5em}
+
+\newcommand{\probnum}[1]{{\sffamily\bfseries\color{problemaccent}#1.}}
+
+% Rule with a small caps label that opens a group of problems.
+\newcommand{\problemshead}[1][Задачи]{%
+  \par\addvspace{16pt}\Needspace{8\baselineskip}%
+  \noindent{\sffamily\bfseries\small\color{problemaccent}\addfontfeature{LetterSpace=10}\MakeUppercase{#1}}%
+  \ {\color{rulegray}\hrulefill}\par\nobreak\smallskip}
+
+% Instruction shared by the following problems, e.g. «Найти пределы:».
+\newcommand{\problemslead}[1]{\par\addvspace{6pt}\Needspace{5\baselineskip}\noindent\textit{#1}\par\nobreak\smallskip}
+
+% Problems with text, one per row, number hanging in the margin:
+% \begin{problemlist} \pr{166} ... \end{problemlist}.
+\newenvironment{problemlist}
+  {\list{}{%
+    \setlength{\leftmargin}{\probindent}%
+    \setlength{\labelsep}{\problabelsep}%
+    \setlength{\labelwidth}{\dimexpr\probindent-\problabelsep\relax}%
+    \setlength{\itemsep}{9pt plus 2pt}%
+    \setlength{\parsep}{4pt}%
+    \setlength{\topsep}{4pt}}}
+  {\endlist}
+\newcommand{\pr}[1]{\item[\probnum{#1}]}
+
+% Short problems in two columns, read column by column:
+% \begin{problemgrid} \gp{181}{$...$.} \gp{182}{$...$.} \end{problemgrid}.
+% A problem too wide for half a line takes a whole row and splits the grid into
+% runs. A long run is cut into balanced chunks of at most five rows, so a page
+% break never falls inside a chunk and never leaves a large gap.
+\newlength{\gridcellwidth}
+
+\newcommand{\gridcell}[2]{%
+  \makebox[\dimexpr\probindent-\problabelsep\relax][r]{\probnum{#1}}%
+  \hspace{\problabelsep}#2}
+
+\newcommand{\gridspacing}{%
+  \setlength{\parindent}{0pt}%
+  \setlength{\parskip}{0pt}%
+  \setlength{\lineskip}{10pt}%
+  \setlength{\lineskiplimit}{10pt}}
+
+\ExplSyntaxOn
+\int_const:Nn \c__grid_chunk_items_int { 10 }
+\seq_new:N \l__grid_run_seq
+\box_new:N \l__grid_cell_box
+\int_new:N \l__grid_items_int
+\int_new:N \l__grid_chunks_int
+\int_new:N \l__grid_start_int
+\int_new:N \l__grid_size_int
+\int_new:N \l__grid_rows_int
+
+% #1: index of the chunk's first item in the run, #2: number of items.
+\cs_new_protected:Npn \__grid_typeset_chunk:nn #1 #2
+  {
+    \int_set:Nn \l__grid_rows_int { \int_div_truncate:nn { #2 + 1 } { 2 } }
+    \par \addvspace { 8pt } \noindent
+    \begin{minipage}{\linewidth}
+      \gridspacing
+      \int_step_inline:nn { \l__grid_rows_int }
+        {
+          \noindent
+          \hbox_to_wd:nn { \gridcellwidth }
+            { \seq_item:Nn \l__grid_run_seq { #1 + ##1 - 1 } \hss }
+          \hfill
+          \hbox_to_wd:nn { \gridcellwidth }
+            {
+              \int_compare:nNnT { ##1 + \l__grid_rows_int } < { #2 + 1 }
+                { \seq_item:Nn \l__grid_run_seq { #1 + ##1 + \l__grid_rows_int - 1 } }
+              \hss
+            }
+          \par
+        }
+    \end{minipage}
+    \par
+  }
+
+\cs_new_protected:Npn \__grid_flush_run:
+  {
+    \int_set:Nn \l__grid_items_int { \seq_count:N \l__grid_run_seq }
+    \int_compare:nNnT { \l__grid_items_int } > { 0 }
+      {
+        \int_set:Nn \l__grid_chunks_int
+          {
+            \int_div_truncate:nn
+              { \l__grid_items_int + \c__grid_chunk_items_int - 1 }
+              { \c__grid_chunk_items_int }
+          }
+        \int_set:Nn \l__grid_start_int { 1 }
+        \int_step_inline:nn { \l__grid_chunks_int }
+          {
+            \int_set:Nn \l__grid_size_int
+              {
+                \int_div_truncate:nn { \l__grid_items_int } { \l__grid_chunks_int }
+                + \int_compare:nNnTF { ##1 } >
+                    { \int_mod:nn { \l__grid_items_int } { \l__grid_chunks_int } }
+                    { 0 } { 1 }
+              }
+            \__grid_typeset_chunk:nn { \l__grid_start_int } { \l__grid_size_int }
+            \int_add:Nn \l__grid_start_int { \l__grid_size_int }
+          }
+        \seq_clear:N \l__grid_run_seq
+      }
+  }
+
+\NewDocumentEnvironment { problemgrid } { }
+  {
+    \par \addvspace { 6pt }
+    \setlength { \gridcellwidth } { \dimexpr(\linewidth-2em)/2\relax }
+    \gridspacing
+    \seq_clear:N \l__grid_run_seq
+  }
+  {
+    \__grid_flush_run:
+    \addvspace { 6pt }
+  }
+
+\NewDocumentCommand \gp { m m }
+  {
+    \hbox_set:Nn \l__grid_cell_box { \gridcell {#1} {#2} }
+    \dim_compare:nNnTF { \box_wd:N \l__grid_cell_box } > { \gridcellwidth }
+      {
+        \__grid_flush_run:
+        \noindent \box_use_drop:N \l__grid_cell_box \par
+      }
+      { \seq_put_right:Nn \l__grid_run_seq { \gridcell {#1} {#2} } }
+  }
+\ExplSyntaxOff

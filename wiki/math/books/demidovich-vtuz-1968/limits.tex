@@ -1,0 +1,624 @@
+\input{preamble}
+\pagestyle{plain}
+\begin{document}
+
+\bookparagraph{§ 3}{Пределы}
+
+\noindent\textit{Из 122 задач параграфа здесь оставлены 33 обязательные. Номера совпадают с книгой; остальные задачи --- в скане, с.~20--31.}
+
+\begin{theorybox}{1°. Предел последовательности}
+Последовательность $x_1,\,x_2,\,\dots,\,x_n,\,\dots$ стремится к числу $a$, если с ростом номера ее члены подходят к $a$ сколь угодно близко и больше от него не отходят. Точнее, число $a$ называется \textit{пределом последовательности}:
+\[
+\lim_{n\to\infty} x_n = a,
+\]
+если для любого $\eps>0$ существует номер $N=N(\eps)$ такой, что
+\[
+|x_n-a|<\eps \text{ при } n>N.
+\]
+Иначе говоря, какую бы точность $\eps$ мы ни задали, все члены последовательности, начиная с некоторого номера, отличаются от $a$ меньше чем на $\eps$. Чем меньше $\eps$, тем дальше, вообще говоря, приходится уходить по последовательности, поэтому $N$ зависит от $\eps$.
+\end{theorybox}
+
+\begin{examplebox}
+Показать, что
+\begin{equation}\label{eq:seq-limit}
+\lim_{n\to\infty}\frac{2n+1}{n+1}=2.
+\end{equation}
+\solution По определению нужно для каждого $\eps>0$ указать номер $N$, после которого члены последовательности отличаются от 2 меньше чем на $\eps$. Составим разность
+\[
+\frac{2n+1}{n+1}-2=-\frac{1}{n+1}
+\]
+и оценим ее по абсолютной величине:
+\begin{equation}\label{eq:seq-estimate}
+\left|\frac{2n+1}{n+1}-2\right|=\frac{1}{n+1}<\eps,
+\end{equation}
+если
+\[
+n>\frac1\eps-1=N(\eps).
+\]
+Таким образом, для каждого положительного числа $\eps$ найдется номер $N=\dfrac1\eps-1$ такой, что при $n>N$ выполняется неравенство~\eqref{eq:seq-estimate}. Следовательно, число 2 является пределом последовательности $x_n=(2n+1)/(n+1)$, т.\,е. справедлива формула~\eqref{eq:seq-limit}.
+
+Например, при $\eps=0{,}01$ получаем $N=99$: начиная с сотого члена, все члены последовательности отличаются от 2 меньше чем на $0{,}01$.
+\end{examplebox}
+
+\begin{theorybox}{2°. Предел функции}
+Для функции все устроено так же, только вместо номера $n\to\infty$ аргумент $x$ приближается к точке $a$. Говорят, что функция $f(x)\to A$ при $x\to a$ ($A$ и $a$ --- числа), или
+\[
+\lim_{x\to a} f(x)=A,
+\]
+если для любого $\eps>0$ существует $\delta=\delta(\eps)>0$ такое, что
+\[
+|f(x)-A|<\eps \text{ при } 0<|x-a|<\delta.
+\]
+То есть значения $f(x)$ сколь угодно близки к $A$, если только $x$ взят достаточно близко к $a$. Условие $0<|x-a|$ означает, что сама точка $x=a$ не рассматривается: функция в ней может быть даже не определена, предел описывает поведение функции \textit{вблизи} точки.
+
+Аналогично определяется предел на бесконечности:
+\[
+\lim_{x\to\infty} f(x)=A,
+\]
+если $|f(x)-A|<\eps$ при $|x|>N(\eps)$.
+
+Употребляется также условная запись
+\[
+\lim_{x\to a} f(x)=\infty,
+\]
+которая обозначает, что $|f(x)|>E$ при $0<|x-a|<\delta(E)$, где $E$ --- произвольное положительное число. Такой предел называют бесконечным: вблизи точки $a$ значения функции по абсолютной величине неограниченно растут.
+\end{theorybox}
+
+\begin{theorybox}{3°. Односторонние пределы}
+Иногда важно, с какой стороны $x$ подходит к $a$. Если $x<a$ и $x\to a$ (слева), то условно пишут $x\to a-0$; если $x>a$ и $x\to a$ (справа), то пишут $x\to a+0$. Числа
+\[
+f(a-0)=\lim_{x\to a-0} f(x)\quad\text{и}\quad f(a+0)=\lim_{x\to a+0} f(x)
+\]
+называются соответственно \textit{пределом слева} функции $f(x)$ в точке $a$ и \textit{пределом справа} функции $f(x)$ в точке $a$ (если эти числа существуют).
+
+Предел функции $f(x)$ при $x\to a$ существует тогда и только тогда, когда оба односторонних предела существуют и равны между собой:
+\[
+f(a-0)=f(a+0).
+\]
+\end{theorybox}
+
+\begin{examplebox}
+Найти пределы справа и слева функции
+\[
+f(x)=\arctg\frac1x
+\]
+при $x\to0$.
+
+\solution Если $x\to+0$, то $\dfrac1x\to+\infty$, а если $x\to-0$, то $\dfrac1x\to-\infty$. Поэтому
+\[
+f(+0)=\lim_{x\to+0}\Bigl(\arctg\frac1x\Bigr)=\frac\pi2
+\]
+и
+\[
+f(-0)=\lim_{x\to-0}\Bigl(\arctg\frac1x\Bigr)=-\frac\pi2\,.
+\]
+Односторонние пределы различны, поэтому предела функции $f(x)$ при $x\to0$ не существует.
+\end{examplebox}
+
+\problemshead
+\begin{problemlist}
+\pr{167} Доказать, что предел последовательности
+\[
+x_n=\frac{n}{n+1}\qquad(n=1,\,2,\,\dots)
+\]
+при $n\to\infty$ равен 1. При каких значениях $n>N$ будет выполнено неравенство
+\[
+|x_n-1|<\eps
+\]
+($\eps$ --- произвольное положительное число)?
+
+Найти $N$, если: а) $\eps=0{,}1$; б) $\eps=0{,}01$; в) $\eps=0{,}001$.
+
+\pr{168} Доказать, что
+\[
+\lim_{x\to2}x^2=4.
+\]
+Как подобрать для заданного положительного числа $\eps$ какое-нибудь положительное число $\delta$, чтобы из неравенства
+\[
+|x-2|<\delta
+\]
+следовало неравенство
+\[
+|x^2-4|<\eps?
+\]
+Вычислить $\delta$, если: а) $\eps=0{,}1$; б) $\eps=0{,}01$; в) $\eps=0{,}001$.
+\end{problemlist}
+
+\begin{theorybox}{4°. Свойства пределов}
+Если существуют $\lim\limits_{x\to a} f_1(x)$ и $\lim\limits_{x\to a} f_2(x)$, то имеют место следующие \textbf{теоремы}:
+\begin{itemize}
+\item[1)] $\dd\lim_{x\to a}[f_1(x)+f_2(x)]=\lim_{x\to a} f_1(x)+\lim_{x\to a} f_2(x)$;
+\item[2)] $\dd\lim_{x\to a}[f_1(x)\,f_2(x)]=\lim_{x\to a} f_1(x)\cdot\lim_{x\to a} f_2(x)$;
+\item[3)] $\dd\lim_{x\to a}[f_1(x)/f_2(x)]=\lim_{x\to a} f_1(x)\Big/\lim_{x\to a} f_2(x)$\qquad $\bigl(\lim\limits_{x\to a} f_2(x)\ne0\bigr)$.
+\end{itemize}
+Предел суммы равен сумме пределов, предел произведения --- произведению пределов, предел частного --- частному, если знаменатель не стремится к нулю. В частности, постоянный множитель можно выносить за знак предела:
+\[
+\lim_{x\to a} C\,f(x)=C\lim_{x\to a} f(x).
+\]
+
+Частое применение находят два \textit{замечательных предела}:
+\[
+\lim_{x\to0}\frac{\sin x}{x}=1;
+\]
+\[
+\lim_{x\to\infty}\Bigl(1+\frac1x\Bigr)^{x}=\lim_{\alpha\to0}(1+\alpha)^{\frac1\alpha}=e=2{,}71828\ldots
+\]
+Подробно о них --- перед задачами 216 и 241.
+\end{theorybox}
+
+\begin{theorybox}{5°. Как вычислять пределы}
+Первым делом попробуйте просто подставить предельное значение аргумента. Для многочленов, дробей с ненулевым знаменателем, корней, тригонометрических и показательных функций это сразу дает ответ:
+\[
+\lim_{x\to1}\frac{2x^2-3x-5}{x+1}=\frac{2-3-5}{1+1}=-3.
+\]
+Полезно помнить, как ведут себя простейшие функции:
+\[
+\lim_{x\to\infty}\frac1x=0,\qquad \lim_{x\to0}\frac1x=\infty,\qquad \lim_{x\to+\infty}(1-x)=-\infty,\qquad \lim_{x\to\infty}(x^2-2x-3)=+\infty.
+\]
+Иногда подстановка дает выражение, по которому ответ определить нельзя:
+\[
+\frac00,\qquad \frac\infty\infty,\qquad \infty-\infty,\qquad 0\cdot\infty,\qquad 1^\infty.
+\]
+Такие выражения называют \textit{неопределенностями}. Результат зависит от того, \textit{как быстро} части выражения стремятся к своим пределам. Например, все три дроби $\dfrac xx$, $\dfrac{x^2}x$ и $\dfrac x{x^2}$ при $x\to0$ дают $\dfrac00$, а пределы у них разные: $1$, $0$ и $\infty$. Неопределенность раскрывают тождественными преобразованиями, которые убирают «мешающий» множитель или слагаемое. Основные приемы собраны в таблице; каждый из них подробно разобран ниже, перед своей группой задач.
+
+\medskip
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+\textbf{Вид} & \textbf{Прием} & \textbf{Задачи}\\
+\midrule
+$\infty/\infty$ & деление на старшую степень & 171, 175, 185, 186, 190\\
+$0/0$, многочлены & разложение на множители и сокращение & 195, 197\\
+$\infty-\infty$, дроби & приведение к общему знаменателю & 198\\
+$0/0$ и $\infty-\infty$ с корнями & замена переменной, умножение на сопряженное & 179, 200, 206, 213--215\\
+$0/0$ с тригонометрией & первый замечательный предел & 216, 221, 227, 228, 233, 235\\
+$1^\infty$ & второй замечательный предел & 241, 249, 251, 252\\
+логарифмы, $e^x$ & предел логарифма & 256, 258, 259\\
+\bottomrule
+\end{tabular}
+\end{center}
+\medskip
+
+Неопределенность $0\cdot\infty$ обычно сводится к $0/0$ или $\infty/\infty$, если записать произведение в виде дроби.
+\end{theorybox}
+
+\problemslead{Найти пределы:}
+\begin{problemgrid}
+\gp{171}{$\dd\lim_{n\to\infty}\Bigl(\frac1{n^2}+\frac2{n^2}+\frac3{n^2}+\ldots+\frac{n-1}{n^2}\Bigr)$.}
+\gp{175}{$\dd\lim_{n\to\infty}\frac{2^{n+1}+3^{n+1}}{2^n+3^n}$.}
+\gp{179}{$\dd\lim_{n\to\infty}\bigl(\sqrt{n+1}-\sqrt n\bigr)$.}
+\end{problemgrid}
+
+\begin{methodbox}{деление на старшую степень ($\infty/\infty$)}
+Если при $x\to\infty$ и числитель, и знаменатель неограниченно растут, получается неопределенность $\infty/\infty$. Для отношения двух многочленов поступают так: находят наивысшую степень $x^n$, встречающуюся в числителе и знаменателе, и делят на $x^n$ оба члена дроби. После этого все слагаемые вида $c/x^k$ стремятся к нулю, и предел находится сразу.
+
+Отсюда простое правило. Пусть $P(x)=a_0x^m+\ldots$ и $Q(x)=b_0x^k+\ldots$, где $a_0\ne0$, $b_0\ne0$. Тогда
+\[
+\lim_{x\to\infty}\frac{P(x)}{Q(x)}=
+\begin{cases}
+0, & \text{если } m<k,\\[2pt]
+\dfrac{a_0}{b_0}, & \text{если } m=k,\\[8pt]
+\infty, & \text{если } m>k.
+\end{cases}
+\]
+Иначе говоря, при больших $x$ многочлен ведет себя как свой старший член.
+
+Аналогичный прием во многих случаях можно применять и для дробей, содержащих иррациональности: корень степени $k$ из многочлена степени $m$ растет как $x^{m/k}$, на эту степень и делят.
+\end{methodbox}
+
+\begin{examplebox}
+\begin{align*}
+\lim_{x\to\infty}\frac{(2x-3)(3x+5)(4x-6)}{3x^3+x-1}={}&\\
+={}&\lim_{x\to\infty}\frac{\Bigl(2-\dfrac3x\Bigr)\Bigl(3+\dfrac5x\Bigr)\Bigl(4-\dfrac6x\Bigr)}{3+\dfrac1{x^2}-\dfrac1{x^3}}=\frac{2\cdot3\cdot4}{3}=8.
+\end{align*}
+Здесь числитель --- многочлен третьей степени, поэтому числитель и знаменатель разделены на $x^3$: каждая скобка числителя --- на $x$.
+\end{examplebox}
+
+\begin{examplebox}
+\[
+\lim_{x\to\infty}\frac{x}{\sqrt[3]{x^3+10}}=\lim_{x\to\infty}\frac{1}{\sqrt[3]{1+\dfrac{10}{x^3}}}=1.
+\]
+Корень $\sqrt[3]{x^3+10}$ растет как $x$, поэтому числитель и знаменатель разделены на $x$.
+\end{examplebox}
+
+\begin{examplebox}
+а) Степени числителя и знаменателя равны, предел равен отношению старших коэффициентов. Разделим на $x^2$:
+\[
+\lim_{x\to\infty}\frac{2x^2-3x-5}{3x^2+x+1}=\lim_{x\to\infty}\frac{2-\dfrac3x-\dfrac5{x^2}}{3+\dfrac1x+\dfrac1{x^2}}=\frac23.
+\]
+б) Степень знаменателя больше, предел равен нулю. Разделим на $x^4$:
+\[
+\lim_{x\to\infty}\frac{7x^3+15x^2+9x+1}{5x^4+6x^2-3x}=\lim_{x\to\infty}\frac{\dfrac7x+\dfrac{15}{x^2}+\dfrac9{x^3}+\dfrac1{x^4}}{5+\dfrac6{x^2}-\dfrac3{x^3}}=\frac05=0.
+\]
+\end{examplebox}
+
+\problemshead
+\begin{problemgrid}
+\gp{185}{$\dd\lim_{x\to\infty}\frac{(2x+3)^3(3x-2)^2}{x^5+5}$.}
+\gp{186}{$\dd\lim_{x\to\infty}\frac{2x^2-3x-4}{\sqrt{x^4+1}}$.}
+\gp{190}{$\dd\lim_{x\to+\infty}\frac{\sqrt{x}}{\sqrt{x+\sqrt{x+\sqrt{x}}}}$.}
+\end{problemgrid}
+
+\begin{methodbox}{разложение на множители ($0/0$)}
+Если $P(x)$ и $Q(x)$ --- целые многочлены и $P(a)\ne0$ или $Q(a)\ne0$, то предел рациональной дроби
+\[
+\lim_{x\to a}\frac{P(x)}{Q(x)}
+\]
+находится непосредственно: при $Q(a)\ne0$ он равен $P(a)/Q(a)$, а при $Q(a)=0$, $P(a)\ne0$ дробь стремится к бесконечности.
+
+Если же $P(a)=Q(a)=0$, то получается неопределенность $0/0$. Раз $a$ --- корень обоих многочленов, оба они делятся на бином $x-a$. Поэтому дробь $\dfrac{P(x)}{Q(x)}$ рекомендуется разложить на множители и сократить на $x-a$ один или несколько раз. Сокращать можно, потому что при вычислении предела $x\ne a$ (см. 2°).
+
+Для разложения на множители пригодятся формулы
+\begin{gather*}
+ax^2+bx+c=a(x-x_1)(x-x_2),\quad\text{где } x_1,\ x_2 \text{ --- корни трехчлена};\\
+a^2-b^2=(a-b)(a+b),\qquad a^3\mp b^3=(a\mp b)(a^2\pm ab+b^2).
+\end{gather*}
+\end{methodbox}
+
+\begin{examplebox}
+\[
+\lim_{x\to2}\frac{x^2-4}{x^2-3x+2}=\lim_{x\to2}\frac{(x-2)(x+2)}{(x-2)(x-1)}=\lim_{x\to2}\frac{x+2}{x-1}=4.
+\]
+\end{examplebox}
+
+\begin{examplebox}
+Найти
+\[
+\lim_{x\to-1}\frac{2x^2-3x-5}{x+1}.
+\]
+\solution Подстановка дает $\dfrac00$. Корни трехчлена $2x^2-3x-5$ равны $x_1=-1$ и $x_2=\dfrac52$, поэтому
+\[
+2x^2-3x-5=2(x+1)\Bigl(x-\frac52\Bigr)=(x+1)(2x-5)
+\]
+и
+\[
+\lim_{x\to-1}\frac{(x+1)(2x-5)}{x+1}=\lim_{x\to-1}(2x-5)=-7.
+\]
+\end{examplebox}
+
+\begin{methodbox}{общий знаменатель ($\infty-\infty$)}
+Разность двух дробей, каждая из которых стремится к бесконечности, дает неопределенность $\infty-\infty$. Обычно помогает приведение к общему знаменателю: получается одна дробь, чаще всего с неопределенностью $0/0$, которую раскрывают сокращением.
+\end{methodbox}
+
+\begin{examplebox}
+Найти
+\[
+\lim_{x\to1}\Bigl(\frac1{x^2-x}-\frac3{x^3-1}\Bigr).
+\]
+\solution Разложим знаменатели на множители: $x^2-x=x(x-1)$, $x^3-1=(x-1)(x^2+x+1)$. Приведем дроби к общему знаменателю:
+\[
+\frac1{x(x-1)}-\frac3{(x-1)(x^2+x+1)}=\frac{x^2+x+1-3x}{x(x-1)(x^2+x+1)}=\frac{(x-1)^2}{x(x-1)(x^2+x+1)}.
+\]
+Сократим на $x-1$:
+\[
+\lim_{x\to1}\Bigl(\frac1{x^2-x}-\frac3{x^3-1}\Bigr)=\lim_{x\to1}\frac{x-1}{x(x^2+x+1)}=\frac03=0.
+\]
+\end{examplebox}
+
+\problemshead
+\begin{problemgrid}
+\gp{195}{$\dd\lim_{x\to1}\frac{x^3-3x+2}{x^4-4x+3}$.}
+\gp{197}{$\dd\lim_{h\to0}\frac{(x+h)^3-x^3}{h}$.}
+\gp{198}{$\dd\lim_{x\to1}\Bigl(\frac1{1-x}-\frac3{1-x^3}\Bigr)$.}
+\end{problemgrid}
+
+\begin{methodbox}{замена переменной}
+Выражения, содержащие иррациональности, во многих случаях приводятся к рациональному виду введением новой переменной. Если в выражении встречаются корни степеней $k$ и $m$ из одного и того же выражения, его заменяют на $y^s$, где $s$ --- наименьшее общее кратное чисел $k$ и $m$: тогда все корни извлекаются. Не забудьте пересчитать, куда стремится новая переменная.
+\end{methodbox}
+
+\begin{examplebox}
+Найти
+\[
+\lim_{x\to0}\frac{\sqrt{1+x}-1}{\sqrt[3]{1+x}-1}\,.
+\]
+\solution Здесь корни второй и третьей степени, поэтому полагаем
+\[
+1+x=y^6;
+\]
+тогда $\sqrt{1+x}=y^3$, $\sqrt[3]{1+x}=y^2$, а при $x\to0$ имеем $y\to1$. Получаем:
+\[
+\lim_{x\to0}\frac{\sqrt{1+x}-1}{\sqrt[3]{1+x}-1}=\lim_{y\to1}\frac{y^3-1}{y^2-1}=\lim_{y\to1}\frac{y^2+y+1}{y+1}=\frac32\,.
+\]
+\end{examplebox}
+
+\problemshead
+\begin{problemgrid}
+\gp{200}{$\dd\lim_{x\to64}\frac{\sqrt{x}-8}{\sqrt[3]{x}-4}$.}
+\end{problemgrid}
+
+\begin{methodbox}{умножение на сопряженное}
+Другим приемом нахождения предела от иррационального выражения является перевод иррациональности из числителя в знаменатель или, наоборот, из знаменателя в числитель. Для этого числитель и знаменатель умножают на \textit{сопряженное} выражение: для $\sqrt A-B$ это $\sqrt A+B$. В произведении сопряженных выражений корня уже нет:
+\[
+\bigl(\sqrt A-B\bigr)\bigl(\sqrt A+B\bigr)=A-B^2.
+\]
+Для кубических корней аналогично используют формулы суммы и разности кубов.
+
+Тот же прием раскрывает неопределенность $\infty-\infty$ в разностях вида $\sqrt{\ldots}-\sqrt{\ldots}$ или $\sqrt{\ldots}-x$: разность умножают и делят на соответствующую сумму.
+\end{methodbox}
+
+\begin{examplebox}
+\begin{align*}
+\lim_{x\to a}\frac{\sqrt{x}-\sqrt{a}}{x-a}&=\lim_{x\to a}\frac{x-a}{(x-a)(\sqrt{x}+\sqrt{a})}=\\
+&=\lim_{x\to a}\frac{1}{\sqrt{x}+\sqrt{a}}=\frac{1}{2\sqrt{a}}\qquad(a>0).
+\end{align*}
+\end{examplebox}
+
+\begin{examplebox}
+Найти
+\[
+\lim_{x\to-2}\frac{x^2+x-2}{\sqrt{x+6}-2}.
+\]
+\solution Подстановка дает $\dfrac00$. Умножим числитель и знаменатель на $\sqrt{x+6}+2$; в знаменателе получится $(x+6)-4=x+2$, а числитель разложим на множители: $x^2+x-2=(x-1)(x+2)$. Тогда
+\[
+\lim_{x\to-2}\frac{(x-1)(x+2)\bigl(\sqrt{x+6}+2\bigr)}{x+2}=\lim_{x\to-2}(x-1)\bigl(\sqrt{x+6}+2\bigr)=(-3)\cdot4=-12.
+\]
+\end{examplebox}
+
+\begin{examplebox}
+Найти
+\[
+\lim_{x\to+\infty}\bigl(\sqrt{x^2+x+3}-\sqrt{x^2-3x+1}\bigr).
+\]
+\solution Это неопределенность $\infty-\infty$. Умножим и разделим разность на сумму корней:
+\[
+\sqrt{x^2+x+3}-\sqrt{x^2-3x+1}=\frac{(x^2+x+3)-(x^2-3x+1)}{\sqrt{x^2+x+3}+\sqrt{x^2-3x+1}}=\frac{4x+2}{\sqrt{x^2+x+3}+\sqrt{x^2-3x+1}}.
+\]
+Получилась неопределенность $\infty/\infty$; разделим числитель и знаменатель на $x$:
+\[
+\lim_{x\to+\infty}\frac{4+\dfrac2x}{\sqrt{1+\dfrac1x+\dfrac3{x^2}}+\sqrt{1-\dfrac3x+\dfrac1{x^2}}}=\frac42=2.
+\]
+\end{examplebox}
+
+\problemshead
+\begin{problemgrid}
+\gp{206}{$\dd\lim_{x\to4}\frac{3-\sqrt{5+x}}{1-\sqrt{5-x}}$.}
+\gp{213}{$\dd\lim_{x\to+\infty}\bigl(\sqrt{x^2-5x+6}-x\bigr)$.}
+\gp{214}{$\dd\lim_{x\to+\infty}x\bigl(\sqrt{x^2+1}-x\bigr)$.}
+\gp{215}{$\dd\lim_{x\to\infty}\bigl(x+\sqrt[3]{1-x^3}\bigr)$.}
+\end{problemgrid}
+
+\begin{methodbox}{первый замечательный предел ($0/0$)}
+При вычислении пределов с тригонометрическими функциями главный инструмент --- \textit{первый замечательный предел}:
+\[
+\lim_{x\to0}\frac{\sin x}{x}=1.
+\]
+Он означает, что при малых $x$ синус почти не отличается от своего аргумента. Важно, что вместо $x$ может стоять любое выражение $\alpha(x)$, стремящееся к нулю, а перевернутая дробь тоже стремится к единице:
+\[
+\lim_{x\to a}\frac{\sin\alpha(x)}{\alpha(x)}=1,\qquad \lim_{x\to a}\frac{\alpha(x)}{\sin\alpha(x)}=1,\qquad\text{если } \alpha(x)\to0 \text{ при } x\to a.
+\]
+Например, $\dfrac{\sin5x}{5x}\to1$ и $\dfrac{\sin(\arctg x)}{\arctg x}\to1$ при $x\to0$. Поэтому решение обычно сводится к тому, чтобы подогнать аргумент синуса и знаменатель друг под друга, домножив и разделив на нужный множитель.
+
+Предполагается также известным, что $\lim\limits_{x\to a}\sin x=\sin a$ и $\lim\limits_{x\to a}\cos x=\cos a$. Пригодятся и тождества $\tg x=\dfrac{\sin x}{\cos x}$ и $1-\cos2x=2\sin^2x$.
+\end{methodbox}
+
+\begin{examplebox}
+$\dd\lim_{x\to0}\frac{\sin5x}{x}=\lim_{x\to0}\Bigl(\frac{\sin5x}{5x}\cdot5\Bigr)=1\cdot5=5$.
+\end{examplebox}
+
+\begin{examplebox}
+\[
+\lim_{x\to0}\frac{5x^2}{\sin^2\dfrac x2}=\lim_{x\to0}\Biggl(5\cdot4\cdot\frac{\Bigl(\dfrac x2\Bigr)^2}{\sin^2\dfrac x2}\Biggr)=20.
+\]
+Здесь $\alpha=\dfrac x2$: чтобы в знаменателе дроби тоже стояло $\Bigl(\dfrac x2\Bigr)^2$, мы домножили и разделили на 4.
+\end{examplebox}
+
+\begin{examplebox}
+Найти
+\[
+\lim_{x\to0}\frac{1-\cos4x}{5x}.
+\]
+\solution По формуле $1-\cos4x=2\sin^22x$, поэтому
+\[
+\lim_{x\to0}\frac{2\sin^22x}{5x}=\lim_{x\to0}\Bigl(\frac45\cdot\frac{\sin2x}{2x}\cdot\sin2x\Bigr)=\frac45\cdot1\cdot0=0.
+\]
+\end{examplebox}
+
+\begin{examplebox}
+Найти
+\[
+\lim_{x\to0}\frac{\arctg3x}{7x}.
+\]
+\solution Замена переменной помогает и с обратными тригонометрическими функциями. Положим $t=\arctg3x$; тогда $3x=\tg t$, и $t\to0$ при $x\to0$. Получаем:
+\[
+\lim_{x\to0}\frac{\arctg3x}{7x}=\lim_{t\to0}\frac{3t}{7\tg t}=\frac37\lim_{t\to0}\Bigl(\frac{t}{\sin t}\cdot\cos t\Bigr)=\frac37.
+\]
+\end{examplebox}
+
+\problemshead
+\begin{problemgrid}
+\gp{216}{а) $\dd\lim_{x\to2}\frac{\sin x}{x}$;\quad б) $\dd\lim_{x\to\infty}\frac{\sin x}{x}$.}
+\gp{221}{$\dd\lim_{x\to0}\frac{1-\cos x}{x^2}$.}
+\gp{227}{а) $\dd\lim_{x\to0}x\sin\frac1x$;\quad б) $\dd\lim_{x\to\infty}x\sin\frac1x$.}
+\gp{228}{$\dd\lim_{x\to1}(1-x)\tg\frac{\pi x}2$.}
+\gp{233}{$\dd\lim_{x\to0}\frac{\tg x-\sin x}{x^3}$.}
+\gp{235}{$\dd\lim_{x\to0}\frac{\arctg2x}{\sin3x}$.}
+\end{problemgrid}
+
+\begin{methodbox}{второй замечательный предел ($1^\infty$)}
+\textit{Второй замечательный предел}
+\[
+\lim_{x\to\infty}\Bigl(1+\frac1x\Bigr)^{x}=\lim_{\alpha\to0}(1+\alpha)^{\frac1\alpha}=e=2{,}71828\ldots
+\]
+раскрывает неопределенность $1^\infty$: основание стремится к единице, а показатель --- к бесконечности. Как и в первом замечательном пределе, вместо $x$ или $\alpha$ может стоять любое выражение с тем же поведением; например, $\Bigl(1+\dfrac1{3x}\Bigr)^{3x}\to e$ при $x\to\infty$.
+
+В общем случае при нахождении пределов вида
+\begin{equation}\label{eq:power-limit}
+\lim_{x\to a}[\varphi(x)]^{\psi(x)}=C
+\end{equation}
+следует иметь в виду, что:
+\begin{itemize}
+\item[1)] если существуют конечные пределы
+\[
+\lim_{x\to a}\varphi(x)=A\quad\text{и}\quad\lim_{x\to a}\psi(x)=B,
+\]
+то $C=A^B$;
+\item[2)] если $\lim\limits_{x\to a}\varphi(x)=A\ne1$ и $\lim\limits_{x\to a}\psi(x)=\pm\infty$, то вопрос о нахождении предела~\eqref{eq:power-limit} решается непосредственно;
+\item[3)] если $\lim\limits_{x\to a}\varphi(x)=1$ и $\lim\limits_{x\to a}\psi(x)=\infty$ (неопределенность $1^\infty$), то полагают $\varphi(x)=1+\alpha(x)$, где $\alpha(x)\to0$ при $x\to a$ и, следовательно,
+\[
+C=\lim_{x\to a}\Bigl\{[1+\alpha(x)]^{\frac1{\alpha(x)}}\Bigr\}^{\alpha(x)\psi(x)}=e^{\lim\limits_{x\to a}\alpha(x)\psi(x)}=e^{\lim\limits_{x\to a}[\varphi(x)-1]\psi(x)},
+\]
+где $e=2{,}718\ldots$ --- неперово число.
+\end{itemize}
+Последнюю формулу удобно запомнить так: для неопределенности $1^\infty$
+\[
+\lim_{x\to a}[\varphi(x)]^{\psi(x)}=e^{\lim\limits_{x\to a}[\varphi(x)-1]\,\psi(x)}.
+\]
+\end{methodbox}
+
+\begin{examplebox}
+Найти
+\[
+\lim_{x\to0}\Bigl(\frac{\sin2x}{x}\Bigr)^{1+x}.
+\]
+\solution Здесь
+\[
+\lim_{x\to0}\Bigl(\frac{\sin2x}{x}\Bigr)=2\quad\text{и}\quad\lim_{x\to0}(1+x)=1;
+\]
+следовательно, по правилу 1)
+\[
+\lim_{x\to0}\Bigl(\frac{\sin2x}{x}\Bigr)^{1+x}=2^1=2.
+\]
+\end{examplebox}
+
+\begin{examplebox}
+Найти
+\[
+\lim_{x\to\infty}\Bigl(\frac{x+1}{2x+1}\Bigr)^{x^2}.
+\]
+\solution Имеем:
+\[
+\lim_{x\to\infty}\frac{x+1}{2x+1}=\lim_{x\to\infty}\frac{1+\dfrac1x}{2+\dfrac1x}=\frac12
+\]
+и
+\[
+\lim_{x\to\infty}x^2=+\infty.
+\]
+Основание стремится к числу, меньшему единицы, а показатель --- к $+\infty$, поэтому по правилу 2)
+\[
+\lim_{x\to\infty}\Bigl(\frac{x+1}{2x+1}\Bigr)^{x^2}=0.
+\]
+\end{examplebox}
+
+\begin{examplebox}
+Найти
+\[
+\lim_{x\to\infty}\Bigl(\frac{x-1}{x+1}\Bigr)^{x}.
+\]
+\solution Имеем:
+\[
+\lim_{x\to\infty}\frac{x-1}{x+1}=\lim_{x\to\infty}\frac{1-\dfrac1x}{1+\dfrac1x}=1,
+\]
+т.\,е. это неопределенность $1^\infty$. Применяя правило 3), получим:
+\begin{align*}
+\lim_{x\to\infty}\Bigl(\frac{x-1}{x+1}\Bigr)^{x}&=\lim_{x\to\infty}\Bigl[1+\Bigl(\frac{x-1}{x+1}-1\Bigr)\Bigr]^{x}=\\
+&=\lim_{x\to\infty}\Bigl\{\Bigl[1+\Bigl(\frac{-2}{x+1}\Bigr)\Bigr]^{\frac{x+1}{-2}}\Bigr\}^{-\frac{2x}{1+x}}=e^{\lim\limits_{x\to\infty}\frac{-2x}{x+1}}=e^{-2}.
+\end{align*}
+
+В данном случае, не прибегая к общему приему, можно найти предел проще:
+\[
+\lim_{x\to\infty}\Bigl(\frac{x-1}{x+1}\Bigr)^{x}=\lim_{x\to\infty}\frac{\Bigl(1-\dfrac1x\Bigr)^{x}}{\Bigl(1+\dfrac1x\Bigr)^{x}}=\frac{\lim\limits_{x\to\infty}\Bigl[\Bigl(1-\dfrac1x\Bigr)^{-x}\Bigr]^{-1}}{\lim\limits_{x\to\infty}\Bigl(1+\dfrac1x\Bigr)^{x}}=\frac{e^{-1}}{e}=e^{-2}.
+\]
+Вообще, полезно помнить, что
+\[
+\lim_{x\to\infty}\Bigl(1+\frac kx\Bigr)^{x}=e^k.
+\]
+\end{examplebox}
+
+\begin{examplebox}
+\[
+\lim_{x\to\infty}\Bigl(1+\frac1{3x}\Bigr)^{4x}=\lim_{x\to\infty}\Bigl[\Bigl(1+\frac1{3x}\Bigr)^{3x}\Bigr]^{\frac{4x}{3x}}=e^{\frac43}.
+\]
+Показатель подогнан под основание: внутри квадратных скобок стоит второй замечательный предел, а оставшийся множитель $\dfrac{4x}{3x}=\dfrac43$.
+\end{examplebox}
+
+\begin{examplebox}
+\[
+\lim_{x\to0}(1+\tg x)^{\frac1{2x}}=\lim_{x\to0}\Bigl[(1+\tg x)^{\frac1{\tg x}}\Bigr]^{\frac{\tg x}{2x}}=e^{\lim\limits_{x\to0}\frac{\tg x}{2x}}=e^{\frac12}.
+\]
+Здесь работает вторая форма замечательного предела с $\alpha=\tg x\to0$, а $\dfrac{\tg x}{2x}=\dfrac{\sin x}{x}\cdot\dfrac1{2\cos x}\to\dfrac12$.
+\end{examplebox}
+
+\begin{examplebox}
+Найти
+\[
+\lim_{x\to3}\Bigl(\frac{19-4x}{5x-8}\Bigr)^{\frac{16-3x}{2x-6}}.
+\]
+\solution При $x\to3$ основание стремится к $\dfrac77=1$, а показатель --- к бесконечности: неопределенность $1^\infty$. По правилу 3)
+\begin{align*}
+\lim_{x\to3}[\varphi(x)-1]\,\psi(x)&=\lim_{x\to3}\frac{19-4x-(5x-8)}{5x-8}\cdot\frac{16-3x}{2(x-3)}=\\
+&=\lim_{x\to3}\frac{-9(x-3)(16-3x)}{2(5x-8)(x-3)}=-\frac{9\cdot7}{2\cdot7}=-\frac92,
+\end{align*}
+поэтому искомый предел равен $e^{-\frac92}$.
+\end{examplebox}
+
+\problemshead
+\begin{problemgrid}
+\gp{241}{$\dd\lim_{x\to0}\Bigl(\frac{2+x}{3-x}\Bigr)^{x}$.}
+\gp{249}{$\dd\lim_{x\to\infty}\Bigl(\frac{x-1}{x+3}\Bigr)^{x+2}$.}
+\gp{251}{$\dd\lim_{x\to0}(1+\sin x)^{\frac1x}$.}
+\gp{252**}{а) $\dd\lim_{x\to0}(\cos x)^{\frac1x}$;\quad б) $\dd\lim_{x\to0}(\cos x)^{\frac1{x^2}}$.}
+\end{problemgrid}
+
+\begin{methodbox}{предел логарифма}
+Логарифм --- непрерывная функция, поэтому знак предела можно вносить под знак логарифма: если существует и положителен $\lim\limits_{x\to a}f(x)$, то
+\[
+\lim_{x\to a}[\ln f(x)]=\ln\bigl[\lim_{x\to a}f(x)\bigr].
+\]
+Это позволяет сводить пределы с логарифмами ко второму замечательному пределу.
+\end{methodbox}
+
+\begin{examplebox}
+Доказать, что
+\begin{equation}
+\lim_{x\to0}\frac{\ln(1+x)}{x}=1.\tag{*}
+\end{equation}
+\solution Внесем множитель $\dfrac1x$ в показатель степени и воспользуемся непрерывностью логарифма:
+\[
+\lim_{x\to0}\frac{\ln(1+x)}{x}=\lim_{x\to0}\bigl[\ln(1+x)^{\frac1x}\bigr]=\ln\bigl[\lim_{x\to0}(1+x)^{\frac1x}\bigr]=\ln e=1.
+\]
+Формула (*) часто используется при решении задач.
+\end{examplebox}
+
+\problemshead
+\begin{problemgrid}
+\gp{256}{$\dd\lim_{x\to+\infty}x\bigl[\ln(x+1)-\ln x\bigr]$.}
+\gp{258*}{$\dd\lim_{x\to0}\frac{e^x-1}{x}$.}
+\gp{259*}{$\dd\lim_{x\to0}\frac{a^x-1}{x}\quad(a>0)$.}
+\end{problemgrid}
+
+\problemslead{Найти следующие односторонние пределы:}
+\begin{problemlist}
+\pr{264} а) $\dd\lim_{x\to-\infty}\frac{x}{\sqrt{x^2+1}}$;\quad б) $\dd\lim_{x\to+\infty}\frac{x}{\sqrt{x^2+1}}$.
+\pr{266} а) $\dd\lim_{x\to-0}\frac{1}{1+e^{\frac1x}}$;\quad б) $\dd\lim_{x\to+0}\frac{1}{1+e^{\frac1x}}$.
+\end{problemlist}
+
+\problemslead{Построить графики функций:}
+\begin{problemgrid}
+\gp{274}{$y=\dd\lim_{n\to\infty}(\arctg\,nx)$.}
+\end{problemgrid}
+
+\problemshead
+\begin{problemlist}
+\pr{283} Отрезок $AB=a$ (рис.\ 7) разделен на $n$ равных частей, и на каждой получившейся части, как на основании, построен равнобедренный треугольник, с углами при основании, равными $\alpha=45^\circ$. Показать, что предел периметра образовавшейся ломаной линии отличен от длины отрезка $AB$, несмотря на то, что в пределе ломаная линия «геометрически сливается с отрезком $AB$».
+\end{problemlist}
+
+\begin{center}
+\begin{tikzpicture}[x=0.83cm,y=0.83cm,>=Stealth]
+  % Figure 7: zigzag line over the segment AB
+  \begin{scope}
+    \draw[thick] (0,0) -- (9,0);
+    \draw[thick] (0,0) \foreach \k in {0,...,8} { -- (\k+0.5,0.5) -- (\k+1,0) };
+    \node[left] at (0,0) {$A$};
+    \node[right] at (9,0) {$B$};
+    \node[font=\small] at (0.55,0.14) {$\alpha$};
+    \draw[<->] (0,-0.6) -- (9,-0.6);
+    \draw (0,-0.45) -- (0,-0.75);
+    \draw (9,-0.45) -- (9,-0.75);
+    \node[fill=white,inner sep=1pt] at (4.5,-0.6) {$a$};
+    \node at (4.5,-1.4) {Рис.\ 7.};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+\end{document}
