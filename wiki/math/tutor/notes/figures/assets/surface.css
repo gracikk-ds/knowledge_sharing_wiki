@@ -1,0 +1,42 @@
+/* 3D surfaces drawn by surface.js: mesh faces shaded in ten steps (front side cool, underside warm), grid lines,
+   level lines on the surface, the bold section and the translucent plane z = C. */
+:root { --surf-lit: #fffdf7; --surf-dim: #c3c9d1; --surf-back-lit: #ece3d8; --surf-back-dim: #aa9f93; --surf-plane: #6965db; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --surf-lit: #5b626c; --surf-dim: #1d2024; --surf-back-lit: #6b625a; --surf-back-dim: #3a342f; --surf-plane: #a8a5ff; }
+}
+:root[data-theme="dark"] { --surf-lit: #5b626c; --surf-dim: #1d2024; --surf-back-lit: #6b625a; --surf-back-dim: #3a342f; --surf-plane: #a8a5ff; }
+.surf-face { stroke-width: .7; stroke-linejoin: round; }
+.surf-f0 { fill: color-mix(in srgb, var(--surf-lit) 12%, var(--surf-dim)); stroke: color-mix(in srgb, var(--surf-lit) 12%, var(--surf-dim)); }
+.surf-f1 { fill: color-mix(in srgb, var(--surf-lit) 22%, var(--surf-dim)); stroke: color-mix(in srgb, var(--surf-lit) 22%, var(--surf-dim)); }
+.surf-f2 { fill: color-mix(in srgb, var(--surf-lit) 32%, var(--surf-dim)); stroke: color-mix(in srgb, var(--surf-lit) 32%, var(--surf-dim)); }
+.surf-f3 { fill: color-mix(in srgb, var(--surf-lit) 41%, var(--surf-dim)); stroke: color-mix(in srgb, var(--surf-lit) 41%, var(--surf-dim)); }
+.surf-f4 { fill: color-mix(in srgb, var(--surf-lit) 51%, var(--surf-dim)); stroke: color-mix(in srgb, var(--surf-lit) 51%, var(--surf-dim)); }
+.surf-f5 { fill: color-mix(in srgb, var(--surf-lit) 61%, var(--surf-dim)); stroke: color-mix(in srgb, var(--surf-lit) 61%, var(--surf-dim)); }
+.surf-f6 { fill: color-mix(in srgb, var(--surf-lit) 71%, var(--surf-dim)); stroke: color-mix(in srgb, var(--surf-lit) 71%, var(--surf-dim)); }
+.surf-f7 { fill: color-mix(in srgb, var(--surf-lit) 80%, var(--surf-dim)); stroke: color-mix(in srgb, var(--surf-lit) 80%, var(--surf-dim)); }
+.surf-f8 { fill: color-mix(in srgb, var(--surf-lit) 90%, var(--surf-dim)); stroke: color-mix(in srgb, var(--surf-lit) 90%, var(--surf-dim)); }
+.surf-f9 { fill: color-mix(in srgb, var(--surf-lit) 100%, var(--surf-dim)); stroke: color-mix(in srgb, var(--surf-lit) 100%, var(--surf-dim)); }
+.surf-b0 { fill: color-mix(in srgb, var(--surf-back-lit) 12%, var(--surf-back-dim)); stroke: color-mix(in srgb, var(--surf-back-lit) 12%, var(--surf-back-dim)); }
+.surf-b1 { fill: color-mix(in srgb, var(--surf-back-lit) 22%, var(--surf-back-dim)); stroke: color-mix(in srgb, var(--surf-back-lit) 22%, var(--surf-back-dim)); }
+.surf-b2 { fill: color-mix(in srgb, var(--surf-back-lit) 32%, var(--surf-back-dim)); stroke: color-mix(in srgb, var(--surf-back-lit) 32%, var(--surf-back-dim)); }
+.surf-b3 { fill: color-mix(in srgb, var(--surf-back-lit) 41%, var(--surf-back-dim)); stroke: color-mix(in srgb, var(--surf-back-lit) 41%, var(--surf-back-dim)); }
+.surf-b4 { fill: color-mix(in srgb, var(--surf-back-lit) 51%, var(--surf-back-dim)); stroke: color-mix(in srgb, var(--surf-back-lit) 51%, var(--surf-back-dim)); }
+.surf-b5 { fill: color-mix(in srgb, var(--surf-back-lit) 61%, var(--surf-back-dim)); stroke: color-mix(in srgb, var(--surf-back-lit) 61%, var(--surf-back-dim)); }
+.surf-b6 { fill: color-mix(in srgb, var(--surf-back-lit) 71%, var(--surf-back-dim)); stroke: color-mix(in srgb, var(--surf-back-lit) 71%, var(--surf-back-dim)); }
+.surf-b7 { fill: color-mix(in srgb, var(--surf-back-lit) 80%, var(--surf-back-dim)); stroke: color-mix(in srgb, var(--surf-back-lit) 80%, var(--surf-back-dim)); }
+.surf-b8 { fill: color-mix(in srgb, var(--surf-back-lit) 90%, var(--surf-back-dim)); stroke: color-mix(in srgb, var(--surf-back-lit) 90%, var(--surf-back-dim)); }
+.surf-b9 { fill: color-mix(in srgb, var(--surf-back-lit) 100%, var(--surf-back-dim)); stroke: color-mix(in srgb, var(--surf-back-lit) 100%, var(--surf-back-dim)); }
+.surf-grid { color: var(--ink-3); opacity: .75; }
+.surf-zero { color: var(--ink); }
+line.surf-level { stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+line.surf-section { stroke: var(--accent); stroke-width: 3.4; stroke-linecap: round; }
+.surf-plane { fill: var(--surf-plane); fill-opacity: .16; stroke: none; }
+.surf-axis .tick { pointer-events: none; }
+.surf-drag { fill: transparent; cursor: grab; }
+.surf-drag.surf-dragging { cursor: grabbing; }
+/* A light outline around text and formulas laid over lines, so they stay readable. */
+svg.chart .halo text, svg.chart text.halo { paint-order: stroke; stroke: var(--surface-1); stroke-width: 4px; stroke-linejoin: round; }
+svg.chart .halo .math g { stroke: var(--surface-1); stroke-width: 160px; paint-order: stroke; stroke-linejoin: round; }
+/* Figure-specific bits of the multivariable note (multivar.js). */
+.fv-handle { fill: transparent; cursor: move; touch-action: none; }
+.fv-proj { stroke: var(--s3-stroke); stroke-width: 12; stroke-linecap: round; opacity: .55; }

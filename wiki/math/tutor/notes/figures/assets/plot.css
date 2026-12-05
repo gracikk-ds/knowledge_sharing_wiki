@@ -1,0 +1,13 @@
+/* Styles shared by the calculus figures; the base look comes from figures.css. */
+.hollow { fill: var(--surface-1); stroke: currentColor; stroke-width: 2; }
+.hit-area { fill: transparent; cursor: crosshair; }
+.zone { stroke: none; opacity: .4; }
+.zone.s1 { fill: var(--s1-fill); }
+.zone.s2 { fill: var(--s2-fill); }
+.zone.s3 { fill: var(--s3-fill); }
+.zone.s4 { fill: var(--s4-fill); }
+svg.chart .s1-text { fill: var(--s1-stroke); }
+svg.chart .s2-text { fill: var(--s2-stroke); }
+svg.chart .s3-text { fill: var(--s3-stroke); }
+svg.chart .s1 .math, svg.chart .s2 .math, svg.chart .s3 .math, svg.chart .ink-2 .math { color: inherit; }
+.readout-line { font-variant-numeric: tabular-nums; }

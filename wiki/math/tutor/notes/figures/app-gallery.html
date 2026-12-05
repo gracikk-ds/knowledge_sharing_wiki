@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Стационарные точки, экстремумы и перегибы: пять функций</title>
+<link rel="stylesheet" href="assets/figures.css">
+<link rel="stylesheet" href="assets/plot.css">
+<style>
+/* Colors the shared plot.css does not cover, and the small print of the figure. */
+svg.chart .accent-text { fill: var(--accent); }
+svg.chart .ink-2-text { fill: var(--ink-2); }
+svg.chart .accent .math { color: inherit; }
+svg.chart .gal-small text { font-size: 13px; }
+.gal-cut-box { fill: var(--surface-1); stroke: var(--accent); stroke-width: 1; }
+.tabs mjx-container { margin: 0 !important; }
+</style>
+<script>
+window.MathJax = {
+  svg: {fontCache: "none"},
+  options: {enableMenu: false},
+  startup: {pageReady: () => MathJax.startup.defaultPageReady().then(galDraw)},
+};
+</script>
+</head>
+<body>
+<div class="tabs" id="gal-tabs"><span class="label">функция</span></div>
+<div class="controls">
+  <label>точка x <input type="range" id="gal-x" min="-2" max="2" step="0.01" value="1"><output id="gal-x-value"></output></label>
+</div>
+<svg class="chart" id="gal-plot" role="img" aria-label="Пять вкладок с функциями x², x³, |x|, x в степени 2/3 и x⁴ на отрезке от −2 до 2. Точка x = 0 выделена, под графиком знаки производной слева и справа от нуля и вывод: есть ли экстремум. У x² и x³ касательная в нуле горизонтальна, но экстремум есть только у x²; у |x| и x в степени 2/3 производной в нуле нет, а минимум есть; у x⁴ вторая производная в нуле равна нулю, но перегиба нет. Ползунок двигает точку и касательную, справа значения y и y′"></svg>
+<p class="source">Двигайте точку через ноль и следите за знаком наклона касательной y′. Экстремум есть, только когда y′ меняет знак: у x³ касательная в нуле горизонтальна, но знак не меняется; у |x| и x^(2/3) производной в нуле нет, а минимум есть. На вкладке x⁴ видно, что и y″(0) = 0 не означает перегиба.</p>
+<div id="tip"></div>
+<script src="assets/rough.js"></script>
+<script src="assets/figures.js"></script>
+<script src="assets/plot.js"></script>
+<script src="assets/gallery.js"></script>
+<script>
+galSetup();
+galDraw();
+document.fonts.ready.then(galDraw);
+</script>
+<script src="assets/tex-svg.js"></script>
+</body>
+</html>

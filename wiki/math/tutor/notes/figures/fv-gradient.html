@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Градиент и производная по направлению</title>
+<link rel="stylesheet" href="assets/figures.css">
+<link rel="stylesheet" href="assets/plot.css">
+<link rel="stylesheet" href="assets/surface.css">
+<script>
+window.MathJax = {
+  svg: {fontCache: "none"},
+  options: {enableMenu: false},
+  startup: {pageReady: () => MathJax.startup.defaultPageReady().then(fvDrawGradient)},
+};
+</script>
+</head>
+<body>
+<div class="controls">
+  <label>точка M: x <input type="range" id="fv-g-x" min="-1.5" max="1.5" step="0.1" value="1"><output id="fv-g-x-value"></output></label>
+  <label>y <input type="range" id="fv-g-y" min="-1.5" max="1.5" step="0.1" value="1"><output id="fv-g-y-value"></output></label>
+  <label>угол φ от grad f до n <input type="range" id="fv-g-phi" min="-180" max="180" step="1" value="35"><output id="fv-g-phi-value"></output></label>
+</div>
+<svg class="chart" id="fv-gradient" role="img" aria-label="Карта линий уровня f = x² + 2y² — вложенные эллипсы. В точке M из неё выходят синяя стрелка градиента, перпендикулярная линии уровня, и оранжевый единичный вектор n под углом φ к градиенту; пунктир — касательная к линии уровня. Зелёная полоса вдоль n — проекция градиента на n, она равна производной по направлению. Справа значения grad f, |grad f|, φ, cos φ и ∂f/∂l и график ∂f/∂l = |grad f| cos φ как функции угла φ"></svg>
+<p class="source">Двигайте точку M и конец стрелки n мышью или ползунками. Градиент (синий, укорочен в 5 раз) всегда перпендикулярен линии уровня через M. Производная по направлению n — это проекция градиента на n (зелёная полоса, в том же масштабе): она максимальна и равна |grad f| при φ = 0, обращается в ноль при φ = ±90°, когда n идёт по касательной к линии уровня, и отрицательна при |φ| > 90°.</p>
+<div id="tip"></div>
+<script src="assets/rough.js"></script>
+<script src="assets/figures.js"></script>
+<script src="assets/plot.js"></script>
+<script src="assets/surface.js"></script>
+<script src="assets/multivar.js"></script>
+<script>
+fvSetupGradient();
+fvDrawGradient();
+document.fonts.ready.then(fvDrawGradient);
+</script>
+<script src="assets/tex-svg.js"></script>
+</body>
+</html>
