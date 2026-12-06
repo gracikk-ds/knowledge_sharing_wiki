@@ -9,8 +9,9 @@
   formulas  multisets of formulas of the two versions; use after a layout-only change
 
 Usage:
-  python compare_tex.py problems --ref <commit> wiki/math/books/<book>/<chapter>.tex
-  python compare_tex.py formulas --ref <commit> wiki/math/books/<book>/<chapter>.tex
+  python compare_tex.py problems --ref <commit> wiki/math/books/<book>/tex/<chapter>.tex
+  python compare_tex.py formulas --ref <commit> wiki/math/books/<book>/tex/<chapter>.tex
+The file is looked up at the path it had in <commit>, following renames.
 Exit code 1 when differences are found.
 """
 
@@ -25,12 +26,27 @@ from collections import Counter
 from pathlib import Path
 
 
+def git(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True)
+
+
+def path_at(root: Path, rel: str, ref: str) -> str:
+    """Path of the file in ``ref``: the name it had in the newest commit of its
+    history (renames followed) that is an ancestor of ``ref``."""
+    log = git(root, "log", "--follow", "--name-only", "--format=%x00%H", "--", rel).stdout
+    for entry in log.split("\0")[1:]:
+        commit, *names = entry.split()
+        if names and not git(root, "merge-base", "--is-ancestor", commit, ref).returncode:
+            return names[0]
+    return rel
+
+
 def read_ref(path: Path, ref: str) -> str:
-    result = subprocess.run(
-        ["git", "show", f"{ref}:./{path.name}"], cwd=path.parent, capture_output=True, text=True
-    )
+    root = Path(git(path.parent, "rev-parse", "--show-toplevel").stdout.strip())
+    old = path_at(root, path.relative_to(root).as_posix(), ref)
+    result = git(root, "show", f"{ref}:{old}")
     if result.returncode:
-        raise SystemExit(f"git show {ref}:{path.name} failed: {result.stderr.strip()}")
+        raise SystemExit(f"git show {ref}:{old} failed: {result.stderr.strip()}")
     return result.stdout
 
 

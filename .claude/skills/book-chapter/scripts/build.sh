@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Build one chapter: XeLaTeX twice (equation numbers and references), auxiliary files
-# outside the repository, the PDF copied next to the .tex.
+# outside the repository, the PDF copied to the book folder, one level above tex/.
 #
-# Usage: bash build.sh wiki/math/books/<book>/<chapter>.tex
+# Usage: bash build.sh wiki/math/books/<book>/tex/<chapter>.tex
 # Exit codes: 0 clean build; 1 LaTeX error (no PDF copied); 3 PDF built but the log has
 # Overfull boxes, missing glyphs, missing fonts or undefined references, which must be fixed.
 set -euo pipefail
@@ -11,6 +11,8 @@ set -euo pipefail
 tex="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 dir="$(dirname "$tex")"
 name="$(basename "$tex" .tex)"
+[[ "$(basename "$dir")" == tex ]] || { echo "chapter sources live in <book>/tex/, got: $dir" >&2; exit 2; }
+book="$(dirname "$dir")"
 
 if ! command -v xelatex >/dev/null; then
   bin="$(ls -d "$HOME"/.local/texlive/bin/*-linux 2>/dev/null | head -n1 || true)"
@@ -28,8 +30,8 @@ for pass in 1 2; do
   fi
 done
 
-cp "$out/$name.pdf" "$dir/$name.pdf"
-echo "PDF: $dir/$name.pdf ($(du -h "$dir/$name.pdf" | cut -f1)), log: $out/$name.log"
+cp "$out/$name.pdf" "$book/$name.pdf"
+echo "PDF: $book/$name.pdf ($(du -h "$book/$name.pdf" | cut -f1)), log: $out/$name.log"
 
 problems="$(grep -E 'Overfull \\hbox|Overfull \\vbox|Missing character|not found|undefined' "$out/$name.log" || true)"
 if [[ -n "$problems" ]]; then
