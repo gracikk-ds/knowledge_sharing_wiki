@@ -6,6 +6,8 @@ Keywords:
   - data parallelism
   - model parallelism
 ---
+# Distributed training: DDP, FSDP и model parallelism
+
 ## Общая ментальная модель
 
 Distributed training обычно выглядит так:

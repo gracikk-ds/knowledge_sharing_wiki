@@ -2,6 +2,8 @@
 Created: 2025-10-25T13:57
 Reviewed: Todo
 ---
+# ODE и SDE
+
 ## Ordinary differential equation (ODE)
 
 Рассмотрим динамику $\mathbf{x}(t)\colon \mathbb{R} \to \mathbb{R}^m$. Её можно задать с помощью обыкновенного дифференциального уравнения:
