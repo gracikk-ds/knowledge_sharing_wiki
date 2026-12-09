@@ -14,7 +14,7 @@ description: Перенести содержимое PDF (лекция, слай
 Перед работой прочитай `styleguide.md`, но применяй из него только правила, нужные для корректного отображения:
 
 - математика — LaTeX: inline `$...$`, display `$$...$$` с разделителями на отдельных строках, многострочные выкладки через `\begin{aligned}`; математические символы не оставляй в Unicode или backticks;
-- картинки — `![[images/<topic>/<file>]]` сразу после абзаца, который на них ссылается;
+- картинки — `![[wiki/<folder>/figures/<note>/<file>]]` сразу после абзаца, который на них ссылается;
 - таблицы — Markdown-таблицы;
 - frontmatter — `Created`, `Reviewed`, опционально `Keywords`; для новой непроверенной заметки ставь `Reviewed: Todo`.
 
@@ -36,15 +36,15 @@ SCRIPT=.claude/skills/wiki-ingest/scripts/extract_pdf_images.py
 
 ```bash
 uv run "$SCRIPT" text --pdf in.pdf --pages 1-5
-uv run "$SCRIPT" embedded --pdf in.pdf --out-dir wiki/images/<topic> --prefix <name>
-uv run "$SCRIPT" render --pdf in.pdf --pages 5 --out-dir wiki/images/<topic> --prefix <name> --bbox x0,y0,x1,y1
+uv run "$SCRIPT" embedded --pdf in.pdf --out-dir wiki/<folder>/figures/<note> --prefix <name>
+uv run "$SCRIPT" render --pdf in.pdf --pages 5 --out-dir wiki/<folder>/figures/<note> --prefix <name> --bbox x0,y0,x1,y1
 ```
 
 ## Процесс
 
 Веди шаги в плане задачи, если механизм плана доступен.
 
-1. Определи topic-папку `wiki/<topic>/`, имя заметки и prefix картинок. Если это нельзя надёжно вывести из контекста, спроси пользователя. Картинки складывай в `wiki/images/<topic>/`.
+1. Определи topic-папку `wiki/<topic>/`, имя заметки и prefix картинок. Если это нельзя надёжно вывести из контекста, спроси пользователя. Картинки складывай в `wiki/<topic>/figures/<note>/`, где `<note>` — имя заметки без `.md`.
 2. Запусти `text` для всего PDF и классифицируй страницы по `chars`, `images`, `drawings`. Богатый текстовый слой переноси из дампа; если порядок блоков нарушен, повтори извлечение с `--mode blocks`. Статистика — эвристика: страницы со сложной вёрсткой всё равно проверяй визуально.
 3. Для визуальных страниц запусти `render`, открой PNG и перенеси текст дословно, а формулы — как LaTeX. Если часть страницы нельзя прочитать надёжно, укажи точные страницы и не восстанавливай содержание по догадке.
 4. Чистые растровые изображения извлекай через `embedded`. Векторные диаграммы, графики и схемы получай через `render --bbox`; bbox задавай в точках PDF по координатам блоков из `text`. Визуально проверь извлечённые файлы.

@@ -18,7 +18,7 @@ Dependencies are declared inline (PEP 723), so ``uv run`` installs them on the f
 
     uv run extract_pdf_images.py text --pdf in.pdf --pages 1-5
     uv run extract_pdf_images.py render --pdf in.pdf --pages 5 \
-        --out-dir wiki/images/distillation --prefix consistency-model
+        --out-dir wiki/distillation/figures/consistency-models --prefix consistency-model
 """
 
 from __future__ import annotations
