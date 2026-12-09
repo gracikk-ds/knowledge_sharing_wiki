@@ -77,9 +77,11 @@ function surfJoin(segs) {
 //   n — cells per side, every — cells between grid lines (n must divide by it);
 //   levels [{c, color}] — level lines drawn on the surface; section — level shown bold with the plane z = section;
 //   marks [{at: [x, y, z], cls}] — dots hidden by the surface where it covers them; gridClass(axis, value) — a class
-//   for special grid lines; xTicks, yTicks, zTicks, zTick(v) — tick values and the text of a z tick.
+//   for special grid lines; xTicks, yTicks, zTicks, zTick(v) — tick values and the text of a z tick;
+//   cuts [{axis: "x" | "y", value, cls}] — the curves of the surface over the lines x = value or y = value, drawn bold;
+//   extras(cam, light) — more pieces sorted among the cells, [{depth, draw(g)}], e.g. planes or lines in space.
 function surfScene(o) {
-  return {n: 36, every: 3, height: 1.2, scale: 120, lift: 0, levels: [], section: null, marks: [], gridClass: null,
+  return {n: 36, every: 3, height: 1.2, scale: 120, lift: 0, levels: [], section: null, marks: [], cuts: [], extras: null, gridClass: null,
     xTicks: [], yTicks: [], zTicks: [], zTick: plotTick, ...o, home: {...o.view}, cache: new Map()};
 }
 
@@ -150,9 +152,11 @@ function surfDraw(scene, g, {light = false} = {}) {
     const p = P(m.at);
     items.push({depth: p[2] + 0.06, mark: m, p});
   }
+  if (scene.extras) items.push(...scene.extras(cam, light));
   items.sort((a, b) => a.depth - b.depth);
 
   for (const it of items) {
+    if (it.draw) { it.draw(g); continue; }
     if (it.plane) { el("polygon", {points: surfPts(it.pts), class: "surf-plane"}, g); continue; }
     if (it.mark) { sketchDot(svg, g, it.p, {key: `surf-mark-${it.mark.cls}-${it.mark.at.join()}`, cls: `dot ${it.mark.cls}`, size: 11}); continue; }
     surfCell(scene, cam, g, it, grid, every, light);
@@ -191,6 +195,17 @@ function surfCell(scene, cam, g, {i, j, q, pts}, grid, every, light) {
   };
   for (const lv of scene.levels) lines(lv.c, {class: lv.cls ? `surf-level ${lv.cls}` : "surf-level", ...(lv.color && {style: `stroke: ${lv.color}`})});
   if (scene.section != null) lines(scene.section, {class: "surf-section"});
+  // A cut on the edge between two cells is drawn by both, so the later one does not cover half of its stroke.
+  for (const cut of scene.cuts) {
+    const along = cut.axis === "x" ? grid.xs : grid.ys, k = cut.axis === "x" ? i : j, eps = 1e-9;
+    if (cut.value < along[k] - eps || cut.value > along[k + 1] + eps) continue;
+    const [a, b] = cut.axis === "x" ? [grid.ys[j], grid.ys[j + 1]] : [grid.xs[i], grid.xs[i + 1]];
+    const pts = [0, 1, 2, 3].map(s => a + (b - a) * s / 3).map(t => {
+      const [x, y] = cut.axis === "x" ? [cut.value, t] : [t, cut.value];
+      return P([x, y, scene.f(x, y)]);
+    });
+    el("polyline", {points: surfPts(pts), class: `surf-cut ${cut.cls}`}, g);
+  }
 }
 
 // The floor of the box under the surface: the domain outline at the bottom of the z range.

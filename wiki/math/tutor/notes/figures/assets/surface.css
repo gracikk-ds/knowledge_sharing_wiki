@@ -30,6 +30,7 @@
 .surf-zero { color: var(--ink); }
 line.surf-level { stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 line.surf-section { stroke: var(--accent); stroke-width: 3.4; stroke-linecap: round; }
+polyline.surf-cut { fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
 .surf-plane { fill: var(--surf-plane); fill-opacity: .16; stroke: none; }
 .surf-axis .tick { pointer-events: none; }
 .surf-drag { fill: transparent; cursor: grab; }
@@ -40,3 +41,9 @@ svg.chart .halo .math g { stroke: var(--surface-1); stroke-width: 160px; paint-o
 /* Figure-specific bits of the multivariable note (multivar.js). */
 .fv-handle { fill: transparent; cursor: move; touch-action: none; }
 .fv-proj { stroke: var(--s3-stroke); stroke-width: 12; stroke-linecap: round; opacity: .55; }
+.fv-vplane { fill: currentColor; fill-opacity: .14; stroke: none; shape-rendering: crispEdges; }
+.fv-tplane { fill: var(--accent); fill-opacity: .3; stroke: none; }
+line.fv-tan { stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.fv-ghost { fill: none; stroke: currentColor; stroke-width: 1.2; stroke-dasharray: 4 4; opacity: .85; }
+.fv-ghost-dot { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.controls input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }

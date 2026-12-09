@@ -426,3 +426,256 @@ function fvExtremaHover(x, y, ev) {
   }
   showTip(ev, html);
 }
+
+// ======== Partial derivatives: the sections of x² + 2y² by the planes y = y0 and x = x0 ========
+
+// half — half the length of a tangent in 3D, in half sides of the domain; panel — the box of the left 2D panel and
+// the shift of the right one. The 2D panels share one scale on both axes, 30 px per unit, so their angles are true.
+const FV_P = {f: (x, y) => x * x + 2 * y * y, fx: x => 2 * x, fy: y => 4 * y, D: 2, z: [0, 12], half: 0.72,
+  panel: [448, 84, 126, 339], shift: 162};
+const fvP = {x: 1, y: 1, plane: false, view: {az: -128, el: 24}};
+let fvPL = null;
+
+// The two sections through M0: the plane y = y0 cuts the curve z = f(x, y0) along x, the plane x = x0 the curve
+// z = f(x0, y) along y. axis names the fixed coordinate.
+const fvPartialCuts = () => [
+  {axis: "y", value: fvP.y, cls: "s1", dir: [1, 0], slope: FV_P.fx(fvP.x)},
+  {axis: "x", value: fvP.x, cls: "s2", dir: [0, 1], slope: FV_P.fy(fvP.y)},
+];
+// A point of the plane of a cut: u runs along the cut, z is the height.
+const fvCutPoint = (cut, u, z) => cut.axis === "y" ? [u, cut.value, z] : [cut.value, u, z];
+const fvCutHeight = (cut, u) => FV_P.f(...fvCutPoint(cut, u, 0).slice(0, 2));
+
+// The tangent to a cut at M0 as a function of the step s along the cut, and the step that gives it the same length
+// on screen whatever its slope.
+function fvPartialTangent(cut) {
+  const {x, y} = fvP, f0 = FV_P.f(x, y), sc = fvPL.scene;
+  const k = 2 / (sc.x[1] - sc.x[0]), kz = sc.height / (sc.z[1] - sc.z[0]);
+  return {t: FV_P.half / Math.hypot(k, kz * cut.slope), at: s => [x + s * cut.dir[0], y + s * cut.dir[1], f0 + s * cut.slope]};
+}
+
+function fvSetupPartials() {
+  const svg = document.getElementById("fv-partials");
+  const layers = fvLayers(svg, FV_W, 516, ["three", "labels", "panels"]);
+  const drag = el("rect", {x: 0, y: 50, width: 430, height: 466, class: "surf-drag"}, svg);
+  const scene = surfScene({svg, f: FV_P.f, box: [0, 60, 430, 440], scale: 122, x: [-FV_P.D, FV_P.D], y: [-FV_P.D, FV_P.D], z: FV_P.z,
+    height: 1.3, n: 32, every: 4, view: fvP.view, xTicks: [-1, 0, 1], yTicks: [-1, 0, 1], zTicks: [4, 8, 12],
+    extras: (cam, light) => fvPartialPieces(cam, light)});
+  fvPL = {svg, layers, scene};
+  plotSlider("fv-p-x", fvP, "x", v => fmt(v, 1), fvDrawPartials);
+  plotSlider("fv-p-y", fvP, "y", v => fmt(v, 1), fvDrawPartials);
+  const box = document.getElementById("fv-p-plane");
+  fvP.plane = box.checked;
+  box.addEventListener("change", () => { fvP.plane = box.checked; fvDrawPartials3D(false); });
+  document.getElementById("fv-p-reset").addEventListener("click", () => { surfHome(scene); fvDrawPartials3D(false); });
+  surfRotate(fvP.view, drag, light => fvDrawPartials3D(light));
+}
+
+// For screenshots and the console: turn the view to the given azimuth and elevation in degrees.
+function fvPartialsView(az, el) { Object.assign(fvP.view, {az, el}); fvDrawPartials3D(false); }
+
+function fvDrawPartials() {
+  if (!fvPL) return;
+  fvDrawPartials3D(false);
+  fvDrawPartialsLabels();
+  fvDrawPartialPanels();
+}
+
+// The pieces sorted among the cells of the surface: both vertical planes cut into small patches (below the curve and
+// above it apart, so no patch crosses the surface), both tangents in short segments and the tangent plane.
+function fvPartialPieces(cam, light) {
+  const P = cam.project, items = [], [z0, z1] = FV_P.z, D = FV_P.D, cols = light ? 12 : 32, rowH = light ? 3 : 1;
+  const piece = (pts, draw, bias = 0) => {
+    const q = pts.map(P);
+    items.push({depth: q.reduce((s, p) => s + p[2], 0) / q.length + bias, draw: g => draw(g, q)});
+  };
+  const polygon = cls => (g, q) => el("polygon", {points: surfPts(q), class: cls}, g);
+  const cuts = fvPartialCuts(), sc = fvPL.scene, kz = 2 * sc.height / (z1 - z0) * (sc.x[1] - sc.x[0]) / 2;
+  // The tangents and the tangent plane touch the surface at M0 and lie outside the bowl elsewhere: near M0 they are
+  // drawn in front of the surface when the viewer sees its outer side there, and behind it otherwise.
+  const outer = [kz * cuts[0].slope, kz * cuts[1].slope, -1], bias = surfDot(outer, cam.V) > 0 ? 0.04 : -0.04;
+  for (const cut of cuts) {
+    const h = u => fvCutHeight(cut, u);
+    for (let c = 0; c < cols; c++) {
+      const ua = -D + 2 * D * c / cols, ub = -D + 2 * D * (c + 1) / cols;
+      // Rows get thinner towards the curve, where the plane crosses the surface and the order of pieces matters.
+      for (const [bot, top, near] of [[() => z0, h, 1], [h, () => z1, 0]]) {
+        const rows = 1 + Math.max(1, Math.ceil(Math.max(top(ua) - bot(ua), top(ub) - bot(ub)) / rowH));
+        const frac = r => near ? 1 - ((rows - r) / rows) ** 1.7 : (r / rows) ** 1.7;
+        const z = (u, r) => bot(u) + (top(u) - bot(u)) * frac(r);
+        for (let r = 0; r < rows; r++) {
+          piece([fvCutPoint(cut, ua, z(ua, r)), fvCutPoint(cut, ub, z(ub, r)), fvCutPoint(cut, ub, z(ub, r + 1)), fvCutPoint(cut, ua, z(ua, r + 1))],
+            polygon(`fv-vplane ${cut.cls}`));
+        }
+      }
+    }
+    const {t, at} = fvPartialTangent(cut), segs = light ? 6 : 16;
+    for (let s = 0; s < segs; s++) {
+      piece([at(-t + 2 * t * s / segs), at(-t + 2 * t * (s + 1) / segs)],
+        (g, [a, b]) => el("line", {x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: `fv-tan ${cut.cls}`}, g), bias);
+    }
+  }
+  if (fvP.plane) {
+    const corner = fvPartialPlaneCorner(cuts), m = light ? 3 : 8;
+    for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) {
+      const at = (a, b) => corner(-1 + 2 * a / m, -1 + 2 * b / m);
+      piece([at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], polygon("fv-tplane"), bias);
+    }
+  }
+  return items;
+}
+
+// A point of the tangent plane z = f0 + f'x (x − x0) + f'y (y − y0) on a parallelogram along both tangents, a bit
+// shorter than they are: a and b run from −1 to 1 along the tangent in x and in y.
+function fvPartialPlaneCorner([cx, cy]) {
+  const k = 0.85, tx = {t: k * fvPartialTangent(cx).t}, ty = {t: k * fvPartialTangent(cy).t}, {x, y} = fvP, f0 = FV_P.f(x, y);
+  return (a, b) => [x + a * tx.t, y + b * ty.t, f0 + a * tx.t * cx.slope + b * ty.t * cy.slope];
+}
+
+function fvDrawPartials3D(light) {
+  const {scene} = fvPL, g = fvClear(fvPL.layers.three), {x, y} = fvP, f0 = FV_P.f(x, y), cuts = fvPartialCuts();
+  scene.cuts = cuts.map(({axis, value, cls}) => ({axis, value, cls}));
+  scene.marks = [{at: [x, y, f0], cls: "ink"}];
+  const cam = surfDraw(scene, g, {light}), P = cam.project;
+
+  // Hidden parts stay visible as thin dashes: the curves, tangents and the edge of the tangent plane are traced
+  // again on top of everything.
+  const ghost = el("g", {}, g);
+  for (const cut of cuts) {
+    const pts = Array.from({length: 81}, (_, i) => -FV_P.D + 2 * FV_P.D * i / 80).map(u => P(fvCutPoint(cut, u, fvCutHeight(cut, u))));
+    el("polyline", {points: surfPts(pts), class: `fv-ghost ${cut.cls}`}, ghost);
+    const {t, at} = fvPartialTangent(cut), [a, b] = [P(at(-t)), P(at(t))];
+    el("line", {x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: `fv-ghost ${cut.cls}`}, ghost);
+  }
+  if (fvP.plane) {
+    const corner = fvPartialPlaneCorner(cuts);
+    el("polygon", {points: surfPts([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => P(corner(a, b)))), class: "fv-ghost accent"}, ghost);
+  }
+  const M = P([x, y, f0]);
+  el("circle", {cx: M[0], cy: M[1], r: 5.5, class: "fv-ghost-dot"}, ghost);
+  if (light) return;
+
+  // Each plane is named over a top corner or the middle of its top edge, whichever comes first clear of the z axis,
+  // of the other name and of M0; M0 itself goes in the widest gap between the four halves of the tangents.
+  const names = el("g", {class: "halo"}, g), [bx, , bw] = scene.box, mid = bx + bw / 2;
+  // The z axis stands on the leftmost floor corner (surfAxes); its ticks and name take a column left of it.
+  const [zc] = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [a * FV_P.D, b * FV_P.D]).sort((a, b) => P([...a, 0])[0] - P([...b, 0])[0]);
+  const zBot = P([...zc, FV_P.z[0]]), zTop = P([...zc, FV_P.z[1]]);
+  const taken = [[zBot[0] - 34, zTop[1] - 34, zBot[0] + 26, zBot[1]]];
+  const dirs = cuts.flatMap(cut => { const {t, at} = fvPartialTangent(cut); return [P(at(-t)), P(at(t))]; })
+    .map(p => Math.atan2(p[1] - M[1], p[0] - M[0]));
+  const gap = a => Math.min(...dirs.map(u => Math.abs(Math.atan2(Math.sin(a - u), Math.cos(a - u)))));
+  const best = Array.from({length: 24}, (_, i) => i * Math.PI / 12).reduce((a, b) => gap(b) > gap(a) ? b : a);
+  fvPlaceBox(surfMath(el("g", {class: "ink"}, names), 0, 0, "M_0", "M0", "start", 17), [(w, h) => {
+    const d = 10 + Math.abs(Math.cos(best)) * w / 2 + Math.abs(Math.sin(best)) * h / 2;
+    return [M[0] + d * Math.cos(best), M[1] + d * Math.sin(best)];
+  }], taken);
+  for (const cut of cuts) {
+    const tex = cut.axis === "y" ? "y = y_0" : "x = x_0", ends = [-FV_P.D, FV_P.D].map(u => P(fvCutPoint(cut, u, FV_P.z[1])));
+    ends.sort((a, b) => Math.abs(b[0] - mid) - Math.abs(a[0] - mid));
+    // Outwards from the corner, or above it towards the middle when the outer side is taken.
+    const over = (c, out = 1) => (w, h) => [c[0] + out * (c[0] > mid ? 1 : -1) * (w / 2 + 4), c[1] - h / 2 - 6];
+    const centre = [(ends[0][0] + ends[1][0]) / 2, (ends[0][1] + ends[1][1]) / 2];
+    fvPlaceBox(surfMath(el("g", {class: cut.cls}, names), 0, 0, tex, tex, "start", 16),
+      [over(ends[0]), over(ends[0], -1), over(ends[1]), over(ends[1], -1), (w, h) => [centre[0], centre[1] - h / 2 - 8]], taken, [bx + 2, 0, bx + bw - 2, 9999]);
+  }
+}
+
+// Moves a placed TeX or text node so that its centre is at the first candidate whose box stays inside bounds
+// ([x0, y0, x1, y1]) and clears the boxes in taken and the points in avoid; the box it takes is added to taken.
+// A candidate maps the node's width and height to its centre. With no clear candidate the first one is used.
+function fvPlaceBox(node, candidates, taken, bounds = [-1e9, -1e9, 1e9, 1e9], avoid = []) {
+  const isText = node.tagName === "text";
+  const bb = isText ? node.getBBox() : null;
+  const w = isText ? bb.width : Number(node.getAttribute("width")), h = isText ? bb.height : Number(node.getAttribute("height"));
+  const box = ([cx, cy]) => [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2];
+  const ok = b => b[0] >= bounds[0] && b[1] >= bounds[1] && b[2] <= bounds[2] && b[3] <= bounds[3]
+    && taken.every(t => b[2] < t[0] || b[0] > t[2] || b[3] < t[1] || b[1] > t[3])
+    && avoid.every(([x, y]) => x < b[0] - 2 || x > b[2] + 2 || y < b[1] - 2 || y > b[3] + 2);
+  const centres = candidates.map(c => c(w, h)), at = centres.find(c => ok(box(c))) || centres[0];
+  if (isText) {
+    node.setAttribute("x", Number(node.getAttribute("x")) + at[0] - (bb.x + w / 2));
+    node.setAttribute("y", Number(node.getAttribute("y")) + at[1] - (bb.y + h / 2));
+  } else {
+    node.setAttribute("x", at[0] - w / 2);
+    node.setAttribute("y", at[1] - h / 2);
+  }
+  taken.push(box(at));
+  return box(at);
+}
+
+// Title and hint of the 3D panel; they do not move with the view.
+function fvDrawPartialsLabels() {
+  const g = fvClear(fvPL.layers.labels);
+  richNote(el("g", {class: "ink"}, g), 16, 20, ["поверхность", {tex: "z = x^2 + 2y^2", plain: "z = x² + 2y²"}]);
+  text(g, 16, 42, "перетащите мышью, чтобы повернуть", {class: "tick"});
+}
+
+// Two sections side by side, both at one scale on both axes: the curve, its tangent at M0 and the angle from the
+// positive direction of the axis to the tangent, with the derivative it gives.
+function fvDrawPartialPanels() {
+  const {svg} = fvPL, g = fvClear(fvPL.layers.panels), {x: x0, y: y0} = fvP, f0 = FV_P.f(x0, y0);
+  const short = v => Math.abs(v - Math.round(v)) < 1e-9 ? fvTex(v, 0) : fvTex(v, 1);
+  const panels = [
+    {cls: "s1", u0: x0, slope: FV_P.fx(x0), axis: "x", angle: "\\alpha", title: `y = y_0 = ${short(y0)}`,
+      tg: "\\operatorname{tg}\\alpha = \\tfrac{\\partial f}{\\partial x}(x_0, y_0)", value: `= 2x_0 = ${short(FV_P.fx(x0))}`, curve: u => u * u + 2 * y0 * y0},
+    {cls: "s2", u0: y0, slope: FV_P.fy(y0), axis: "y", angle: "\\beta", title: `x = x_0 = ${short(x0)}`,
+      tg: "\\operatorname{tg}\\beta = \\tfrac{\\partial f}{\\partial y}(x_0, y_0)", value: `= 4y_0 = ${short(FV_P.fy(y0))}`, curve: u => x0 * x0 + 2 * u * u},
+  ];
+  const [bx, by, bw, bh] = FV_P.panel;
+  panels.forEach((p, k) => {
+    const left = bx + k * FV_P.shift, key = `fv-p-${p.axis}`;
+    const Q = plotPlane({x: [-2.1, 2.1], y: [-0.5, 10.8], box: [left, by, bw, bh]});
+    text(g, left - 6, 22, "сечение", {class: "note"});
+    mathLabel(el("g", {class: p.cls}, g), left - 6, 48, p.title, p.title, "start", 17);
+    sketch(svg, g, `M${Q.bx},${Q.by} H${Q.bx + Q.bw} V${Q.by + Q.bh} H${Q.bx} Z`, {key: `${key}-frame`, width: 1, tone: "ink-3", dash: [5, 5], roughness: 0.4});
+    const axes = el("g", {class: "halo"}, g);
+    plotAxes(svg, axes, Q, {key: `${key}-axes`, xTicks: [-2, -1, 1, 2], yTicks: [2, 4, 6, 8, 10], xLabel: p.axis, yLabel: "z"});
+    const M = Q.P([p.u0, f0]);
+    el("line", {x1: M[0], x2: M[0], y1: M[1], y2: Q.Y(0), class: "guide"}, g);
+    plotCurve(svg, g, Q, p.curve, {cls: p.cls, key: `${key}-curve`, width: 2.8, from: -FV_P.D, to: FV_P.D});
+    plotLine(svg, g, Q, p.slope, f0 - p.slope * p.u0, {cls: p.cls, key: `${key}-tan`, width: 1.8});
+
+    // Points the labels keep clear of: the curve, the tangent, both axes, the guides and the arc.
+    const inBox = ([px, py]) => py >= Q.by - 4 && py <= Q.by + Q.bh + 4;
+    const line = (a, b, n = 60) => Array.from({length: n + 1}, (_, i) => [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]);
+    const us = Array.from({length: 161}, (_, i) => -FV_P.D + 2 * FV_P.D * i / 160);
+    const avoid = [...us.map(u => Q.P([u, p.curve(u)])), ...us.map(u => Q.P([u, f0 + p.slope * (u - p.u0)]))].filter(inBox);
+    avoid.push(...line([Q.bx - 6, Q.Y(0)], [Q.bx + Q.bw + 10, Q.Y(0)]), ...line([Q.X(0), Q.by - 10], [Q.X(0), Q.by + Q.bh + 6]));
+
+    // The angle from the horizontal ray to the tangent; on screen y grows downwards, so the arc turns by −θ.
+    const theta = Math.atan(p.slope), r = 26, ray = Math.max(r + 6, Math.min(46, Q.bx + Q.bw - M[0]));
+    el("line", {x1: M[0], x2: M[0] + ray, y1: M[1], y2: M[1], class: "guide"}, g);
+    avoid.push(...line(M, [M[0] + ray, M[1]], 20), ...line(M, [M[0], Q.Y(0)], 20));
+    const taken = [], bounds = [Q.bx + 2, Q.by + 2, Q.bx + Q.bw - 2, Q.by + Q.bh + 20];
+    if (Math.abs(theta) > 2 * SURF_DEG) {
+      const steps = Math.max(2, Math.ceil(Math.abs(theta) / (6 * SURF_DEG)));
+      const arc = Array.from({length: steps + 1}, (_, i) => theta * i / steps).map(t => [M[0] + r * Math.cos(t), M[1] - r * Math.sin(t)]);
+      sketch(svg, g, `M${arc.map(q => q.join(",")).join(" L")}`, {key: `${key}-arc`, width: 1.4, tone: "ink", roughness: 0.3});
+      avoid.push(...arc);
+      // Past the middle of the arc, farther out when the angle is too narrow for the letter.
+      const at = (t, d) => (w, h) => [M[0] + (d + w / 2) * Math.cos(t), M[1] - (d + h / 2) * Math.sin(t)];
+      fvPlaceBox(mathLabel(el("g", {class: "ink halo"}, g), 0, 0, p.angle, p.angle, "start", 16),
+        [at(theta / 2, r + 3), at(theta / 2, r + 10), at(theta / 2, r + 20), at(theta / 2, r + 32), at(theta * 0.8, r + 6)], taken, bounds, avoid);
+    }
+    plotPoint(svg, g, Q, [p.u0, f0], {cls: "ink", key: `${key}-m`});
+    // M0 prefers the side below the tangent away from the angle: the curve is above the tangent near M0 and the arc
+    // is on the right.
+    const side = theta >= 0 ? 1 : -1, want = Math.atan2(24, 16 * side);
+    const turns = Array.from({length: 24}, (_, i) => want + i * Math.PI / 12).sort((u, v) => Math.abs(Math.sin((u - want) / 2)) - Math.abs(Math.sin((v - want) / 2)));
+    const spots = [12, 20].flatMap(d => turns.map(t => (w, h) => [M[0] + (d + Math.abs(Math.cos(t)) * w / 2) * Math.cos(t), M[1] + (d + Math.abs(Math.sin(t)) * h / 2) * Math.sin(t)]));
+    fvPlaceBox(mathLabel(el("g", {class: "ink halo"}, g), 0, 0, "M_0", "M0", "start", 16), spots, taken, bounds, avoid);
+    // Tick numbers under a label or crossed by a line give way.
+    for (const tick of [...axes.querySelectorAll("text.tick")]) {
+      const t = tick.getBBox();
+      if (taken.some(b => !(t.x + t.width < b[0] - 5 || t.x > b[2] + 5 || t.y + t.height < b[1] - 2 || t.y > b[3] + 2))
+        || avoid.some(([px, py]) => px >= t.x - 1 && px <= t.x + t.width + 1 && py >= t.y - 1 && py <= t.y + t.height + 1)) tick.remove();
+    }
+
+    const ty = by + bh + 34;
+    mathLabel(el("g", {class: p.cls}, g), left - 6, ty, p.tg, p.tg, "start", 15);
+    mathLabel(el("g", {class: p.cls}, g), left + 30, ty + 26, p.value, p.value, "start", 15);
+    const deg = Math.round(theta / SURF_DEG * 10) / 10;
+    mathLabel(el("g", {class: "ink"}, g), left + 30, ty + 50, `${p.angle} \\approx ${fvTex(deg, 1)}^\\circ`, p.angle, "start", 15);
+  });
+}
