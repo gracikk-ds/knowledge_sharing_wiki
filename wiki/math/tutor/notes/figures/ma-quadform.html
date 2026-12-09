@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Знак квадратичной формы и критерий Сильвестра</title>
+<link rel="stylesheet" href="assets/figures.css">
+<link rel="stylesheet" href="assets/plot.css">
+<link rel="stylesheet" href="assets/surface.css">
+<link rel="stylesheet" href="assets/multivar-app.css">
+<script>
+window.MathJax = {
+  svg: {fontCache: "none"},
+  options: {enableMenu: false},
+  startup: {pageReady: () => MathJax.startup.defaultPageReady().then(maDrawQuadform)},
+};
+</script>
+</head>
+<body>
+<div class="controls">
+  <div class="tabs" id="ma-q-presets"></div>
+  <button type="button" class="play" id="ma-q-reset">сбросить вид</button>
+</div>
+<div class="controls">
+  <label>a <input type="range" class="ma-coef" id="ma-q-a" min="-4" max="4" step="0.1" value="2"><output id="ma-q-a-value"></output></label>
+  <label>b <input type="range" class="ma-coef" id="ma-q-b" min="-4" max="4" step="0.1" value="0"><output id="ma-q-b-value"></output></label>
+  <label>c <input type="range" class="ma-coef" id="ma-q-c" min="-4" max="4" step="0.1" value="4"><output id="ma-q-c-value"></output></label>
+</div>
+<svg class="chart" id="ma-quadform" role="img" aria-label="Квадратичная форма Q = a dx² + 2b dx dy + c dy² с коэффициентами из ползунков или кнопок. Слева поверхность z = Q(dx, dy) над квадратом |dx|, |dy| ≤ 1, её можно вращать мышью; полупрозрачная плоскость z = 0 пересекает её по фиолетовым прямым Q = 0, зелёные линии уровня лежат выше плоскости, оранжевые ниже. Справа вид сверху на тот же квадрат: где Q > 0, залито зелёным, где Q < 0 — оранжевым, прямые Q = 0 фиолетовые. Под рисунком матрица формы, угловые миноры Δ₁ = a и Δ₂ = ac − b² с числами и вывод: положительно определена — минимум, отрицательно определена — максимум, неопределена — седло, вырождена — признак молчит"></svg>
+<p class="source">Кнопки ставят готовые формы, ползунки меняют a, b и c. У определённой формы вид сверху залит одним цветом: поверхность целиком выше или целиком ниже плоскости z = 0 и касается её только в начале координат. У неопределённой две фиолетовые прямые Q = 0 делят квадрат на зелёные и оранжевые углы, и это всегда случай Δ₂ &lt; 0. Попробуйте двигать b при a = 2, c = 4: пока |b| &lt; √8 ≈ 2,83, форма положительно определена, а при больших |b| появляются две прямые Q = 0, и форма становится неопределённой. Кнопка «вырожденная» показывает границу: Δ₂ = 0, форма не меняет знака, но равна нулю на целой прямой.</p>
+<div id="tip"></div>
+<script src="assets/rough.js"></script>
+<script src="assets/figures.js"></script>
+<script src="assets/plot.js"></script>
+<script src="assets/surface.js"></script>
+<script src="assets/multivar.js"></script>
+<script src="assets/multivar-app.js"></script>
+<script>
+maSetupQuadform();
+maDrawQuadform();
+document.fonts.ready.then(maDrawQuadform);
+</script>
+<script src="assets/tex-svg.js"></script>
+</body>
+</html>

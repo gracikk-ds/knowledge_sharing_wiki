@@ -79,9 +79,11 @@ function surfJoin(segs) {
 //   marks [{at: [x, y, z], cls}] — dots hidden by the surface where it covers them; gridClass(axis, value) — a class
 //   for special grid lines; xTicks, yTicks, zTicks, zTick(v) — tick values and the text of a z tick;
 //   cuts [{axis: "x" | "y", value, cls}] — the curves of the surface over the lines x = value or y = value, drawn bold;
-//   extras(cam, light) — more pieces sorted among the cells, [{depth, draw(g)}], e.g. planes or lines in space.
+//   extras(cam, light) — more pieces sorted among the cells, [{depth, draw(g)}], e.g. planes or lines in space;
+//   names {x, y, z} — TeX names written at the axis arrows.
 function surfScene(o) {
   return {n: 36, every: 3, height: 1.2, scale: 120, lift: 0, levels: [], section: null, marks: [], cuts: [], extras: null, gridClass: null,
+    names: {x: "x", y: "y", z: "z"},
     xTicks: [], yTicks: [], zTicks: [], zTick: plotTick, ...o, home: {...o.view}, cache: new Map()};
 }
 
@@ -245,7 +247,8 @@ function surfAxes(scene, cam, g, light) {
     const wing = s => [b[0] - 9 * dx + s * 5 * dy, b[1] - 9 * dy - s * 5 * dx];
     const [l, r] = [wing(1), wing(-1)];
     surfStroke(svg, ax, `M${l[0]},${l[1]} L${b[0]},${b[1]} L${r[0]},${r[1]}`, {key: `surf-${name}-h`, width: 1.3, tone: "ink-2", roughness: 0.3}, light);
-    surfMath(ax, b[0] + 12 * dx + 6 * ox, b[1] + 12 * dy + 6 * oy + 5, name, name, "middle", 16);
+    const label = scene.names[name];
+    surfMath(ax, b[0] + 12 * dx + 6 * ox, b[1] + 12 * dy + 6 * oy + 5, label, label, "middle", 16);
   };
   const dx = 0.12 * (x1 - x0), dy = 0.12 * (y1 - y0);
   edgeAxis("x", scene.xTicks, t => [t, yEdge, z0], x1, x1 + dx);
@@ -257,7 +260,7 @@ function surfAxes(scene, cam, g, light) {
   if (bottom[1] - top[1] < 20) return;
   surfStroke(svg, ax, `M${bottom[0]},${bottom[1]} L${top[0]},${top[1] - 16}`, {key: "surf-z", width: 1.3, tone: "ink-2", roughness: 0.4}, light);
   surfStroke(svg, ax, `M${top[0] - 5},${top[1] - 7} L${top[0]},${top[1] - 16} L${top[0] + 5},${top[1] - 7}`, {key: "surf-z-h", width: 1.3, tone: "ink-2", roughness: 0.3}, light);
-  surfMath(ax, top[0] + 9, top[1] - 12, "z", "z", "start", 16);
+  surfMath(ax, top[0] + 9, top[1] - 12, scene.names.z, scene.names.z, "start", 16);
   // Seen from straight above the z axis shrinks to a point; its ticks are left out once they would crowd.
   const zStep = scene.zTicks.length > 1 ? Math.abs(P([cx, cy, scene.zTicks[1]])[1] - P([cx, cy, scene.zTicks[0]])[1]) : 99;
   if (zStep >= 14) for (const t of scene.zTicks) {

@@ -1,0 +1,10 @@
+/* Figure-specific bits of the note on extrema of functions of several variables (multivar-app.js). */
+.controls input.ma-coef { width: 150px; }
+line.ma-qmesh { stroke: var(--accent); stroke-width: 1.4; stroke-linecap: round; }
+.ma-qghost { fill: none; stroke: var(--accent); stroke-width: 1; stroke-dasharray: 3 4; opacity: .75; }
+line.ma-cut { stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; }
+.ma-cut-ghost { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-dasharray: 4 4; opacity: .85; }
+.ma-zero-line { stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
+.ma-swatch { stroke: currentColor; stroke-width: 1; }
+.ma-swatch.s2 { fill: var(--s2-fill); }
+.ma-swatch.s3 { fill: var(--s3-fill); }
