@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Обучение с историей из данных и Self Forcing</title>
+<link rel="stylesheet" href="../assets/figures.css">
+</head>
+<body>
+<div class="controls">
+      <button class="play" id="sf-play" type="button">▶ прогнать</button>
+      <label>чанк <input type="range" id="sf-chunk" min="1" max="7" step="1" value="3"></label>
+      <span class="readout" id="sf-readout"></span>
+    </div>
+<div class="controls"><div class="tabs" id="sf-step"><span class="label">Self Forcing: шаг с градиентом</span></div></div>
+<svg class="chart" id="sf-rollout" role="img" aria-label="Три схемы обучения на ролике из 21 латента: откуда берётся история выбранного чанка, какой ролик попадает под DMD и где считается градиент"></svg>
+<div id="tip"></div>
+<script src="../assets/rough.js"></script>
+<script src="../assets/figures.js"></script>
+<script src="sf.js"></script>
+<script>
+setupSfRollout();
+drawSfRollout();
+document.fonts.ready.then(drawSfRollout);
+</script>
+</body>
+</html>

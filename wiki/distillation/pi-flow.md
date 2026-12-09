@@ -8,7 +8,7 @@
 
 Формат политики совпадает с форматом учителя (обе выдают скорость), поэтому тренировка это обычный $\ell_2$ flow matching через имитационное обучение DAgger. Без JVP, без вспомогательных сетей, без GAN.
 
-![[images/pi-flow/network-calls-vs-integration-steps.png]]
+![[wiki/distillation/figures/pi-flow/pi-flow-network-calls-vs-integration-steps.png]]
 
 ### Probability flow ODE и денойзинг-постериор
 
@@ -68,7 +68,7 @@ $$
 
 DX дёшева и выразительна, но не робастна. Политика не адаптивна к $x_t$: если ученик ошибся и ушёл с траектории, следующие шаги политики этого никак не учитывают. Более того, без специальных приёмов (micro-window ниже) такой алгоритм на обучении может просто не сойтись.
 
-![[images/pi-flow/dx-policy-grid.png]]
+![[wiki/distillation/figures/pi-flow/pi-flow-dx-policy-grid.png]]
 ### GMFlow policy: гауссова смесь над $x_0$
 
 Робастный вариант. Идея: чистую точку $x_0$ описываем не одной догадкой (как DX), а **гауссовой смесью из $K$ компонент** ($K$ возможных «куда придём», у каждой свой центр и общий разброс). Один forward сети из старта $(x_{src}, t_{src})$ выдаёт параметры этой смеси:
@@ -181,7 +181,7 @@ $$
 
 В сравнениях GMFlow стабильно бьёт DX (1-NFE FID 2.85 vs 4.44 на ImageNet) и при этом не чувствителен к $K$, тогда как DX чувствителен к $N$.
 
-![[images/pi-flow/gmflow-posterior.png]]
+![[wiki/distillation/figures/pi-flow/pi-flow-gmflow-posterior.png]]
 
 ### π-ID: имитационная дистилляция в формате DAgger
 
@@ -239,7 +239,7 @@ $$
 > φ  ← Adam(φ, ∇_φ L)
 > ```
 
-![[images/pi-flow/piid-dagger-rollout.png]]
+![[wiki/distillation/figures/pi-flow/pi-flow-piid-dagger-rollout.png]]
 
 Один forward студента $G_\phi$ выдаёт политику $\pi$; её stop-grad копия $\pi_D$ интегрирует ODE до точки сравнения $x_t$, где скорость студента матчится к скорости замороженного teacher ($\ell_2$). Две развилки, отмеченные на схеме (чем катимся до $x_t$; как читаем скорость студента), разбираем ниже.
 

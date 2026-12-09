@@ -16,7 +16,7 @@ $$
 
 **Vector field против flow map.** Обычная diffusion и flow matching учат derivative: мгновенную скорость $v(x, t)$ (или score), а инференс численно интегрирует ODE по этой скорости. Всё семейство методов ниже учит сразу интеграл: отображение из любой точки траектории в её цель, ODE как бы предынтегрирована. Тогда инференс это один или несколько прямых вызовов сети, без solver. Такое отображение и называется flow map. Дальше идём по его эволюции: от одной consistency function до параметризованной семьи с явным timestep-входом.
 
-![[images/consistency-models/diffusion-vs-flow-map.png]]
+![[wiki/distillation/figures/consistency-models/cm-diffusion-vs-flow-map.png]]
 
 Diffusion solver идёт по траектории серией мелких шагов с пересчётом $v$ на каждом. Flow map выучивает отображение из $x_\sigma$ сразу в $x_0$ за один forward.
 
@@ -64,7 +64,7 @@ $$
 
 **Teacher строит пары.** Берём реальный $x_0$ и зашумляем: $x_{n+1} = x_0 + t_{n+1} \epsilon$, $\epsilon \sim \mathcal{N}(0, I)$, то есть $x_{n+1} \sim \mathcal{N}(x_0, t_{n+1}^2 I)$ (среднее это $x_0$, а не ноль). Почему дисперсия равна $t_{n+1}^2$: в variance-exploding параметризации Karras время это прямо std добавленного шума ($\sigma(t) = t$), поэтому $t$ растёт от нуля (чистые данные) до $\sigma$ (почти чистый шум). Соседнюю точку $\hat x_n$ получаем одним шагом solver учителя: $\hat x_n = \Phi(x_{n+1}, t_{n+1}, t_n \mid \phi)$, где $\Phi$ это шаг solver претренированной модели $\phi$. Это требует teacher и даёт Consistency Distillation. Если teacher убрать (см. CT) пары строятся аналитически.
 
-![[images/consistency-models/self-consistency-property.png]]
+![[wiki/distillation/figures/consistency-models/cm-self-consistency-property.png]]
 
 Все точки одной траектории через consistency function отображаются в её начало $x_{t_0}$.
 
@@ -106,7 +106,7 @@ $$
 
 Ключевая деталь: $\epsilon$ в обеих ветках один и тот же, это гарантирует, что обе точки лежат на одной выпрямленной траектории. Если бы шум сэмплировали независимо, это были бы две разные траектории и self-consistency теряла бы смысл. Интуиция: вместо честной кривой PF-ODE (как в CD с teacher) аппроксимируем её прямой через одну точку данных и учим консистентность на прямой. На больших датасетах эти линейные траектории в среднем близки к настоящим PF-ODE кривым.
 
-![[images/consistency-models/cd-vs-ct-pair-construction.png]]
+![[wiki/distillation/figures/consistency-models/cm-cd-vs-ct-pair-construction.png]]
 
 CD строит пару одним шагом ODE-solver учителя на честной изогнутой PF-ODE кривой. CT аппроксимирует кривую прямой через $x_0$ с общим $\epsilon$ для обеих точек, что убирает зависимость от teacher.
 
@@ -132,7 +132,7 @@ $$
 
 При семплинге детерминированно прыгаем по границам: один forward из $x_\sigma$ в границу старшего сегмента, потом следующий сегмент, и так до $x_0$. Никакого stochastic noise injection между шагами, в отличие от one-segment CM. Число сегментов фиксируется при обучении (каждое число шагов это отдельно обученная модель, а не одна сеть на все N), и с ростом числа сегментов качество растёт: на ImageNet 64 (small model, consistency training) FID идёт 7.2 (1 шаг) → 2.7 (2) → 1.8 (4) → 1.5 (8), а large-модель в дистилляции доходит до 1.4 на 8 шагах.
 
-![[images/consistency-models/multistep-inference.png]]
+![[wiki/distillation/figures/consistency-models/cm-multistep-inference.png]]
 
 При инференсе из Multistep CM детерминированно прыгаем между boundary-точками траектории. Каждый прыжок это один forward одно-временной сети $f_\theta(x_t, t)$, без stochastic noise между шагами.
 
@@ -191,7 +191,7 @@ $$
 
 **ShortCut против Mean Flow.** Оба обучают одну семью flow maps с двумя временными аргументами, но получают target по-разному. ShortCut это дискретный bootstrap: берёт два соседних подшага и усредняет (два forward, stop-grad). Mean Flow это непрерывное дифференциальное тождество: target выводится аналитически из определения средней velocity через JVP. Это родственные, но не тождественные конструкции, и сама статья Mean Flow явно противопоставляет себя ShortCut. Mean Flow дороже из-за JVP, и на практике даёт сильные one-step числа (FID 3.43 на ImageNet 256, 1 NFE).
 
-![[images/consistency-models/flow-map-family-overview.png]]
+![[wiki/distillation/figures/consistency-models/cm-flow-map-family-overview.png]]
 
 Эволюция семейства: от одной consistency function на весь интервал (одно время на входе, цель это данные) к flow map с двумя временами (ShortCut, Mean Flow). Каждый следующий метод снимает ограничение предыдущего ценой более сложной тренировки.
 

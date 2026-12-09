@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Распределение уровня пересэмплирования t_s при разных сдвигах s</title>
+<link rel="stylesheet" href="../assets/figures.css">
+</head>
+<body>
+<div class="tabs" id="history-ts-shift"><span class="label">сдвиг</span></div>
+<svg class="chart" id="history-ts" role="img" aria-label="Плотность уровня пересэмплирования t_s: logit-normal со сдвигом s, при s = 0,6 медиана 0,375"></svg>
+<p class="source">Плотность <i>t</i><sub>s</sub> по формулам 6–7 <a href="https://arxiv.org/html/2512.15702v2#S3.SS2" target="_blank">Resampling Forcing</a>. Выводы для крайних сдвигов — по <a href="https://arxiv.org/html/2512.15702v2#S4.F7" target="_blank">рисунку 7</a>, авторы берут <i>s</i> = 0,6.</p>
+<div id="tip"></div>
+<script src="../assets/rough.js"></script>
+<script src="../assets/figures.js"></script>
+<script src="history.js"></script>
+<script>
+setupHistTs();
+drawHistTs();
+document.fonts.ready.then(drawHistTs);
+</script>
+</body>
+</html>

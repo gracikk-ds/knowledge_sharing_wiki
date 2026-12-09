@@ -30,7 +30,7 @@ Attention у нас с двумя стандартными добавками. *
 
 Наш 2B это `model_dim = 1792`, $28$ голов по $64$, `ff_dim = 7168`. Версия Pro (19B) это тот же скелет шире и глубже: `model_dim = 4096`, $60$ видео-блоков, $4$ текстовых, и головы вдвое крупнее (head_dim $128$, `axes_dims = (32, 48, 48)`).
 
-![[images/dit-architecture/forward-pipeline.png]]
+![[wiki/applied/figures/dit-architecture/dit-forward-pipeline.png]]
 
 Полный forward-поток DiT: видео через VAE и патчификацию превращается в $\approx 47$K токенов, стек из 32 блоков их обрабатывает, Out-слой выдаёт velocity. Текст входит в башню сбоку (cross-attention), время снизу (adaLN).
 
@@ -48,7 +48,7 @@ $$
 
 Сюда же приходит второй текстовый сигнал. Помимо Qwen, промпт прогоняется через второй энкодер, CLIP, который выдаёт один pooled-вектор ($768$-мерный) на весь промпт. Он не участвует в attention, его **прибавляют к эмбеддингу времени**. Получается разделение труда: глобальный смысл промпта входит через adaLN (как и время), а локальные детали текста через cross-attention по токенам.
 
-![[images/dit-architecture/dit-block-adaln.png]]
+![[wiki/applied/figures/dit-architecture/dit-block-adaln.png]]
 
 Один видео-блок с adaLN-Zero. K и V для cross-attention приходят из текстовой башни; точка ветвления skip-связи стоит до Norm, то есть в остаток идёт исходный $x$.
 

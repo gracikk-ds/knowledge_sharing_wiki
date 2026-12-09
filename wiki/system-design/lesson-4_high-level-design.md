@@ -12,12 +12,12 @@
 - Часть системы работает скрыто от пользователя под капотом (какой-то back-end)
 - Часть системы заточена на долгосрочное хранение данных (базы данных, файловые системы и т.п.)
 
-![[high_level_1.png|787]]
+![[wiki/system-design/figures/lesson-4_high-level-design/lesson4-user-service-db.png|787]]
 
 Для системы заказа такси можно отметить, что с системой взаимодействуют как пассажиры, так и водители
 
-![[high_level_2.png|790]]
+![[wiki/system-design/figures/lesson-4_high-level-design/lesson4-taxi-passenger-driver.png|790]]
 
 Для системы с миллионами пользователей можно сразу отразить необходимость балансировки нагрузки
 
-![[high_level_3.png|793]]
+![[wiki/system-design/figures/lesson-4_high-level-design/lesson4-load-balanced-servers.png|793]]

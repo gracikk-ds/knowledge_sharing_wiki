@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Длинный прогон, оценка по коротким отрезкам</title>
+<link rel="stylesheet" href="../assets/figures.css">
+<link rel="stylesheet" href="long.css">
+</head>
+<body>
+<div class="controls">
+      <button class="play" id="play-long-step" type="button">▶ прогнать</button>
+      <label>шаг обучения <input type="range" id="long-step" min="1" max="24" step="1" value="3"></label>
+      <span class="readout" id="long-step-readout"></span>
+    </div>
+<svg class="chart" id="long-segments" role="img" aria-label="Какие отрезки длинного прогона попадают под лосс в Self Forcing, AAPT, Self-Forcing++ и LongLive"></svg>
+<div id="tip"></div>
+<script src="../assets/rough.js"></script>
+<script src="../assets/figures.js"></script>
+<script src="long.js"></script>
+<script>
+setupLongSegments();
+drawLongSegments();
+document.fonts.ready.then(drawLongSegments);
+</script>
+</body>
+</html>

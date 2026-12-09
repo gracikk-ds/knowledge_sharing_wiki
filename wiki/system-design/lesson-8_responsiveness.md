@@ -40,11 +40,11 @@
 
 Вместо обращения к сервису можно получать быстрый ответ из кэша
 
-![[images/system-design/lesson8-02.png]]
+![[wiki/system-design/figures/lesson-8_responsiveness/lesson8-cache-read.png]]
 
 Использование кэша на разных уровнях: балансировщика, приложения, сервиса
 
-![[images/system-design/lesson8-03.png]]
+![[wiki/system-design/figures/lesson-8_responsiveness/lesson8-cache-levels.png]]
 
 ### Инвалидация кэша
 
@@ -63,21 +63,21 @@
     a. Плюсы: гарантированная консистентность, минимизация потерь
     b. Минусы: запись становится даже медленнее из-за двух операций
 
-![[images/system-design/lesson8-04.png]]
+![[wiki/system-design/figures/lesson-8_responsiveness/lesson8-cache-write-through.png]]
 
 2. Запись в обход: данные записываются напрямую в источник
     a. Плюсы: не нагружаем кэш записью невостребованных данных
     b. Минусы: для недавних данных считывать нечего, идем в источник
 
-![[images/system-design/lesson8-05.png]]
+![[wiki/system-design/figures/lesson-8_responsiveness/lesson8-cache-write-around.png]]
 
 3. Реверсивная запись: данные сначала записываются в кэш
     a. Плюсы: низкие задержки и высокая пропускная способность на запись
     b. Минусы: можно потерять недавние данные, не продублированные в источник
 
-![[images/system-design/lesson8-06.png]]
+![[wiki/system-design/figures/lesson-8_responsiveness/lesson8-cache-write-back.png]]
 
-![[images/system-design/lesson8-07.png]]
+![[wiki/system-design/figures/lesson-8_responsiveness/lesson8-cache-write-back-loss.png]]
 
 ### Вытеснение данных
 
@@ -104,7 +104,7 @@
 
 При запросе файла CDN отдаст его напрямую при наличии, иначе же обратится к центральным серверам.
 
-![[images/system-design/lesson8-08.png]]
+![[wiki/system-design/figures/lesson-8_responsiveness/lesson8-cdn.png]]
 
 ### Netflix Open Connect
 
@@ -114,7 +114,7 @@
 
 Чтобы Netflix не обанкротился, провайдеры не сошли с ума от трафика, а зрители получили лучший опыт, была предложена инициатива Open Connect – Netflix просто предоставляет свои сервера с данными провайдерам, те их устанавливают в точках обмена или присутствия, и все остаются в выигрыше.
 
-![[images/system-design/lesson8-09.png]]
+![[wiki/system-design/figures/lesson-8_responsiveness/lesson8-netflix-open-connect.png]]
 
 ## Индексирование баз данных
 
@@ -124,7 +124,7 @@
 
 Получение отсортированного ключа и маппинг в место, где он реально находится
 
-![[images/system-design/lesson8-10.png]]
+![[wiki/system-design/figures/lesson-8_responsiveness/lesson8-db-index.png]]
 
 Индексирование осуществляется по одному или нескольким полям одной таблицы.
 
@@ -169,7 +169,7 @@
 
 Пример с ID фотографий
 
-![[images/system-design/lesson8-11.png]]
+![[wiki/system-design/figures/lesson-8_responsiveness/lesson8-photo-ids.png]]
 
 заданным шагом больше 1. Плюс такого подхода в том, что он масштабируется под нужное количество серверов.
 
@@ -178,7 +178,7 @@
 - Идентификаторы могут «разбежаться» со временем и стать не сравнимыми между серверами
 - Масштабирование подхода статично и сложно построиться под изменение количества машин
 
-![[images/system-design/lesson8-12.png]]
+![[wiki/system-design/figures/lesson-8_responsiveness/lesson8-id-step-per-instance.png]]
 
 ### UUID
 
@@ -199,7 +199,7 @@ Universally unique identified (UUID) — это универсальный 128-�
 - Идентификаторы не линейны по времени
 - Идентификаторы могут быть не целочисленными
 
-![[images/system-design/lesson8-13.png]]
+![[wiki/system-design/figures/lesson-8_responsiveness/lesson8-uuid.png]]
 
 ### Сервис-генератор
 
@@ -217,13 +217,13 @@ Universally unique identified (UUID) — это универсальный 128-�
 - Генератор является единой точкой отказа в системе, без него ничего не записать в систему
 - Для добавления надежности нужно будет отдельно думать про избыточность и синхронизацию
 
-![[images/system-design/lesson8-14.png]]
+![[wiki/system-design/figures/lesson-8_responsiveness/lesson8-id-generator-service.png]]
 
 ### Twitter
 
 Пока что все рассмотренные подходы имели те или иные недостатки по модулю наших требований. Еще один пример генерации ID был предложен компанией Twitter:
 
-![[images/system-design/lesson8-15.png]]
+![[wiki/system-design/figures/lesson-8_responsiveness/lesson8-twitter-status-url.png]]
 
 В качестве идентификатора твита выступает 64-битное число, которое содержит в себе:
 
@@ -253,7 +253,7 @@ Universally unique identified (UUID) — это универсальный 128-�
 
 Типичное взаимодействие между клиентским приложением и сервером по HTTP выглядит как:
 
-![[images/system-design/lesson8-16.png]]
+![[wiki/system-design/figures/lesson-8_responsiveness/lesson8-http-request-response.png]]
 
 - Клиент открывает соединение с сервером
 - Клиент отправляет запрос на сервер
@@ -268,7 +268,7 @@ AJAX Polling — это подход, при котором клиент пос�
 
 При отсутствии изменений сервер возвращает пустой ответ.
 
-![[images/system-design/lesson8-17.png]]
+![[wiki/system-design/figures/lesson-8_responsiveness/lesson8-ajax-polling.png]]
 
 Взаимодействие между клиентом и серверов при AJAX Polling устроено следующим образом:
 
@@ -307,7 +307,7 @@ AJAX Polling — это подход, при котором клиент пос�
 - И клиент, и сервер могут обмениваться данными в произвольном порядке
 - Коммуникация обеспечивается с минимальными издержками
 
-![[images/system-design/lesson8-18.png]]
+![[wiki/system-design/figures/lesson-8_responsiveness/lesson8-websockets.png]]
 
 Фактически веб-сокеты позволяют установить двусторонний диалог между клиентом и сервером
 
@@ -327,7 +327,7 @@ AJAX Polling — это подход, при котором клиент пос�
 
 Этот способ подходит для систем, где сервер присылает клиенту обновления в реальном времени.
 
-![[images/system-design/lesson8-19.png]]
+![[wiki/system-design/figures/lesson-8_responsiveness/lesson8-sse.png]]
 
 ## Сферический сервис в вакууме
 
@@ -335,7 +335,7 @@ AJAX Polling — это подход, при котором клиент пос�
 
 У сервиса есть пользователи, есть веб-сервер, у которого можно запрашивать веб-страницы, эти веб-страницы, как приложения, могут запрашивать данные пользователей, обновлять их и загружать контент. Также приложения взаимодействуют с сервисом рекомендаций, который общается с быстрым хранилищем
 
-![[images/system-design/lesson8-20.png]]
+![[wiki/system-design/figures/lesson-8_responsiveness/lesson8-service-baseline.png]]
 
 Внесем необходимые правки, чтобы сервис отвечал быстрее. Установим между пользователем и сервером кэш, чтобы каждый раз заново не запрашивать страницы. Когда запрашиваем профили, можем обращаться к кэшу, где, например, хранятся недавние профили. Если есть необходимость обратиться к исходной базе, можем ее проиндексировать.
 
@@ -343,7 +343,7 @@ AJAX Polling — это подход, при котором клиент пос�
 
 У сервиса рекомендаций кэш также со знаком вопроса. Redis и так довольно быстрое хранилище, поэтому кэш не сильно поможет.
 
-![[images/system-design/lesson8-21.png]]
+![[wiki/system-design/figures/lesson-8_responsiveness/lesson8-service-with-caches.png]]
 
 ## Выводы
 

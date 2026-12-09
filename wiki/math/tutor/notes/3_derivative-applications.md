@@ -52,7 +52,7 @@ $$
 
 **Горизонтальная асимптота** $y = b$ — частный случай наклонной с $k = 0$. Она есть, когда предел $\lim_{x \to +\infty} f(x) = b$ конечен (и так же на $-\infty$). У $y = \frac{1}{x}$ это прямая $y = 0$ на обоих концах, а у $y = \operatorname{arctg} x$ асимптоты на концах разные: $y = \frac{\pi}{2}$ на $+\infty$ и $y = -\frac{\pi}{2}$ на $-\infty$.
 
-![[wiki/math/tutor/notes/figures/st-asymptotes.html]]
+![[wiki/math/tutor/notes/figures/3_derivative-applications/st-asymptotes.html]]
 
 ### Возрастание, убывание и экстремумы
 
@@ -101,7 +101,7 @@ $$
 
 С обеих сторон касательная становится вертикальной, и на графике возникает острие. Как и у модуля, $x = 0$ — минимум.
 
-![[wiki/math/tutor/notes/figures/app-gallery.html]]
+![[wiki/math/tutor/notes/figures/3_derivative-applications/app-gallery.html]]
 
 Из примеров видно общее правило.
 
@@ -164,7 +164,7 @@ $$
 
 После трёх шагов у нас есть каркас графика: корень, вертикальная асимптота и парабола, к которой график прижимается вдали от нуля.
 
-![[wiki/math/tutor/notes/figures/st-frame.html]]
+![[wiki/math/tutor/notes/figures/3_derivative-applications/st-frame.html]]
 
 **Шаг 4. Возрастание, убывание, экстремумы.** Найдём первую производную:
 
@@ -196,7 +196,7 @@ $$
 
 Последняя пробная точка заодно подтверждает минимум по второму признаку: $f'(1) = 0$ и $f''(1) = 6 > 0$.
 
-![[wiki/math/tutor/notes/figures/st-signs.html]]
+![[wiki/math/tutor/notes/figures/3_derivative-applications/st-signs.html]]
 
 **Шаг 6. Таблица и эскиз.** Сведём результаты в таблицу:
 
@@ -208,7 +208,7 @@ $$
 
 Каждый столбец таблицы задаёт кусок графика. Идём слева направо. С $-\infty$ график спускается вдоль параболы, выпуклый вниз, и пересекает ось $x$ в точке перегиба $-\sqrt[3]{2}$. Дальше он продолжает убывать, но уже выпуклым вверх, и уходит в $-\infty$ вдоль асимптоты. Справа от нуля график спускается с $+\infty$, достигает минимума $(1; 3)$ и затем растёт, прижимаясь к параболе сверху.
 
-![[wiki/math/tutor/notes/figures/st-study.html]]
+![[wiki/math/tutor/notes/figures/3_derivative-applications/st-study.html]]
 
 ## Итоги
 

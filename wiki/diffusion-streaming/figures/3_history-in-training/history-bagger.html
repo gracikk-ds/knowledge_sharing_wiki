@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BAgger: прогон модели, развёрнутый во времени</title>
+<link rel="stylesheet" href="../assets/figures.css">
+<script>
+window.MathJax = {
+  tex: {inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]]},
+  svg: {fontCache: "none"},
+  options: {enableMenu: false},
+  startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => drawHistBagger())},
+};
+</script>
+</head>
+<body>
+<div class="tabs" id="history-bagger-mode"><span class="label">ролик</span></div>
+<svg class="chart" id="history-bagger" role="img" aria-label="BAgger: прогон модели от чанка из GT уходит от GT; развёрнутый во времени, он начинается в худшем состоянии и возвращается к GT, первые четыре чанка становятся историей, последние три несут лосс"></svg>
+<p class="source">По <a href="https://arxiv.org/html/2512.12080v1#S3" target="_blank">BAgger, рисунок 2 и алгоритм 1</a>. Линия — распределение GT, глубина точки и оранжевая полоса — ошибка чанка (иллюстрация). Наведите на чанк, чтобы увидеть его роль.</p>
+<div id="tip"></div>
+<script src="../assets/rough.js"></script>
+<script src="../assets/figures.js"></script>
+<script src="history.js"></script>
+<script>
+setupHistBagger();
+drawHistBagger();
+document.fonts.ready.then(drawHistBagger);
+</script>
+<script src="../assets/tex-svg.js"></script>
+</body>
+</html>

@@ -38,19 +38,19 @@
 - При каждом запросе от пользователя из стека удаляется один токен;
 - При исчерпании токенов запросы от пользователя не принимаются до момента пополнения стека новым токеном.
 
-![[images/system-design/lesson10-token-full.png]]
+![[wiki/system-design/figures/lesson-10_additional-subsystems/lesson10-token-full.png]]
 
 Стек заполнен
 
-![[images/system-design/lesson10-token-spend.png]]
+![[wiki/system-design/figures/lesson-10_additional-subsystems/lesson10-token-spend.png]]
 
 Пользователь сделал запрос и один токен сгорел
 
-![[images/system-design/lesson10-token-empty.png]]
+![[wiki/system-design/figures/lesson-10_additional-subsystems/lesson10-token-empty.png]]
 
 Когда свободные токены закончились, запрос блокируется
 
-![[images/system-design/lesson10-token-refill.png]]
+![[wiki/system-design/figures/lesson-10_additional-subsystems/lesson10-token-refill.png]]
 
 Через установленное время токены начинают восстанавливаться и пользователь сможет отправить запрос
 
@@ -61,15 +61,15 @@
 - В приложении также есть стек с токенами;
 - Дополнительно после стека установлена очередь исполнения. Т.е. запросы, прошедшие через стек, исполняются не сразу, а устанавливаются в общую очередь и исполняются по мере возможности сервиса.
 
-![[images/system-design/lesson10-leaky.png]]
+![[wiki/system-design/figures/lesson-10_additional-subsystems/lesson10-leaky.png]]
 
 ### Алгоритм с фиксированным окном
 
 Ограничиваем запросы в равные промежутки времени.
 
-![[images/system-design/lesson10-fixwin.png]]
+![[wiki/system-design/figures/lesson-10_additional-subsystems/lesson10-fixwin.png]]
 
-![[images/system-design/lesson10-fixwin-overflow.png]]
+![[wiki/system-design/figures/lesson-10_additional-subsystems/lesson10-fixwin-overflow.png]]
 
 Всё-таки предельная нагрузка может достигаться, если все запросы придут на период между двумя промежутками времени
 
@@ -79,7 +79,7 @@
 - При поступлении нового запроса чистим старые, если такие есть;
 - Если в логе нет места для текущего запроса, пропускаем его.
 
-![[images/system-design/lesson10-log.png]]
+![[wiki/system-design/figures/lesson-10_additional-subsystems/lesson10-log.png]]
 
 ### Алгоритм со скользящим окном
 
@@ -87,7 +87,7 @@
 - Оценивает количество запросов во временном окне как взвешенную сумму статистик по периодам;
 - В окне, содержащем 1/3 первой минуты и 2/3 второй, оцениваем запросы как $1/3 \cdot n_1 + 2/3 \cdot n_2$.
 
-![[images/system-design/lesson10-slidewin.png]]
+![[wiki/system-design/figures/lesson-10_additional-subsystems/lesson10-slidewin.png]]
 
 ## Модули защиты системы
 
@@ -100,15 +100,15 @@
 
 Обычный прокси используют для сокрытия истинного источника обращения к приложению.
 
-![[images/system-design/lesson10-proxy.png]]
+![[wiki/system-design/figures/lesson-10_additional-subsystems/lesson10-proxy.png]]
 
-![[images/system-design/lesson10-proxy-noip.png]]
+![[wiki/system-design/figures/lesson-10_additional-subsystems/lesson10-proxy-noip.png]]
 
 Сервис не видит реальный IP пользователя
 
 Обратный прокси-сервер используется для сокрытия реальных серверов, отвечающих на запросы пользователя.
 
-![[images/system-design/lesson10-revproxy.png]]
+![[wiki/system-design/figures/lesson-10_additional-subsystems/lesson10-revproxy.png]]
 
 Таким образом, все запросы идут на IP прокси-сервера, при этом адреса настоящих серверов известны только прокси, который переадресует запрос к настоящему серверу, получает ответ и отправляет пользователю
 
@@ -118,7 +118,7 @@
 
 Файрволы ограничивают возможность обработки запросов. В модуле устанавливают конкретные IP-адреса, порты или конкретных пользователей, с которых можно обрабатывать запрос. Если запрос пришел с другого порта или адреса, он не пройдёт к серверу.
 
-![[images/system-design/lesson10-firewall.png]]
+![[wiki/system-design/figures/lesson-10_additional-subsystems/lesson10-firewall.png]]
 
 Типы файрволов:
 
@@ -132,13 +132,13 @@
 
 При необоснованности выделения ресурсов можно прибегнуть к услугам внешних сервисов.
 
-![[images/system-design/lesson10-cloudflare.png]]
+![[wiki/system-design/figures/lesson-10_additional-subsystems/lesson10-cloudflare.png]]
 
 Компании (например, Cloudflare) предоставляют комплексные услуги, включающие файрвол как сервис, защиту от целенаправленных DDoS атак, балансировщик и ограничитель нагрузки, CDN хранилище и другие.
 
 Они также позволяют отобразить кешированную версию сайта на случай падения основного приложения.
 
-![[images/system-design/lesson10-cloudflare-dash.png]]
+![[wiki/system-design/figures/lesson-10_additional-subsystems/lesson10-cloudflare-dash.png]]
 
 При необоснованности выделения ресурсов можно прибегнуть к услугам внешних сервисов
 
@@ -158,11 +158,11 @@
 1. Самостоятельное логгирование метрик приложения — Graphite
 2. Сбор метрик внешними мониторами через API приложения — Prometheus
 
-![[images/system-design/lesson10-graphite-prometheus.png]]
+![[wiki/system-design/figures/lesson-10_additional-subsystems/lesson10-graphite-prometheus.png]]
 
 Grafana — система с удобным интерфейсом для мониторинга показателей. Сбор самих метрик можно осуществлять силами Graphite или Prometheus.
 
-![[images/system-design/lesson10-grafana.png]]
+![[wiki/system-design/figures/lesson-10_additional-subsystems/lesson10-grafana.png]]
 
 Для сбора метрик в большом приложении можно организовать подсистему логирования с каждого из сервисов.
 
@@ -183,9 +183,9 @@ Grafana — система с удобным интерфейсом для мо�
 - также разработчики проводят эксперименты по улучшению моделей и обучению новых;
 - задания периодически обрабатывают данные и передают результаты в нашу систему.
 
-![[images/system-design/lesson10-subsystems.png]]
+![[wiki/system-design/figures/lesson-10_additional-subsystems/lesson10-subsystems.png]]
 
-![[images/system-design/lesson10-ml-interaction.png]]
+![[wiki/system-design/figures/lesson-10_additional-subsystems/lesson10-ml-interaction.png]]
 
 ## Внешние проблемы
 
@@ -199,7 +199,7 @@ Grafana — система с удобным интерфейсом для мо�
 
 Так при исследовании проблем будет возможность восстановить историю или обратиться к провайдеру.
 
-![[images/system-design/lesson10-payment.png]]
+![[wiki/system-design/figures/lesson-10_additional-subsystems/lesson10-payment.png]]
 
 Так может выглядеть часть системы, максимально подготовленной к разбору полётов
 

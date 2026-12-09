@@ -9,7 +9,7 @@ Keywords: [streaming video diffusion, literature map, timeline, Self Forcing, Di
 
 Пометка **(а)** означает, что работа описана только по аннотации. Её числа даны в условиях самой статьи, и мы их не перепроверяли.
 
-![[wiki/diffusion-streaming/figures/papers-map.html]]
+![[wiki/diffusion-streaming/figures/8_papers-map/papers-map.html]]
 
 Каждая строка — ветка идей, точка — работа в месяц её появления на arXiv. Линии ведут от работы к той, что прямо на неё опирается. Пунктир «Self Forcing и AAPT» делит карту на две эпохи. Переключатель «разобранные в серии» гасит работы, которые встречаются только здесь.
 

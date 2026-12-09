@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Бесконечная производная: вертикальная касательная к ∛x</title>
+<link rel="stylesheet" href="../assets/figures.css">
+<link rel="stylesheet" href="../assets/plot.css">
+<script>
+window.MathJax = {
+  svg: {fontCache: "none"},
+  options: {enableMenu: false},
+  startup: {pageReady: () => MathJax.startup.defaultPageReady().then(derDrawCbrt)},
+};
+</script>
+</head>
+<body>
+<div class="controls">
+  <label>приращение Δx <input type="range" id="der-c-dx" min="-1" max="1" step="0.01" value="0.78"><output id="der-c-dx-value"></output></label>
+</div>
+<svg class="chart" id="der-cbrt" role="img" aria-label="График y = ∛x около нуля. Секущая через O и M = (Δx, ∛Δx) образует с осью x угол β, её наклон Δy/Δx = Δx^(−2/3). Ось y выделена зелёным пунктиром как вертикальная касательная x = 0. При Δx → 0 с любой стороны наклон растёт к +∞, а β стремится к 90°"></svg>
+<p class="source">Ползунок работает в логарифмическом масштабе: |Δx| меняется от 1 до 0,005. С какой стороны ни подходи к нулю, наклон Δy/Δx = Δx<sup>−2/3</sup> растёт к +∞, угол β стремится к 90°, и секущие прижимаются к вертикали x = 0. Касательная у графика есть, но она вертикальна, и конечной производной в нуле нет.</p>
+<div id="tip"></div>
+<script src="../assets/rough.js"></script>
+<script src="../assets/figures.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="derivatives.js"></script>
+<script>
+derSetupCbrt();
+derDrawCbrt();
+document.fonts.ready.then(derDrawCbrt);
+</script>
+<script src="../assets/tex-svg.js"></script>
+</body>
+</html>

@@ -25,7 +25,7 @@ Keywords: [streaming video diffusion, teacher forcing, Diffusion Forcing, FloodD
 
 Чтобы сеть научилась расшумлять фрагменты асинхронно, на обучении ей нужно показывать латенты с разным уровнем шума. Основные подходы отличаются именно тем, как этот шум распределён вдоль ролика.
 
-![[wiki/diffusion-streaming/figures/training.html]]
+![[wiki/diffusion-streaming/figures/1_streaming-generation/training.html]]
 
 **Обычная диффузия** задаёт один уровень шума для всех латентов сразу, поэтому смеси разных уровней модель при обучении не видит.
 
@@ -39,7 +39,7 @@ Keywords: [streaming video diffusion, teacher forcing, Diffusion Forcing, FloodD
 
 Схема зашумления при обучении напрямую определяет, как модель может генерировать видео. На инференсе обычно используют три варианта:
 
-![[wiki/diffusion-streaming/figures/gen.html]]
+![[wiki/diffusion-streaming/figures/1_streaming-generation/gen.html]]
 
 **Весь ролик сразу.** Все латенты расшумляются вместе и выходят только после 10-го прохода. Длина видео задана заранее. Так работает обычная диффузия.
 
@@ -57,7 +57,7 @@ Keywords: [streaming video diffusion, teacher forcing, Diffusion Forcing, FloodD
 
 При генерации чанк за чанком с блочно-причинной маской история не смотрит на новые чанки, поэтому её представление не меняется. На каждом проходе сеть обрабатывает только текущий чанк, а $K$ и $V$ для истории берёт из кэша. Так работают CausVid и Self Forcing.
 
-![[wiki/diffusion-streaming/figures/kv.html]]
+![[wiki/diffusion-streaming/figures/1_streaming-generation/kv.html]]
 
 Без кэша модели приходится на каждом проходе пересчитывать все строки матрицы внимания, из-за чего с каждым новым чанком объём вычислений растёт. С кэшем она считает только строки текущего фрагмента.
 
@@ -69,6 +69,6 @@ Keywords: [streaming video diffusion, teacher forcing, Diffusion Forcing, FloodD
 
 На первом слое $K$ и $V$ латента зависят только от него самого, поэтому у истории они остаются прежними. Но выход первого слоя у истории уже смешан с лестницей, и со второго слоя её $K$ и $V$ меняются на каждом проходе. В итоге окно приходится пересчитывать целиком.
 
-![[wiki/diffusion-streaming/figures/mask.html]]
+![[wiki/diffusion-streaming/figures/1_streaming-generation/mask.html]]
 
 Итак, стриминговая модель выдаёт видео по кусочкам и каждый новый кусочек строит на уже выданной истории. Но при обучении эта история всегда приходила из данных, а на инференсе её генерирует сама модель, вместе со своими ошибками. К чему приводит этот разрыв и почему ошибки копятся, разбираем в [[wiki/diffusion-streaming/2_exposure-bias|следующей заметке]].

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Каркас графика y = x² + 2/x после шагов 1–3</title>
+<link rel="stylesheet" href="../assets/figures.css">
+<link rel="stylesheet" href="../assets/plot.css">
+<style>
+/* Colors the shared plot.css does not cover: accent and gray text, and TeX inside accent, gray and ink groups. */
+svg.chart .accent-text { fill: var(--accent); }
+svg.chart .ink-2-text { fill: var(--ink-2); }
+svg.chart .accent .math, svg.chart .s4 .math, svg.chart .ink .math { color: inherit; }
+svg.chart .st-small text { font-size: 13px; }
+</style>
+<script>
+window.MathJax = {
+  svg: {fontCache: "none"},
+  options: {enableMenu: false},
+  startup: {pageReady: () => MathJax.startup.defaultPageReady().then(stDrawFrame)},
+};
+</script>
+</head>
+<body>
+<div class="controls">
+  <label>масштаб окна L <input type="range" id="st-fr-L" min="3.5" max="30" step="0.1" value="3.5"><output id="st-fr-L-value"></output></label>
+</div>
+<svg class="chart" id="st-frame" role="img" aria-label="Каркас графика y = x² + 2/x на окне x от −L до L. Выколотая точка 0 на оси x — вне области определения; вертикальная асимптота x = 0 со стрелками: справа от нуля график уходит вверх, слева вниз; корень −∛2 на оси x; серая пунктирная парабола y = x², к которой график приближается при больших |x|. Ползунок L растягивает окно, вертикальный размер растёт как L², чтобы парабола сохраняла форму. При L больше 3,5 появляется сам график и зелёная стрелка зазора 2/x между ним и параболой в точке x = 0,8L"></svg>
+<p class="source">Сначала на рисунке только то, что дают шаги 1–3: выколотый ноль, асимптота со стрелками, корень и парабола. Тяните масштаб L вправо: появляется сам график, и чем крупнее окно, тем меньше он отличается от параболы — зелёный зазор 2/x тает, а всё своеобразие функции (асимптота, корень, минимум) сжимается к нулю.</p>
+<div id="tip"></div>
+<script src="../assets/rough.js"></script>
+<script src="../assets/figures.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="study.js"></script>
+<script src="study-steps.js"></script>
+<script>
+stSetupFrame();
+stDrawFrame();
+document.fonts.ready.then(stDrawFrame);
+</script>
+<script src="../assets/tex-svg.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Почему лестницу FloodDiffusion нельзя закэшировать</title>
+<link rel="stylesheet" href="../assets/figures.css">
+</head>
+<body>
+<div class="tabs" id="tabs-mask"><span class="label">схема</span></div>
+<svg class="chart" id="mask" role="img" aria-label="Маска внимания и ключи и значения на трёх слоях: что меняется за проход при причинной и двунаправленной маске"></svg>
+<p class="source">Слева маска: оранжевые клетки — история смотрит на латенты, которые меняются каждый проход. Справа K и V каждого латента на трёх слоях: зелёные не изменились с прошлого прохода, оранжевые изменились. Стрелки показывают, из каких латентов слоя 1 латент истории 1 собирает свои K и V для слоя 2.</p>
+<div id="tip"></div>
+<script src="../assets/rough.js"></script>
+<script src="../assets/figures.js"></script>
+<script>
+tabs("tabs-mask", MASK_SCHEMES, maskState, "scheme", drawMask);
+drawMask();
+document.fonts.ready.then(drawMask);
+</script>
+</body>
+</html>

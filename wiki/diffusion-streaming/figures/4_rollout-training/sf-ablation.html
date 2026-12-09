@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self Forcing, таблица 2: история против цели</title>
+<link rel="stylesheet" href="../assets/figures.css">
+</head>
+<body>
+<div class="controls">
+      <div class="tabs" id="sf-abl-mode"><span class="label">генерация</span></div>
+      <div class="tabs" id="sf-abl-metric"><span class="label">метрика</span></div>
+    </div>
+<svg class="chart" id="sf-ablation" role="img" aria-label="VBench для разных схем обучения в одной реализации (Self Forcing, таблица 2): история из данных, шум и собственный прогон, а также разные цели при собственном прогоне"></svg>
+<div id="tip"></div>
+<script src="../assets/rough.js"></script>
+<script src="../assets/figures.js"></script>
+<script src="sf.js"></script>
+<script>
+setupSfAblation();
+drawSfAblation();
+document.fonts.ready.then(drawSfAblation);
+</script>
+</body>
+</html>

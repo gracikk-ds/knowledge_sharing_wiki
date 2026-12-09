@@ -6,7 +6,7 @@
 
 При этом всю логику внутри приложения мы часто прятали за одним логическим «квадратом». Давайте попробуем углубиться в детали того, что реально может происходить под капотом.
 
-![[images/system-design/lesson6-components.png]]
+![[wiki/system-design/figures/lesson-6_modular-design/lesson6-components.png]]
 
 *Общее представление компонент*
 
@@ -18,7 +18,7 @@
 
 Подсервис покупки логически должен далее обратиться в подсервис, связанный отправкой на доставку.
 
-![[images/system-design/lesson6-shop-01.png]]
+![[wiki/system-design/figures/lesson-6_modular-design/lesson6-shop-01.png]]
 
 *Схема подсервисов для интернет-магазина*
 
@@ -28,7 +28,7 @@
 
 После совершение покупки логично отправить какое-то уведомление пользователю.
 
-![[images/system-design/lesson6-shop-02-notify.png]]
+![[wiki/system-design/figures/lesson-6_modular-design/lesson6-shop-02-notify.png]]
 
 *Сервис отправки уведомлений взаимодействует с БД пользователей, чтобы узнать почту и предпочтения по уведомлениям*
 
@@ -36,7 +36,7 @@
 
 После совершения покупки нам также необходимо обновить информацию о наличии тех или иных товаров.
 
-![[images/system-design/lesson6-shop-03-inventory.png]]
+![[wiki/system-design/figures/lesson-6_modular-design/lesson6-shop-03-inventory.png]]
 
 ### Продавцы на площадке
 
@@ -46,7 +46,7 @@
 
 На площадке могут присутствовать другие акторы: администраторы, модераторы и так далее — люди, следящие за совершением покупок. Например, рассылкой писем могут заниматься и люди из отдела маркетинга через соответствующие инструменты. Здесь будет использоваться тот же подсервис отправки уведомлений почтой, что и для рассылок по подтверждению заказов.
 
-![[images/system-design/lesson6-shop-04-admin.png]]
+![[wiki/system-design/figures/lesson-6_modular-design/lesson6-shop-04-admin.png]]
 
 Таким образом, от абстрактных квадратов мы перешли к:
 
@@ -66,7 +66,7 @@
 
 - Мы сразу отображаем картину того, какие смысловые части приложения должны быть реализованы
 
-![[images/system-design/lesson6-shop-full.png]]
+![[wiki/system-design/figures/lesson-6_modular-design/lesson6-shop-full.png]]
 
 - Легко переносить функциональные требования в дизайн, на каждое требование можно выделить модуль
 - У разных модулей разная нагрузка, масштабировать их можно независимо (но будут нужны балансировщики)
@@ -92,7 +92,7 @@
 
 Соответственно, очередь сообщений используется внутри какого-то брокера сообщений, отвечающего за взаимодействие с очередью.
 
-![[images/system-design/lesson6-queue-broker.png]]
+![[wiki/system-design/figures/lesson-6_modular-design/lesson6-queue-broker.png]]
 
 ### Преимущества очередей сообщений
 
@@ -100,7 +100,7 @@
 - Разъединенные сервисы можно независимо и просто масштабировать за счет количества воркеров
 - Очереди лежат на отдельном инстансе и основные свободны от лишней работы, косвенно ускорены
 
-![[images/system-design/lesson6-queue-workers.png]]
+![[wiki/system-design/figures/lesson-6_modular-design/lesson6-queue-workers.png]]
 
 *Произвольное количество консьюмеров сервисов доставки (воркеров), обрабатывающих сообщения, взаимодействуют с компаниями по доставке*
 
@@ -113,7 +113,7 @@
 - Приложения могут быть как продьюсерами, так и консьюмерами, так и тем и другим одновременно
 - Сообщения лежат в очереди до тех пор, пока какой-либо консьюмер не получит их
 
-![[images/system-design/lesson6-producer-broker-consumer.png]]
+![[wiki/system-design/figures/lesson-6_modular-design/lesson6-producer-broker-consumer.png]]
 
 Есть брокеры сообщений, которые хранят сообщения до того, как их получат, а есть те, которые хранят и после.
 
@@ -133,7 +133,7 @@
 
 В реальности сервисы скорее всего общаются с каким-то брокером сообщений, который внутри отвечает за взаимодействие с очередью.
 
-![[images/system-design/lesson6-rabbitmq-upload.png]]
+![[wiki/system-design/figures/lesson-6_modular-design/lesson6-rabbitmq-upload.png]]
 
 ### Устройство
 
@@ -141,7 +141,7 @@
 2. Обменник в свою очередь отвечает за маршрутизацию сообщений по разным очередям
 3. Сообщения маршрутизируются на основе привязок (binding, подобие доменного адреса) и ключей маршрутизации (routing keys)
 
-![[images/system-design/lesson6-rabbitmq-exchange.png]]
+![[wiki/system-design/figures/lesson-6_modular-design/lesson6-rabbitmq-exchange.png]]
 
 *Сервис загрузки видео*
 
@@ -152,9 +152,9 @@
 - Fanout: все сообщения отправляются во все привязанные очереди
 - Header: маршрутизация осуществляется на основе заголовков в сообщениях.
 
-![[images/system-design/lesson6-rabbitmq-exchange-types.png]]
+![[wiki/system-design/figures/lesson-6_modular-design/lesson6-rabbitmq-exchange-types.png]]
 
-![[images/system-design/lesson6-rabbitmq-management.png]]
+![[wiki/system-design/figures/lesson-6_modular-design/lesson6-rabbitmq-management.png]]
 
 ## Apache Kafka
 
@@ -164,7 +164,7 @@
 - Другие приложения могут подключаться, чтобы обрабатывать накопленные записи в топиках
 - Присланные данные сохраняются в течение заданного в системе срока (может даже и месяца)
 
-![[images/system-design/lesson6-kafka-broker.png]]
+![[wiki/system-design/figures/lesson-6_modular-design/lesson6-kafka-broker.png]]
 
 - Записи обязательно имеют ключ и значение (для ключа хранится последнее значение), а наличие временных меток и заголовков опционально
 - Кластер в Кафке состоит из одного или нескольких серверов (брокеров Кафки)
@@ -173,7 +173,7 @@
 - Можно работать и с одним брокером, но кластер дает больше возможностей (например, репликацию)
 - Брокеры управляются отдельными приложениями в рамках системы – Zookeeper
 
-![[images/system-design/lesson6-kafka-cluster.png]]
+![[wiki/system-design/figures/lesson-6_modular-design/lesson6-kafka-cluster.png]]
 
 ### Топики
 
@@ -207,7 +207,7 @@
 
 Топики разбиты на какое-то количество партиций:
 
-![[images/system-design/lesson6-kafka-records.png]]
+![[wiki/system-design/figures/lesson-6_modular-design/lesson6-kafka-records.png]]
 
 *6 партиций в примере на рисунке*
 
@@ -215,11 +215,11 @@
 
 Собираем пользовательские логи, включающие данные о просмотрах и кликах по баннерам.
 
-![[images/system-design/lesson6-kafka-offset-0.png]]
+![[wiki/system-design/figures/lesson-6_modular-design/lesson6-kafka-offset-0.png]]
 
 *Первое сообщение в первую партицию первого топика записывается с оффсетом 0*
 
-![[images/system-design/lesson6-kafka-offset-123.png]]
+![[wiki/system-design/figures/lesson-6_modular-design/lesson6-kafka-offset-123.png]]
 
 *Дальнейшие сообщения в ту же партицию будут иметь оффсеты 1, 2, 3 и т.д. (записи хранятся в порядке поступления)*
 
@@ -229,7 +229,7 @@
 
 Это можно использовать для восстановление кэша или получения разных статусов из источника правды в виде Кафки.
 
-![[images/system-design/lesson6-kafka-partitions-brokers.png]]
+![[wiki/system-design/figures/lesson-6_modular-design/lesson6-kafka-partitions-brokers.png]]
 
 *Распределение партиций по разным брокерам*
 
@@ -257,25 +257,25 @@
 
 Чтобы приложения могли доставить нам ну очень важную информацию даже на утюг или холодильник.
 
-![[images/system-design/lesson6-notify-phone.png]]
+![[wiki/system-design/figures/lesson-6_modular-design/lesson6-notify-phone.png]]
 
 ### Какие сценарии отобразим?
 
 - Партнеры могут делать рассылки либо через интерфейс, либо через API
 
-![[images/system-design/lesson6-notify-service.png]]
+![[wiki/system-design/figures/lesson-6_modular-design/lesson6-notify-service.png]]
 
 - Рассылки должны производиться на какие только возможно устройства пользователя
 
-![[images/system-design/lesson6-notify-handlers.png]]
+![[wiki/system-design/figures/lesson-6_modular-design/lesson6-notify-handlers.png]]
 
 - Информация обо всех рассылках должна сохраняться на будущее на всякий случай
 
-![[images/system-design/lesson6-notify-logger.png]]
+![[wiki/system-design/figures/lesson-6_modular-design/lesson6-notify-logger.png]]
 
 Добавим очередь сообщений: разъединяем зависимые сервисы, выделяем естественные фоновые процессы.
 
-![[images/system-design/lesson6-notify-queue.png]]
+![[wiki/system-design/figures/lesson-6_modular-design/lesson6-notify-queue.png]]
 
 ## Сервис бронирования
 
@@ -283,17 +283,17 @@
 
 Чтобы было где пережидать периоды структурных трансформаций и поисков новых моделей бизнеса.
 
-![[images/system-design/lesson6-booking-screenshot.png]]
+![[wiki/system-design/figures/lesson-6_modular-design/lesson6-booking-screenshot.png]]
 
 ### Какие сценарии отобразим?
 
 - Владельцы отелей регистрируются и пополняют жилой фонд
 
-![[images/system-design/lesson6-booking-hotel.png]]
+![[wiki/system-design/figures/lesson-6_modular-design/lesson6-booking-hotel.png]]
 
 - Пользователи регистрируются, могут искать и бронировать жилье
 
-![[images/system-design/lesson6-booking-service.png]]
+![[wiki/system-design/figures/lesson-6_modular-design/lesson6-booking-service.png]]
 
 - И владельцы, и пользователи могут редактировать бронь
 
@@ -301,14 +301,14 @@
 
 - После завершения брони её можно положить в архив
 
-![[images/system-design/lesson6-booking-booked.png]]
+![[wiki/system-design/figures/lesson-6_modular-design/lesson6-booking-booked.png]]
 
 - При изменениях в брони уведомляем пользователя
 
-![[images/system-design/lesson6-booking-archive.png]]
+![[wiki/system-design/figures/lesson-6_modular-design/lesson6-booking-archive.png]]
 
 Добавляем очередь сообщений: отсоединяем добавленные в качестве приправы сервисы и общаемся с ними через очередь
 
-![[images/system-design/lesson6-booking-notify.png]]
+![[wiki/system-design/figures/lesson-6_modular-design/lesson6-booking-notify.png]]
 
-![[images/system-design/lesson6-booking-queue.png]]
+![[wiki/system-design/figures/lesson-6_modular-design/lesson6-booking-queue.png]]

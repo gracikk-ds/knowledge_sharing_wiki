@@ -42,7 +42,7 @@ includeLinks: true
 > $$f(x, y) = C$$
 > Набор таких кривых, построенных для значений $C$ с равным шагом $\Delta C$, называют **картой линий уровня**.
 
-![[wiki/math/tutor/notes/figures/fv-surfaces.html]]
+![[wiki/math/tutor/notes/figures/4_multivariable-functions/fv-surfaces.html]]
 
 > [!tip] Как читать карту линий уровня
 > Если линии построены с одинаковым шагом $\Delta C$:
@@ -99,7 +99,7 @@ $$\frac{\partial f}{\partial x}(x_0, y_0) = \operatorname{tg}\alpha$$
 $$\frac{\partial f}{\partial y}(x_0, y_0) = \operatorname{tg}\beta$$
 где $\beta$ обозначает угол между касательной (в плоскости $x = x_0$) и положительным направлением оси $Oy$.
 
-![[wiki/math/tutor/notes/figures/fv-partials.html]]
+![[wiki/math/tutor/notes/figures/4_multivariable-functions/fv-partials.html]]
 
 > [!example]- Геометрический смысл на примере $f(x, y) = x^2 + 2y^2$
 > Найдём наклоны поверхности в точке $(1, 1)$. Высота поверхности в этой точке равна $f(1, 1) = 1^2 + 2 \cdot 1^2 = 3$, поэтому точка на графике имеет координаты $M_0(1, 1, 3)$.
@@ -282,7 +282,7 @@ $$
 - **Направление наискорейшего убывания:** косинус достигает минимума $-1$ при $\varphi = \pi$, то есть в направлении $-\nabla f$. Скорость изменения равна $-\vert\nabla f\vert$. Именно на этом свойстве основан градиентный спуск.
 - **Перпендикулярность линиям уровня:** при движении вдоль касательной к линии уровня $f(x, y) = C$ значение функции не меняется, поэтому производная по этому направлению равна $0$. Если $\nabla f \neq \mathbf{0}$, то из равенства $\vert\nabla f\vert \cos\varphi = 0$ следует $\cos\varphi = 0$, то есть $\varphi = \frac{\pi}{2}$. Градиент всегда направлен перпендикулярно линии уровня в сторону её возрастания.
 
-![[wiki/math/tutor/notes/figures/fv-gradient.html]]
+![[wiki/math/tutor/notes/figures/4_multivariable-functions/fv-gradient.html]]
 
 > [!example]- Расчёт градиента и производной по направлению для $f(x, y) = x^2 + 2y^2$
 > Найдём градиент и скорость изменения в точке $(1, 1)$ вдоль вектора $\mathbf{l} = (3, 4)$.

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Исследование функции y = x² + 2/x</title>
+<link rel="stylesheet" href="../assets/figures.css">
+<link rel="stylesheet" href="../assets/plot.css">
+<style>
+/* Colors the shared plot.css does not cover: accent and gray text, and TeX inside accent and gray groups. */
+svg.chart .accent-text { fill: var(--accent); }
+svg.chart .ink-2-text { fill: var(--ink-2); }
+svg.chart .accent .math, svg.chart .s4 .math { color: inherit; }
+svg.chart .st-small { font-size: 13px; }
+.zone.st-swatch { opacity: .75; }
+</style>
+<script>
+window.MathJax = {
+  svg: {fontCache: "none"},
+  options: {enableMenu: false},
+  startup: {pageReady: () => MathJax.startup.defaultPageReady().then(stDrawStudy)},
+};
+</script>
+</head>
+<body>
+<div class="controls">
+  <label>точка x <input type="range" id="st-x" min="-3.5" max="3.5" step="0.01" value="-0.8"><output id="st-x-value"></output></label>
+</div>
+<svg class="chart" id="st-study" role="img" aria-label="График y = x² + 2/x на окне x от −3,5 до 3,5. Вертикальная асимптота x = 0, при больших |x| график приближается к параболе y = x². Минимум в точке (1; 3) с горизонтальной касательной, перегиб в корне x = −∛2. Голубой фон — промежутки, где график выпуклый вниз, оранжевый — где выпуклый вверх. Ползунок двигает точку и касательную, справа значения y, y′ и y″"></svg>
+<p class="source">Двигайте точку: оранжевая касательная лежит под графиком на голубом фоне, где он выпуклый вниз, и над графиком на оранжевом, где выпуклый вверх. Через перегиб касательная переходит на другую сторону графика, а в минимуме становится горизонтальной.</p>
+<div id="tip"></div>
+<script src="../assets/rough.js"></script>
+<script src="../assets/figures.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="study.js"></script>
+<script>
+stSetupStudy();
+stDrawStudy();
+document.fonts.ready.then(stDrawStudy);
+</script>
+<script src="../assets/tex-svg.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Предел последовательности: ε-коридор</title>
+<link rel="stylesheet" href="../assets/figures.css">
+<link rel="stylesheet" href="../assets/plot.css">
+<script>
+window.MathJax = {
+  svg: {fontCache: "none"},
+  options: {enableMenu: false},
+  startup: {pageReady: () => MathJax.startup.defaultPageReady().then(limDrawSequence)},
+};
+</script>
+</head>
+<body>
+<div class="controls">
+  <label>ширина коридора ε <input type="range" id="lim-eps" min="0" max="1" step="0.001" value="0.677"><output id="lim-eps-value"></output></label>
+</div>
+<svg class="chart" id="lim-sequence" role="img" aria-label="Члены последовательности x_n = (n² − 2n + 1)/(3n² − 2) при n от 1 до 100 приближаются к 1/3 снизу. Вокруг уровня a = 1/3 закрашен коридор от a − ε до a + ε; точки до номера N серые и лежат вне коридора, начиная с N синие и остаются внутри"></svg>
+<p class="source">Коридор (a − ε, a + ε) вокруг предела a = 1/3. Все члены лежат ниже a, поэтому полуширина ε показана в пустой верхней половине. Сужайте коридор: номер N, начиная с которого точки уже не покидают его, уходит вправо. Наведите курсор на точку, чтобы увидеть n и xₙ.</p>
+<div id="tip"></div>
+<script src="../assets/rough.js"></script>
+<script src="../assets/figures.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="limits.js"></script>
+<script>
+limSetupSequence();
+limDrawSequence();
+document.fonts.ready.then(limDrawSequence);
+</script>
+<script src="../assets/tex-svg.js"></script>
+</body>
+</html>

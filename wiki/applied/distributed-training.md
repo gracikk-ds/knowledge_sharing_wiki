@@ -18,7 +18,7 @@ Distributed training обычно выглядит так:
 4. Каждый процесс выполняет одну и ту же программу над своей частью данных — это модель Single Program, Multiple Data.
 5. В определённых точках процессы обмениваются тензорами через collective operations.
 
-![[images/distributed/mental_model.png]]
+![[wiki/applied/figures/distributed-training/distributed-mental-model.png]]
 
 ## Process, rank, local rank и world size
 
@@ -34,7 +34,7 @@ Distributed training обычно выглядит так:
 
 **Local rank — это идентификатор процесса в пределах одной машины.** Таким образом, `rank` уникален во всей distributed job, а `local_rank` — только внутри конкретной ноды.
 
-![[images/distributed/base_defs.png]]
+![[wiki/applied/figures/distributed-training/distributed-base-defs.png]]
 
 ## Process group
 
@@ -68,7 +68,7 @@ dist.init_process_group(backend="nccl")
 
 Дополнительные process groups нужны, когда обмен должен происходить не между всеми процессами job, а только между определённым подмножеством. Например, в сложном параллельном обучении отдельные группы могут использоваться для data parallelism, tensor parallelism или pipeline parallelism. При этом WORLD group продолжает существовать как общая группа, объединяющая все процессы.
 
-![[images/distributed/process_group.png]]
+![[wiki/applied/figures/distributed-training/distributed-process-group.png]]
 
 ## Rendezvous и инициализация
 
@@ -120,7 +120,7 @@ dist.init_process_group(backend="nccl")
 
 Синхронизация возникает только в явных точках — при вызове collective operation. Процесс, дошедший до `all_reduce` первым, останавливается и ждёт остальных участников группы. Между такими точками процессы живут независимо. Отсюда и вытекает главное следствие: программа одна, а траектории исполнения независимы.
 
-![[images/distributed/spmd.png]]
+![[wiki/applied/figures/distributed-training/distributed-spmd.png]]
 
 Полезно различать два вида дивергенции:
 
@@ -203,7 +203,7 @@ recv_work.wait()
 
 **Collective operation — это операция коммуникации, в которой участвуют все процессы process group.** Это не обмен между двумя конкретными процессами, а заранее известный шаблон взаимодействия: каждый процесс передаёт данные, получает их либо делает и то и другое.
 
-![[images/distributed/collective_ops.png]]
+![[wiki/applied/figures/distributed-training/distributed-collective-ops.png]]
 
 Ключевое требование: **все участники process group должны вызвать совместимые collective operations в одинаковом порядке**. Например, если процесс с `rank == 0` вызывает `all_reduce`, а процесс с `rank == 1` в этой же позиции вызывает `broadcast` или вообще не доходит до коммуникации, выполнение зависнет либо завершится ошибкой после timeout.
 
@@ -580,7 +580,7 @@ $$
 
 Каждый процесс выполняет прямой проход независимо. Активации и значение функции потерь остаются локальными. Во время обратного прохода autograd постепенно вычисляет градиенты параметров. `Reducer` собирает их в буферы. Как только все градиенты очередного буфера готовы, DDP запускает для него асинхронный `all_reduce`. Пока один буфер передаётся между GPU, autograd продолжает вычислять остальные градиенты. Это позволяет частично перекрыть коммуникацию вычислениями. Отправлять каждый градиент отдельно было бы неэффективно из-за большого количества мелких операций, а один общий буфер для всей модели пришлось бы ждать до конца обратного прохода.
 
-![[images/distributed/ddp_step.png]]
+![[wiki/applied/figures/distributed-training/distributed-ddp-step.png]]
 
 К моменту завершения `backward()` все `all_reduce` также завершены, поэтому `param.grad` одинаковы во всех процессах. После этого каждый процесс самостоятельно вызывает `optimizer.step()` и одинаково обновляет свою копию модели.
 
@@ -647,7 +647,7 @@ $$
 3. **`optimizer.step()`** — вот здесь и появляется отличие от DDP. Процесс берёт из полного градиента только срез для тех параметров модели, которые соответствуют его шарду, и обновляет им свои master weights и моменты. Остальная часть градиентного буфера лежит без дела.
 4. **Сборка параметров.** Обновлённые шарды параметров распространяются между процессами, по сути через `all_gather`: каждый процесс отдаёт свой свежеобновлённый кусок параметров и получает недостающие от остальных. Перед следующим forward у всех снова полная и одинаковая модель.
 
-![[images/distributed/zero1.png]]
+![[wiki/applied/figures/distributed-training/distributed-zero1.png]]
 
 Экономия памяти получается только за счёт шага 3: моменты и master weights ($12N$ байт) теперь хранятся один раз на $P$ процессов, а параметры и градиенты ($4N$) — по-прежнему целиком у каждого. Отсюда $4N + \frac{12N}{P}$ в таблице выше.
 
@@ -662,7 +662,7 @@ $$
 3. **`optimizer.step()`** — ровно как в ZeRO-1: процесс обновляет master weights и моменты своим шардом градиента. Теперь ничего не лежит без дела: шард градиента, шард optimizer state и шард параметров согласованы друг с другом.
 4. **Сборка параметров** — без изменений: `all_gather` обновлённых шардов, и перед следующим forward у всех снова полная одинаковая модель.
 
-![[images/distributed/zero2.png]]
+![[wiki/applied/figures/distributed-training/distributed-zero2.png]]
 
 Может показаться, что экономии на градиентах нет: backward всё равно вычисляет локальный градиент по всем $N$ параметрам, то есть те же $2N$ байт. Но градиенты появляются постепенно, с конца модели к началу, и для вычисления друг друга не нужны. Реализации этим пользуются: как только очередной bucket градиентов готов, для него запускается `reduce_scatter` прямо во время backward — процесс оставляет себе свой срез результата и сразу освобождает остальную память буфера. Одновременно в памяти живут только накопленные локальные шарды (к концу backward — $\frac{2N}{P}$) и один-два текущих bucket фиксированного размера, а полный градиент как материализованный тензор не существует ни в один момент времени. Это тот же bucket-механизм, что и в DDP, только там он перекрывал коммуникацию вычислениями, а здесь ещё и экономит память.
 
@@ -674,7 +674,7 @@ $$
 
 Так ZeRO-3 распределяет всё состояние модели между $P$ процессами. В идеализированной оценке постоянно хранимое состояние на одной GPU уменьшается с $16N$ до $\frac{16N}{P}$ байт. Пиковый расход памяти будет выше: в момент вычисления в памяти дополнительно находятся собранные параметры текущей части модели, activations и временные буферы.
 
-![[images/distributed/zero3.png]]
+![[wiki/applied/figures/distributed-training/distributed-zero3.png]]
 
 #### Коммуникация при переходе между стадиями
 
@@ -714,25 +714,25 @@ Data Parallelism
 
 Для иллюстрации рассмотрим линейный слой:
 
-![[images/distributed/linear.png]]
+![[wiki/applied/figures/distributed-training/distributed-linear.png]]
 
 При **параллелизме по столбцам** матрица весов $\mathbf{W}$ разрезается вертикально, вдоль столбцов, между устройствами. Поэтому каждый процесс вычисляет собственное подмножество выходных признаков. Если у нас есть два устройства, мы разбиваем $\mathbf{W}$ на $[\mathbf{W}_1, \mathbf{W}_2]$. Вход $\mathbf{X}$, как правило, передаётся через `broadcast` на оба устройства. Затем каждое устройство вычисляет свою часть выхода, и результаты конкатенируются.
 
-![[images/distributed/column_parallelism.png]]
+![[wiki/applied/figures/distributed-training/distributed-column-parallelism.png]]
 
 При **параллелизме по строкам** нужно разделить входную матрицу $\mathbf{X}$ на блоки по столбцам, а матрицу весов $\mathbf{W}$ — на соответствующие блоки строк. Каждый процесс вычисляет своё частичное произведение, а затем результаты суммируются:
 
-![[images/distributed/row_parallelism.png]]
+![[wiki/applied/figures/distributed-training/distributed-row-parallelism.png]]
 
 В Transformer tensor parallelism чаще всего применяется к attention и MLP.
 
 Пример использования в **attention-блоке**:
 
-![[images/distributed/attention_example.png]]
+![[wiki/applied/figures/distributed-training/distributed-attention-example.png]]
 
 Пример использования в **MLP-блоке**:
 
-![[images/distributed/mlp_example.png]]
+![[wiki/applied/figures/distributed-training/distributed-mlp-example.png]]
 
 TP требует коммуникации почти в каждом Transformer-блоке. Поэтому tensor parallel group обычно размещают внутри одного узла с быстрым соединением между GPU, например NVLink или NVSwitch. Чем медленнее interconnect, тем заметнее коммуникационный overhead.
 
@@ -766,11 +766,11 @@ microbatch 2:                     stage 0 → stage 1 → stage 2 → stage 3
 
 Наиболее простая схема реализации PP — **GPipe**. В ней сначала выполняются forward всех microbatches, а затем backward, как показано ниже.
 
-![[images/distributed/gpipe_schedule.png]]
+![[wiki/applied/figures/distributed-training/distributed-gpipe-schedule.png]]
 
 Другая популярная схема — **1F1B** (one-forward-one-backward). В установившемся режиме каждое устройство строго чередует один forward нового microbatch и один backward самого старого из ожидающих microbatches. Такой вариант используется, например, в расписании PipeDream-Flush в Megatron-LM.
 
-![[images/distributed/pipeline_1f1b.png]]
+![[wiki/applied/figures/distributed-training/distributed-pipeline-1f1b.png]]
 
 Ключевой момент, который часто понимают неправильно: **1F1B не уменьшает pipeline bubble по сравнению с GPipe**. Пусть $p$ — число стадий, а $m$ — число microbatches. В идеализированном сбалансированном pipeline отношение времени простоя к полезной работе равно $\frac{p-1}{m}$, а доля простоя в полном времени — $\frac{p-1}{m+p-1}$. При $p=4$ и $m=8$ первое отношение равно $\frac{3}{8}$. Выигрыш 1F1B — в **памяти под активации**.
 
@@ -1006,7 +1006,7 @@ $$
 #### Причинная маска ломает баланс
 А вот здесь наивное кольцо ведёт себя плохо. Если резать последовательность на непрерывные куски, то при causal-маскировании устройство $i$ обязано считать только блоки $j \leq i$: остальные полностью замаскированы, и их можно пропустить.
 
-![[images/distributed/ring_attention_causal_load_imbalance.png]]
+![[wiki/applied/figures/distributed-training/distributed-ring-attention-causal-load-imbalance.png]]
 
 Кольцо синхронное: все ждут самого медленного на каждом шаге. Значит, время шага определяется устройством $N-1$, а устройство $0$ большую часть времени бездействует. Доля полезной работы составляет примерно $\frac{N+1}{2N}$ от возможной, поэтому при больших $N$ теряется около половины вычислительной мощности.
 

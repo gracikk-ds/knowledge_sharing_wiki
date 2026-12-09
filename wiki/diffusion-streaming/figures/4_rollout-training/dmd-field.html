@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Поле учителя, критика и их разности</title>
+<link rel="stylesheet" href="../assets/figures.css">
+<link rel="stylesheet" href="dmd-field.css">
+</head>
+<body>
+<div class="controls"><div class="tabs" id="dmd-field-term"><span class="label">стрелки</span></div><div class="tabs" id="dmd-field-noise"><span class="label">уровень шума</span></div></div>
+<svg class="chart" id="dmd-field" role="img" aria-label="Двумерная игрушка: данные из трёх мод, выходы ученика и векторное поле учителя, критика или их разности на сетке зашумлённых точек"></svg>
+<p class="source">Игрушка в 2D: данные и ученик — смеси гауссиан, шум x<sub>t</sub> = x + σε, учитель и критик — точные расшумители этих смесей. Стрелки в точках сетки x<sub>t</sub> показывают σ²·s, то есть сдвиг в единицах x; длинные стрелки укорочены.</p>
+<div id="tip"></div>
+<script src="../assets/rough.js"></script>
+<script src="../assets/figures.js"></script>
+<script src="dmd-field.js"></script>
+<script>
+setupDmfField(); drawDmfField(); document.fonts.ready.then(drawDmfField);
+</script>
+</body>
+</html>

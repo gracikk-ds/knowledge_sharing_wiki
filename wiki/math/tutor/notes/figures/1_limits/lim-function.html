@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Предел функции: 1/x и скачок</title>
+<link rel="stylesheet" href="../assets/figures.css">
+<link rel="stylesheet" href="../assets/plot.css">
+<script>
+window.MathJax = {
+  svg: {fontCache: "none"},
+  options: {enableMenu: false},
+  startup: {pageReady: () => MathJax.startup.defaultPageReady().then(limDrawFunction)},
+};
+</script>
+</head>
+<body>
+<div class="controls">
+  <div class="tabs" id="lim-fn-tabs"></div>
+  <label id="lim-x1-box">точка x <input type="range" id="lim-x1" min="-5" max="5" step="0.01" value="0.5"><output id="lim-x1-value"></output></label>
+  <label id="lim-x2-box">точка x <input type="range" id="lim-x2" min="0" max="2" step="0.01" value="0.6"><output id="lim-x2-value"></output></label>
+</div>
+<svg class="chart" id="lim-function" role="img" aria-label="Две вкладки. Первая: гипербола y = 1/x, оси служат асимптотами; при x → +0 y → +∞, при x → −0 y → −∞, при x → ±∞ y → 0. Вторая: кусочная функция, равная x слева от 1 и x² − 1 справа; в точке 1 обе части заканчиваются полыми кружками (1; 1) и (1; 0), между ними скачок. Ползунок двигает точку по графику"></svg>
+<p class="source">Ведите точку к особой точке (x = 0 на первой вкладке, x = 1 на второй) с разных сторон и смотрите на f(x). Сама особая точка ползунком пропускается: функция в ней не определена. Если значение выходит за край графика, стрелка показывает, куда ушла точка.</p>
+<div id="tip"></div>
+<script src="../assets/rough.js"></script>
+<script src="../assets/figures.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="limits.js"></script>
+<script>
+limSetupFunction();
+limDrawFunction();
+document.fonts.ready.then(limDrawFunction);
+</script>
+<script src="../assets/tex-svg.js"></script>
+</body>
+</html>

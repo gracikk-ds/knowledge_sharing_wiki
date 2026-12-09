@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Обучающий горизонт K и ошибка на минуте потока</title>
+<link rel="stylesheet" href="../assets/figures.css">
+<link rel="stylesheet" href="long.css">
+<script>
+window.MathJax = {
+  tex: {inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]]},
+  svg: {fontCache: "none"},
+  options: {enableMenu: false},
+  startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => drawLongHorizon())},
+};
+</script>
+</head>
+<body>
+<div class="controls">
+      <label>обучающий прогон <input type="range" id="long-k" min="1" max="80" step="1" value="7"><output id="long-k-value"></output></label>
+      <div class="tabs" id="long-k-presets"><span class="label">примеры</span></div>
+    </div>
+<svg class="chart" id="long-horizon" role="img" aria-label="Шаг потока с обученной и необученной зоной ошибок истории и рост ошибки за минуту при разной длине обучающего прогона"></svg>
+<div id="tip"></div>
+<script src="../assets/rough.js"></script>
+<script src="../assets/figures.js"></script>
+<script src="long.js"></script>
+<script>
+setupLongHorizon();
+drawLongHorizon();
+document.fonts.ready.then(drawLongHorizon);
+</script>
+<script src="../assets/tex-svg.js"></script>
+</body>
+</html>

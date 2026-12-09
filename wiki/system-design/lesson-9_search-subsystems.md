@@ -8,7 +8,7 @@
 
 В таблице есть колонка запросов и количество раз, которые они встречаются в логах:
 
-![[images/system-design/lesson9-01-stats-table.png]]
+![[wiki/system-design/figures/lesson-9_search-subsystems/lesson9-01-stats-table.png]]
 
 Затем при прямолинейном подходе на каждую новую букву мы выполняем запрос вида:
 
@@ -30,7 +30,7 @@ LIMIT 3
 
 Нагруженное дерево отличается от обычных $n$-арных деревьев тем, что в его узлах не хранятся ключи. Вместо них в узлах хранятся односимвольные метки, а ключём, который соответствует некоему узлу, является путь от корня дерева до этого узла, а точнее строка, составленная из меток узлов, повстречавшихся на этом пути. В таком случае корень дерева, очевидно, соответствует пустому ключу.
 
-![[images/system-design/lesson9-02-trie.png]]
+![[wiki/system-design/figures/lesson-9_search-subsystems/lesson9-02-trie.png]]
 
 На рисунке вы можете наблюдать пример нагруженного дерева с ключами c, cap, car, cdr, go, if, is, it
 
@@ -38,11 +38,11 @@ LIMIT 3
 
 1. Поиск по ключу. Временная сложность этого алгоритма равна $O(|\text{Key}|)$.
 
-![[images/system-design/lesson9-03-trie-search.png]]
+![[wiki/system-design/figures/lesson-9_search-subsystems/lesson9-03-trie-search.png]]
 
 2. Вставка. Временная сложность добавления ключа — $O(|\text{Key}|)$.
 
-![[images/system-design/lesson9-04-trie-insert.png]]
+![[wiki/system-design/figures/lesson-9_search-subsystems/lesson9-04-trie-insert.png]]
 
 3. Удаление. Временная оценка алгоритма удаления — $O(|\text{Key}|)$.
 
@@ -112,7 +112,7 @@ def prefix(s):
 
 Алгоритм строит конечный автомат, которому затем передаёт строку поиска. Автомат получает по очереди все символы строки и переходит по соответствующим рёбрам. Если автомат пришёл в конечное состояние, соответствующая строка словаря присутствует в строке поиска.
 
-![[images/system-design/lesson9-05-aho-corasick.png]]
+![[wiki/system-design/figures/lesson-9_search-subsystems/lesson9-05-aho-corasick.png]]
 
 Недетерминированный автомат для словаря {a, ab, bc, bca, c, caa}. Серые вершины промежуточные, белые конечные. Синие стрелки - суффиксные ссылки, зелёные - конечные.
 
@@ -120,15 +120,15 @@ def prefix(s):
 
 Для оптимального хранения статистики со строками и поиска рассмотрим структуру данных «префиксное дерево». Каждому слову из истории вызовов соответствует путь от корня к листьевой вершине дерева.
 
-![[images/system-design/lesson9-06-autocomplete-trie.png]]
+![[wiki/system-design/figures/lesson-9_search-subsystems/lesson9-06-autocomplete-trie.png]]
 
 Статистику по запросам можно хранить в самих вершинах, передвигая счётчик каждого слова, по соответствующему запросу.
 
-![[images/system-design/lesson9-07-trie-counters.png]]
+![[wiki/system-design/figures/lesson-9_search-subsystems/lesson9-07-trie-counters.png]]
 
 Для большей оптимизации можно класть массив статистики запросов в каждой вершине. Это даст возможность получить весь список за константное время.
 
-![[images/system-design/lesson9-08-trie-stats-array.png]]
+![[wiki/system-design/figures/lesson-9_search-subsystems/lesson9-08-trie-stats-array.png]]
 
 ## Текстовый поиск
 
@@ -136,7 +136,7 @@ def prefix(s):
 
 Для начала соединим нашу подстроку, которую нужно найти в строке, со строкой через разделяющий спецсимвол, который не входит в алфавит. Например можно взять #.
 
-![[images/system-design/lesson9-09-text-search-strip.png]]
+![[wiki/system-design/figures/lesson-9_search-subsystems/lesson9-09-text-search-strip.png]]
 
 Подстрока найдена, если в значениях функции есть длина подстроки.
 
@@ -164,7 +164,7 @@ def prefix(s):
 
 Вид такого поиска часто встречается в текстовых редакторах или в сервисах бронирования билетов.
 
-![[images/system-design/lesson9-10-wildcard-strips.png]]
+![[wiki/system-design/figures/lesson-9_search-subsystems/lesson9-10-wildcard-strips.png]]
 
 Для оптимального решения задачи воспользуемся динамическим программированием. Построим матрицу $D$ размера $S \times P$, где $D[m][n]$ – матч между $S[1..m]$ и $P[1..n]$.
 
@@ -173,13 +173,13 @@ def prefix(s):
 - $D[m][n] = D[m-1][n-1]$, если $S[m]$ совпадает с $P[n]$ или $P[n] =$ "?".
 - Если $P[n] =$ "$*$", то опять же $D[m][n]$ будет матчем в след за $D[m-1][n-1]$, при этом и все $D[m+i][n]$ тоже.
 
-![[images/system-design/lesson9-11-wildcard-dp-matrix.png]]
+![[wiki/system-design/figures/lesson-9_search-subsystems/lesson9-11-wildcard-dp-matrix.png]]
 
 ## Готовый движок для поиска
 
 Для имплементации поиска можно также воспользоваться готовыми движками.
 
-![[images/system-design/lesson9-12-lucene.png]]
+![[wiki/system-design/figures/lesson-9_search-subsystems/lesson9-12-lucene.png]]
 
 Например, Apache Lucene представляет из себя движок на Java с биндингами для Python и позволяет:
 
@@ -193,7 +193,7 @@ def prefix(s):
 
 Такой поиск нужен в сервисах, зависящих от локации. Например, когда нам нужно найти ближайший ресторан, курьера или водителя такси.
 
-![[images/system-design/lesson9-13-restaurants-table.png]]
+![[wiki/system-design/figures/lesson-9_search-subsystems/lesson9-13-restaurants-table.png]]
 
 Таблица с координатами заведений
 
@@ -209,7 +209,7 @@ WHERE (latitude BETWEEN 41.7167 – R AND 41.7167 + R) AND
 
 Для того, чтобы уменьшить зону поиска, карту можно равномерно разбить на квадраты.
 
-![[images/system-design/lesson9-14-globe.png]]
+![[wiki/system-design/figures/lesson-9_search-subsystems/lesson9-14-globe.png]]
 
 Плюс: ищем только в нужном квадрате (или соседнем).
 
@@ -219,7 +219,7 @@ WHERE (latitude BETWEEN 41.7167 – R AND 41.7167 + R) AND
 
 Для поиска точки на карте или набора каких-то точек, оптимально разбить карту на отдельные квадраты, каждому из которых задавать адрес. При этом большие квадраты разбиваются на более мелкие с постепенным увеличением адреса последних.
 
-![[images/system-design/lesson9-15-geohash-grid.png]]
+![[wiki/system-design/figures/lesson-9_search-subsystems/lesson9-15-geohash-grid.png]]
 
 Такой подход позволит записать в 12 бит квадрат со стороной в 1 км, а в 20 бит — около метра
 
@@ -246,7 +246,7 @@ WHERE (latitude BETWEEN 41.7167 – R AND 41.7167 + R) AND
 
 Предлагаемый подход также разбивает карту на квадраты, но делает это более оптимально — динамически увеличивает глубину разбиения в зависимости от количества точек
 
-![[images/system-design/lesson9-16-quadtree.png]]
+![[wiki/system-design/figures/lesson-9_search-subsystems/lesson9-16-quadtree.png]]
 
 Особенности использования QuadTree для поиска ближайших локаций:
 
@@ -278,15 +278,15 @@ WHERE (latitude BETWEEN 41.7167 – R AND 41.7167 + R) AND
 
 Подсистема для сбора данных, индексации и предоставления API для автодополнения:
 
-![[images/system-design/lesson9-17-arch-autocomplete.png]]
+![[wiki/system-design/figures/lesson-9_search-subsystems/lesson9-17-arch-autocomplete.png]]
 
 Подсистема для индексации и предоставления API для текстового поиска:
 
-![[images/system-design/lesson9-18-arch-text-search.png]]
+![[wiki/system-design/figures/lesson-9_search-subsystems/lesson9-18-arch-text-search.png]]
 
 Подсистема для индексации и предоставления API для поиска по геолокации:
 
-![[images/system-design/lesson9-19-arch-geo.png]]
+![[wiki/system-design/figures/lesson-9_search-subsystems/lesson9-19-arch-geo.png]]
 
 ## Итоги
 

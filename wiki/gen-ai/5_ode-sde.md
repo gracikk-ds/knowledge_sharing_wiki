@@ -43,7 +43,7 @@ $$
 
 Повторяя этот шаг, мы постепенно доходим от $t_0$ до $t_1$.
 
-![[images/ode-sde/image.png|296]]
+![[wiki/gen-ai/figures/5_ode-sde/ode-sde-euler-method.png|296]]
 
 *Иллюстрация метода Эйлера.*
 
@@ -51,7 +51,7 @@ $$
 ### Probability path
 Теперь вместо одной начальной точки возьмём распределение. Пусть $\mathbf{x}(0) \sim p_0$ — простое базовое распределение, например нормальное, а $p_1$ — распределение данных. ODE переносит каждую точку из начального распределения и тем самым задаёт семейство промежуточных распределений $p_t$. Это семейство называют **probability path**.
 
-![[images/ode-sde/image 1.png|356]]
+![[wiki/gen-ai/figures/5_ode-sde/ode-sde-probability-path.png|356]]
 
 *Probability path, заданный векторным полем.*
 
@@ -265,7 +265,7 @@ $$
 
 Probability flow ODE задаёт более гладкие траектории, потому что в нём нет случайного шума.
 
-![[images/ode-sde/image 2.png]]
+![[wiki/gen-ai/figures/5_ode-sde/ode-sde-sde-vs-pf-ode.png]]
 
 *SDE и соответствующее ODE задают одинаковые распределения $p_t$.*
 
@@ -314,15 +314,15 @@ $$
 2. Probability flow ODE $\to$ reverse ODE.
 3. Reverse ODE $\to$ reverse SDE.
 
-![[images/ode-sde/image 3.png]]
+![[wiki/gen-ai/figures/5_ode-sde/ode-sde-reverse-sde-theorem.png]]
 
-![[images/ode-sde/image 4.png]]
+![[wiki/gen-ai/figures/5_ode-sde/ode-sde-reverse-sde-proof.png]]
 
-![[images/ode-sde/image 5.png]]
+![[wiki/gen-ai/figures/5_ode-sde/ode-sde-reverse-sde-proof-cont.png]]
 
 И здесь снова возникает score-функция. Прямой SDE постепенно добавляет шум к данным, а reverse SDE удаляет его, используя $\nabla_{\mathbf{x}}\log p_t(\mathbf{x})$.
 
-![[images/ode-sde/image 6.png]]
+![[wiki/gen-ai/figures/5_ode-sde/ode-sde-forward-reverse-sde.png]]
 
 *Прямой и обратный SDE.*
 

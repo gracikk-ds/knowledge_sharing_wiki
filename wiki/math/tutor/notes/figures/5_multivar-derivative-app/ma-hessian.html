@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Функция x·y·exp(−x² − y²) около стационарной точки и её квадратичное приближение</title>
+<link rel="stylesheet" href="../assets/figures.css">
+<link rel="stylesheet" href="../assets/plot.css">
+<link rel="stylesheet" href="../assets/surface.css">
+<link rel="stylesheet" href="multivar-app.css">
+<script>
+window.MathJax = {
+  svg: {fontCache: "none"},
+  options: {enableMenu: false},
+  startup: {pageReady: () => MathJax.startup.defaultPageReady().then(maDrawHessian)},
+};
+</script>
+</head>
+<body>
+<div class="controls">
+  <span class="label">точка M:</span>
+  <div class="tabs" id="ma-h-points"></div>
+  <button type="button" class="play" id="ma-h-reset">сбросить вид</button>
+</div>
+<svg class="chart" id="ma-hessian" role="img" aria-label="Слева поверхность z = x y e^(−x² − y²) на квадрате со стороной 1 вокруг выбранной стационарной точки M, её можно вращать мышью; поверх неё фиолетовая сетка квадратичного приближения f(M) + ½ d²f(M), скрытые части пунктиром. Из M выходит стрелка выбранного направления, и вдоль него по поверхности проведено сечение: зелёное, если d²f в этом направлении положителен, оранжевое, если отрицателен. Справа график d²f(M) на единичном векторе (cos φ, sin φ) при φ от 0 до π, положительная часть зелёная, отрицательная оранжевая; наведение на график выбирает направление. Под рисунком M, f(M), d²f(M), матрица Гессе, миноры Δ₁, Δ₂ и вывод: в начале координат седло, в точках ±(1/√2, 1/√2) максимумы, в точках ±(1/√2, −1/√2) минимумы"></svg>
+<p class="source">Около M поверхность и фиолетовая сетка f(M) + ½ d²f(M) совпадают, а к краям квадрата расходятся: квадратичное приближение верно только вблизи точки. Наведите курсор на график справа, чтобы выбрать направление: слева сечение поверхности вдоль него изгибается вверх там, где d²f &gt; 0, и вниз, где d²f &lt; 0. В седле (0, 0) знак зависит от угла: d²f = 2 dx dy = sin 2φ, наибольший при φ = π/4 (вдоль y = x), наименьший при 3π/4 (вдоль y = −x), ноль вдоль осей. В остальных точках график не зависит от угла: во всех направлениях d²f = ∓2/e, поэтому там максимумы и минимумы.</p>
+<div id="tip"></div>
+<script src="../assets/rough.js"></script>
+<script src="../assets/figures.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/surface.js"></script>
+<script src="../assets/multivar.js"></script>
+<script src="multivar-app.js"></script>
+<script>
+maSetupHessian();
+maDrawHessian();
+document.fonts.ready.then(maDrawHessian);
+</script>
+<script src="../assets/tex-svg.js"></script>
+</body>
+</html>

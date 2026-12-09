@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Стационарные точки функции x·y·exp(−x² − y²)</title>
+<link rel="stylesheet" href="../assets/figures.css">
+<link rel="stylesheet" href="../assets/plot.css">
+<link rel="stylesheet" href="../assets/surface.css">
+<script>
+window.MathJax = {
+  svg: {fontCache: "none"},
+  options: {enableMenu: false},
+  startup: {pageReady: () => MathJax.startup.defaultPageReady().then(fvDrawExtrema)},
+};
+</script>
+</head>
+<body>
+<div class="controls">
+  <button type="button" class="play" id="fv-e-reset">сбросить вид</button>
+</div>
+<svg class="chart" id="fv-extrema" role="img" aria-label="Слева поверхность z = x y e^(−x² − y²) в трёх измерениях, её можно вращать мышью: два холма в первой и третьей четвертях и две ямы во второй и четвёртой. Отмечены пять стационарных точек: два максимума 1/(2e) в точках (±1/√2, ±1/√2) с одинаковыми знаками, два минимума −1/(2e) в точках с разными знаками и седло в начале координат. Справа карта линий уровня с теми же точками: положительные уровни зелёные, отрицательные оранжевые, нулевой уровень — оси координат. Наведение на карту показывает f, частные производные и стрелку градиента"></svg>
+<p class="source">Все пять отмеченных точек стационарные: наведите курсор на любую из них, и обе частные производные окажутся равны нулю, а стрелка градиента исчезнет. Экстремумов среди них четыре: на холмах максимумы, в ямах минимумы. В начале координат седло: вдоль диагонали y = x функция растёт в обе стороны, вдоль y = −x убывает, поэтому ни максимума, ни минимума там нет. Стрелка градиента на карте нарисована в масштабе осей.</p>
+<div id="tip"></div>
+<script src="../assets/rough.js"></script>
+<script src="../assets/figures.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/surface.js"></script>
+<script src="../assets/multivar.js"></script>
+<script>
+fvSetupExtrema();
+fvDrawExtrema();
+document.fonts.ready.then(fvDrawExtrema);
+</script>
+<script src="../assets/tex-svg.js"></script>
+</body>
+</html>

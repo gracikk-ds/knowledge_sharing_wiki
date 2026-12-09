@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Частные производные: сечения поверхности и касательные</title>
+<link rel="stylesheet" href="../assets/figures.css">
+<link rel="stylesheet" href="../assets/plot.css">
+<link rel="stylesheet" href="../assets/surface.css">
+<script>
+window.MathJax = {
+  svg: {fontCache: "none"},
+  options: {enableMenu: false},
+  startup: {pageReady: () => MathJax.startup.defaultPageReady().then(fvDrawPartials)},
+};
+</script>
+</head>
+<body>
+<div class="controls">
+  <label>точка M₀: x₀ <input type="range" id="fv-p-x" min="-1.5" max="1.5" step="0.1" value="1"><output id="fv-p-x-value"></output></label>
+  <label>y₀ <input type="range" id="fv-p-y" min="-1.5" max="1.5" step="0.1" value="1"><output id="fv-p-y-value"></output></label>
+  <label><input type="checkbox" id="fv-p-plane"> касательная плоскость</label>
+  <button type="button" class="play" id="fv-p-reset">сбросить вид</button>
+</div>
+<svg class="chart" id="fv-partials" role="img" aria-label="Слева поверхность z = x² + 2y² в трёх измерениях, её можно вращать мышью. Через точку M₀ проходят синяя вертикальная плоскость y = y₀ и оранжевая плоскость x = x₀; каждая вырезает на поверхности кривую своего цвета, и к каждой кривой в M₀ проведена касательная того же цвета. По флажку показывается касательная плоскость через обе касательные. Справа те же два сечения на плоскости в одинаковом масштабе по осям: парабола, касательная в M₀ и угол α или β от положительного направления оси до касательной, tg α = ∂f/∂x = 2x₀ и tg β = ∂f/∂y = 4y₀"></svg>
+<p class="source">Каждая вертикальная плоскость вырезает из поверхности кривую одной переменной, и наклон её касательной в M₀ равен частной производной: tg α = ∂f/∂x, tg β = ∂f/∂y. На сечениях справа масштаб по осям одинаковый, поэтому углы настоящие: в точке (1, 1) вдоль y поверхность вдвое круче, чем вдоль x, а ползунки x₀ и y₀ переносят M₀ в другие точки. Две касательные задают касательную плоскость (флажок); скрытые за поверхностью части линий показаны пунктиром.</p>
+<div id="tip"></div>
+<script src="../assets/rough.js"></script>
+<script src="../assets/figures.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/surface.js"></script>
+<script src="../assets/multivar.js"></script>
+<script>
+fvSetupPartials();
+fvDrawPartials();
+document.fonts.ready.then(fvDrawPartials);
+</script>
+<script src="../assets/tex-svg.js"></script>
+</body>
+</html>

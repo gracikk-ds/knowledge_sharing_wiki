@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Метод интервалов для y′ и y″</title>
+<link rel="stylesheet" href="../assets/figures.css">
+<link rel="stylesheet" href="../assets/plot.css">
+<style>
+/* Colors the shared plot.css does not cover: accent and gray text, and TeX inside accent, gray and ink groups. */
+svg.chart .accent-text { fill: var(--accent); }
+svg.chart .ink-2-text { fill: var(--ink-2); }
+svg.chart .accent .math, svg.chart .s4 .math, svg.chart .ink .math { color: inherit; }
+svg.chart .st-small text { font-size: 13px; }
+</style>
+<script>
+window.MathJax = {
+  svg: {fontCache: "none"},
+  options: {enableMenu: false},
+  startup: {pageReady: () => MathJax.startup.defaultPageReady().then(stDrawSigns)},
+};
+</script>
+</head>
+<body>
+<div class="controls">
+  <label>пробная точка x <input type="range" id="st-sg-x" min="-3.5" max="3.5" step="0.01" value="0.5"><output id="st-sg-x-value"></output></label>
+</div>
+<svg class="chart" id="st-signs" role="img" aria-label="Две полосы с общей осью x от −3,5 до 3,5. Верхняя: график y′ = 2x − 2/x² и под ним линия знаков с выколотой точкой 0 и закрашенной точкой 1; на промежутках знаки минус, минус, плюс и стрелки убывания, убывания, возрастания; под точкой 1 подпись min. Нижняя: график y″ = 2 + 4/x³ и линия знаков с закрашенной точкой −∛2 и выколотой 0; знаки плюс, минус, плюс и значки выпуклости вниз, вверх, вниз; под −∛2 подпись перегиб. Плюс окрашен зелёным, минус оранжевым. Асимптота x = 0 пунктиром сквозь обе полосы. Ползунок двигает пробную точку, справа значения y′ и y″ в ней со знаком и промежуток, на котором этот знак сохраняется"></svg>
+<p class="source">Двигайте пробную точку внутри одного промежутка: значения y′ и y″ справа меняются, а знак остаётся прежним, и подсвечен тот же промежуток. Знак может смениться только при переходе через отмеченные точки: нули производной (1 и −∛2) или точку 0, где функция не определена.</p>
+<div id="tip"></div>
+<script src="../assets/rough.js"></script>
+<script src="../assets/figures.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="study.js"></script>
+<script src="study-steps.js"></script>
+<script>
+stSetupSigns();
+stDrawSigns();
+document.fonts.ready.then(stDrawSigns);
+</script>
+<script src="../assets/tex-svg.js"></script>
+</body>
+</html>
