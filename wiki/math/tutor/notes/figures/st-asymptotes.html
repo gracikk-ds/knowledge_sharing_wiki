@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Три вида асимптот</title>
+<link rel="stylesheet" href="assets/figures.css">
+<link rel="stylesheet" href="assets/plot.css">
+<style>
+/* Colors the shared plot.css does not cover: accent and gray text, and TeX inside accent, gray and ink groups. */
+svg.chart .accent-text { fill: var(--accent); }
+svg.chart .ink-2-text { fill: var(--ink-2); }
+svg.chart .accent .math, svg.chart .s4 .math, svg.chart .ink .math { color: inherit; }
+svg.chart .st-small text { font-size: 13px; }
+.tabs mjx-container { margin: 0 !important; }
+</style>
+<script>
+window.MathJax = {
+  svg: {fontCache: "none"},
+  options: {enableMenu: false},
+  startup: {pageReady: () => MathJax.startup.defaultPageReady().then(stDrawAsymptotes)},
+};
+</script>
+</head>
+<body>
+<div class="tabs" id="st-as-tabs"><span class="label">функция</span></div>
+<div class="controls">
+  <label>точка x <input type="range" id="st-as-x" min="-5" max="5" step="0.05" value="1"><output id="st-as-x-value"></output></label>
+</div>
+<svg class="chart" id="st-asymptotes" role="img" aria-label="Три вкладки с функциями и их асимптотами. У y = 1/x вертикальная асимптота x = 0 и горизонтальная y = 0; у y = x + 1/x вертикальная x = 0 и наклонная y = x; у y = arctg x две разные горизонтальные асимптоты: y = π/2 на +∞ и y = −π/2 на −∞. Асимптоты нарисованы фиолетовым пунктиром. Ползунок двигает точку по графику, оранжевая стрелка показывает зазор между графиком и асимптотой по вертикали; справа его значение со знаком"></svg>
+<p class="source">Уводите точку к краю окна: оранжевый зазор между графиком и асимптотой стремится к нулю, справа видно, как разность f(x) − (kx + b) приближается к 0. Около вертикальной асимптоты x = 0 зазор, наоборот, растёт, а сам график уходит за верх и низ окна. На вкладке arctg x сравните концы: при x → +∞ и x → −∞ асимптоты разные.</p>
+<div id="tip"></div>
+<script src="assets/rough.js"></script>
+<script src="assets/figures.js"></script>
+<script src="assets/plot.js"></script>
+<script src="assets/study.js"></script>
+<script src="assets/study-steps.js"></script>
+<script>
+stSetupAsymptotes();
+stDrawAsymptotes();
+document.fonts.ready.then(stDrawAsymptotes);
+</script>
+<script src="assets/tex-svg.js"></script>
+</body>
+</html>
